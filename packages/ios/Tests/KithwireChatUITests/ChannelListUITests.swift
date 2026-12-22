@@ -158,7 +158,8 @@
         lastMessage: shortMsg,
         unreadCount: 2)
       cell.configure(
-        shortChannel, currentUserId: "alice", theme: .standard(appearance: .light), strings: .init())
+        shortChannel, currentUserId: "alice", theme: .standard(appearance: .light),
+        strings: .init())
       cell.frame = CGRect(x: 0, y: 0, width: 390, height: 72)
       cell.contentView.frame = cell.bounds
       cell.setNeedsLayout()
