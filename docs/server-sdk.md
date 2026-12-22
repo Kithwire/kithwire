@@ -4,6 +4,11 @@ Your backend controls authentication, Users, channels, and sessions. `@kithwire/
 
 [The package README](../packages/server/README.md) lists every method signature, error code, and retry rule. A backend that does not use TypeScript can call the same endpoints directly. [`packages/gateway/openapi.json`](../packages/gateway/openapi.json) defines them, and each request must carry the `Authorization: Bearer kithwire_sk_…` header.
 
+```bash
+npm install @kithwire/server
+# or: pnpm add @kithwire/server
+```
+
 ## 1. Create an API key and client
 
 Create an Application in the Console, or run `pnpm app:create <id> <name>`. Then create an API key with only the grants that your backend uses:

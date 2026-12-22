@@ -144,9 +144,13 @@ curl -X POST "$API/users/carol/session-tokens" -H "Authorization: Bearer $KITHWI
   -H 'Content-Type: application/json' -d '{}'
 ```
 
-For Node.js backends, use the typed [`@kithwire/server`](docs/server-sdk.md) SDK and receive events via [signed webhooks](docs/webhooks.md). The full OpenAPI spec is in [`packages/gateway/openapi.json`](packages/gateway/openapi.json).
+For Node.js backends, install `@kithwire/server` (`npm install @kithwire/server`) for a typed Admin API client and [signed webhook verification](docs/webhooks.md). The full OpenAPI spec is in [`packages/gateway/openapi.json`](packages/gateway/openapi.json).
 
 ### React (Web)
+
+```bash
+npm install @kithwire/chat-react
+```
 
 ```tsx
 import {
@@ -177,6 +181,10 @@ export function App(props: { userId: string; channelId: string }) {
 The component stylesheet uses zero-specificity selectors so your own CSS overrides it. Customize colors with `--color-kithwire-*` tokens or the provider's `theme` prop. See the [React guide](docs/react-web-integration.md) and [API reference](docs/react-web-reference.md).
 
 ### React Native
+
+```bash
+npm install @kithwire/chat-react-native
+```
 
 ```tsx
 import {
@@ -209,8 +217,8 @@ See the [React Native guide](docs/react-native-integration.md), [API reference](
 
 ### iOS (Swift) & Android (Kotlin)
 
-- **iOS 15+:** Add this repository via Swift Package Manager. Link `KithwireChatUI` for `KithwireChannelViewController` (UIKit) and `KithwireChannelView` (SwiftUI), or `KithwireChat` for the headless client. See the [iOS guide](docs/ios-integration.md).
-- **Android API 24+:** `packages/android` provides `chat-core`, `chat-ui` (Views), and `chat-ui-compose` (Jetpack Compose). See the [Android guide](docs/android-integration.md).
+- **iOS 15+:** Add `https://github.com/Kithwire/kithwire.git` (`0.2.0`) via Swift Package Manager. Link `KithwireChatUI` for `KithwireChannelViewController` (UIKit) and `KithwireChannelView` (SwiftUI), or `KithwireChat` for the headless client. See the [iOS guide](docs/ios-integration.md).
+- **Android API 24+:** Add `io.github.kithwire:chat-ui:0.2.0` (Views), `io.github.kithwire:chat-ui-compose:0.2.0` (Jetpack Compose), or `io.github.kithwire:chat-core:0.2.0` from Maven Central. See the [Android guide](docs/android-integration.md).
 
 ---
 
@@ -271,7 +279,7 @@ Measured with one **2 vCPU / 2 GB** gateway container and Postgres 16 on 4 dedic
 
 ## Current Status & Roadmap
 
-Kithwire is **pre-1.0**, and [CHANGELOG.md](CHANGELOG.md) marks every breaking change. Packages are not published to npm or Maven Central yet—use them from this monorepo workspace, or add the repository URL via Swift Package Manager.
+Kithwire is **pre-1.0** (`v0.2.0`), and [CHANGELOG.md](CHANGELOG.md) marks every breaking change. All client and server SDKs are published to [npmjs.com](https://www.npmjs.com/org/kithwire) (`@kithwire/*`), [Maven Central](https://central.sonatype.com/search?q=io.github.kithwire) (`io.github.kithwire:*`), and Swift Package Manager.
 
 **Planned next:**
 - End-user channel list with unread counts (today, your backend passes authorized channel IDs to the SDK).

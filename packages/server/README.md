@@ -4,6 +4,10 @@ This package is the Kithwire Admin API client for your backend. Use it to create
 
 The client holds an API key (`kithwire_sk_…`), so run it only on a server. Browsers and mobile apps use the client SDKs (`@kithwire/chat-react`, `@kithwire/chat-react-native`, and the native SDKs) with a session token that your backend issues.
 
+```bash
+npm install @kithwire/server
+```
+
 ## Issue a session for your signed-in user
 
 Your backend already knows who is signed in. When that user opens chat, create or update the User in Kithwire, issue a session, and return its token:

@@ -2,7 +2,7 @@
 
 This guide takes a fresh checkout to a working Kithwire setup. You start the backing services, test live clients, provision data with `@kithwire/server`, connect a client SDK, and sign in to the Admin Console.
 
-**Prerequisites:** Install Node.js **24.9.0+** (`.nvmrc` pins the CI version), pnpm **9.15.4**, and Docker. For iOS, also install CocoaPods, and Xcode with a simulator runtime. The packages are not on npm or Maven yet, so use them as workspace dependencies from this repository.
+**Prerequisites:** Install Node.js **24.9.0+** (`.nvmrc` pins the CI version), pnpm **9.15.4**, and Docker. For iOS, also install CocoaPods and Xcode with a simulator runtime. The client and server SDKs are published to npmjs.com (`@kithwire/*`), Maven Central (`io.github.kithwire:*`), and Swift Package Manager; this walkthrough runs the gateway and sample apps from a repository checkout.
 
 ## 1. Backing services and gateway
 
@@ -182,7 +182,7 @@ export function ChatScreen(props: {
 ### Native Swift and Kotlin
 
 - **iOS (UIKit / SwiftUI):** Add the repository as a Swift Package and select `KithwireChatUI`. Then present `KithwireChannelViewController(client:channelId:)` or `KithwireChannelView`. See [iOS integration](ios-integration.md).
-- **Android (Views / Compose):** Include the Gradle modules from `packages/android` (`io.github.kithwire:chat-ui`). Then host `KithwireChannelFragment.Builder(channelId).build()` or `KithwireChannelScreen`. See [Android integration](android-integration.md).
+- **Android (Views / Compose):** Add `io.github.kithwire:chat-ui:0.2.0` (or `chat-ui-compose:0.2.0`) from Maven Central, then host `KithwireChannelFragment.Builder(channelId).build()` or `KithwireChannelScreen`. See [Android integration](android-integration.md).
 - **Native samples:** Before you build a sample, run `pnpm seed`, then `node scripts/native/prepare-samples.mjs`.
 
 > **Token and transport behavior:** The client calls `getToken` once for each signed-in user. It asks for a new token only if the gateway rejects the token or the user changes. WebSocket authentication uses the `Sec-WebSocket-Protocol` header, never a query string. Outside `localhost`, use HTTPS and WSS.

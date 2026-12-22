@@ -2,6 +2,10 @@
 
 This package holds the Kithwire protocol contract, the client, and the shared logic behind `@kithwire/chat-react` and `@kithwire/chat-react-native`. It depends on no UI framework.
 
+```bash
+npm install @kithwire/chat-core
+```
+
 ## Contents
 
 - **Types**: `Channel`, `Message`, `Participant`, `UserInfo`, `Attachment`, `StreamUpdate`, and `CardActionEvent`, with the lists `MESSAGE_TYPES` and `SENDABLE_MESSAGE_TYPES`.

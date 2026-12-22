@@ -2,6 +2,10 @@
 
 This package is the React Native SDK for the Kithwire chat framework. It contains hooks, native components, and a factory for Fragments and Modules, the composition pattern of Sendbird UIKit.
 
+```bash
+npm install @kithwire/chat-react-native
+```
+
 ## Quick Start
 
 ```tsx

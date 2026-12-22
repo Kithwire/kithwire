@@ -8,7 +8,16 @@ The Android SDK is native Kotlin for API 24+, built on OkHttp and coroutines. It
 
 ## Installation
 
-These artifacts are not on Maven Central yet, so include the local Gradle modules from `packages/android`. Published releases will use the `io.github.kithwire` group on Maven Central.
+Add the artifact you need from **Maven Central** (ensure `mavenCentral()` is in `dependencyResolutionManagement.repositories`):
+
+```kotlin
+dependencies {
+    // Pick one:
+    implementation("io.github.kithwire:chat-ui:0.2.0")          // Android Views (includes chat-core)
+    // implementation("io.github.kithwire:chat-ui-compose:0.2.0") // Jetpack Compose (includes chat-ui)
+    // implementation("io.github.kithwire:chat-core:0.2.0")       // Headless Kotlin core client only
+}
+```
 
 Your project must use **JDK 17** and **Kotlin 2.x**. It must also enable core library desugaring, which supplies `java.time` on API 24–25:
 

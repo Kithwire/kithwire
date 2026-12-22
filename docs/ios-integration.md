@@ -7,9 +7,15 @@ The iOS SDK is native Swift for iOS 15+, and you install it with Swift Package M
 
 ## Installation
 
-1. In Xcode, add the Swift package `https://github.com/Kithwire/kithwire.git`.
-2. Select a release tag or a `master` commit.
-3. Link **`KithwireChatUI`** for the complete screen, or **`KithwireChat`** to build your own UI.
+1. In Xcode, add the Swift package `https://github.com/Kithwire/kithwire.git` (version `0.2.0` or newer), or declare it in `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/Kithwire/kithwire.git", from: "0.2.0")
+]
+```
+
+2. Link **`KithwireChatUI`** for the complete screen, or **`KithwireChat`** to build your own UI.
 
 ## Quick start
 

@@ -2,6 +2,10 @@
 
 This package is the React web SDK for the Kithwire chat framework. It contains a client factory, a connected channel component, hooks over the controllers in `@kithwire/chat-core`, and components with plain, low-specificity CSS.
 
+```bash
+npm install @kithwire/chat-react
+```
+
 ## Quick Start
 
 ```tsx

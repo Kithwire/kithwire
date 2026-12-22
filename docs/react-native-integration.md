@@ -6,12 +6,11 @@
 
 ## Installation
 
-Use `@kithwire/chat-react-native` from the workspace. It requires `react >=18`. The package has no build step, because Metro reads its TypeScript source through `"main": "./src/index.ts"`.
+Install `@kithwire/chat-react-native` from npm. It requires `react >=18.0.0` and `react-native >=0.76.0`, and ships compiled ESM, CJS, TypeScript declarations, and a `"react-native"` source entry for Metro.
 
 ```bash
-# From the monorepo root
-pnpm install
-pnpm build
+npm install @kithwire/chat-react-native
+# or: pnpm add @kithwire/chat-react-native
 ```
 
 ### Required polyfill: `react-native-get-random-values`

@@ -6,12 +6,11 @@
 
 ## Installation
 
-Use `@kithwire/chat-react` from the workspace. It requires `react` and `react-dom` `>=18.0.0`. The build uses `tsup` to write ESM, CJS, and `.d.ts` files.
+Install `@kithwire/chat-react` from npm. It requires `react` and `react-dom` `>=18.0.0`, and ships ESM, CJS, TypeScript declarations, and `styles.css`.
 
 ```bash
-# From the monorepo root
-pnpm install
-pnpm build
+npm install @kithwire/chat-react
+# or: pnpm add @kithwire/chat-react
 ```
 
 ## Quick start
