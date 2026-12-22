@@ -155,12 +155,14 @@
     }
 
     private actor OverlayTestTokenGate {
-      private var tokenContinuation: CheckedContinuation<String, Error>?
+      private var tokenContinuations: [CheckedContinuation<String, Error>] = []
       private var readyContinuation: CheckedContinuation<Void, Never>?
+      private var failedError: Error?
 
       func waitForToken() async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-          self.tokenContinuation = continuation
+        if let failedError { throw failedError }
+        return try await withCheckedThrowingContinuation { continuation in
+          self.tokenContinuations.append(continuation)
           if let ready = self.readyContinuation {
             self.readyContinuation = nil
             ready.resume()
@@ -169,16 +171,19 @@
       }
 
       func waitUntilRequested() async {
-        if tokenContinuation != nil { return }
+        if !tokenContinuations.isEmpty || failedError != nil { return }
         await withCheckedContinuation { continuation in
           self.readyContinuation = continuation
         }
       }
 
       func fail(_ error: Error) {
-        let continuation = tokenContinuation
-        tokenContinuation = nil
-        continuation?.resume(throwing: error)
+        failedError = error
+        let pending = tokenContinuations
+        tokenContinuations.removeAll()
+        for continuation in pending {
+          continuation.resume(throwing: error)
+        }
       }
     }
 
@@ -210,7 +215,7 @@
 
       // Loading state: table is hidden, loading overlay fills and centers in the viewport.
       let loadTask = Task { @MainActor in
-        await store.load()
+        await store.refresh()
       }
       await gate.waitUntilRequested()
       controller.view.setNeedsLayout()
