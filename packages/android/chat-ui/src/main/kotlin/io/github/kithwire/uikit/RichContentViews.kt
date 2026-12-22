@@ -304,7 +304,7 @@ class AttachmentView(
                     // visible instead of being clipped by a tight line cap.
                     maxLines = 6
                     ellipsize = android.text.TextUtils.TruncateAt.END
-                    breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+                    breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE
                     setPaddingRelative(0, 0, context.dp(4), 0)
                 }
             )

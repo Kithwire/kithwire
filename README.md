@@ -217,8 +217,8 @@ See the [React Native guide](docs/react-native-integration.md), [API reference](
 
 ### iOS (Swift) & Android (Kotlin)
 
-- **iOS 15+:** Add `https://github.com/Kithwire/kithwire.git` (`0.2.0`) via Swift Package Manager. Link `KithwireChatUI` for `KithwireChannelViewController` (UIKit) and `KithwireChannelView` (SwiftUI), or `KithwireChat` for the headless client. See the [iOS guide](docs/ios-integration.md).
-- **Android API 24+:** Add `io.github.kithwire:chat-ui:0.2.0` (Views), `io.github.kithwire:chat-ui-compose:0.2.0` (Jetpack Compose), or `io.github.kithwire:chat-core:0.2.0` from Maven Central. See the [Android guide](docs/android-integration.md).
+- **iOS 15+:** Add `https://github.com/Kithwire/kithwire.git` (`0.3.0`) via Swift Package Manager. Link `KithwireChatUI` for `KithwireChannelViewController` (UIKit) and `KithwireChannelView` (SwiftUI), or `KithwireChat` for the headless client. See the [iOS guide](docs/ios-integration.md).
+- **Android API 24+:** Add `io.github.kithwire:chat-ui:0.3.0` (Views), `io.github.kithwire:chat-ui-compose:0.3.0` (Jetpack Compose), or `io.github.kithwire:chat-core:0.3.0` from Maven Central. See the [Android guide](docs/android-integration.md).
 
 ---
 
@@ -279,7 +279,7 @@ Measured with one **2 vCPU / 2 GB** gateway container and Postgres 16 on 4 dedic
 
 ## Current Status & Roadmap
 
-Kithwire is **pre-1.0** (`v0.2.0`), and [CHANGELOG.md](CHANGELOG.md) marks every breaking change. All client and server SDKs are published to [npmjs.com](https://www.npmjs.com/org/kithwire) (`@kithwire/*`), [Maven Central](https://central.sonatype.com/search?q=io.github.kithwire) (`io.github.kithwire:*`), and Swift Package Manager.
+Kithwire is **pre-1.0** (`v0.3.0`), and [CHANGELOG.md](CHANGELOG.md) marks every breaking change. All client and server SDKs are published to [npmjs.com](https://www.npmjs.com/org/kithwire) (`@kithwire/*`), [Maven Central](https://central.sonatype.com/search?q=io.github.kithwire) (`io.github.kithwire:*`), and Swift Package Manager.
 
 **Planned next:**
 - Message reactions, `@mentions`, and threaded reply views (direct replies already work).

@@ -1,6 +1,6 @@
 {
   "name": "@kithwire/server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Typed server-side client for the Kithwire Admin API (users, sessions, channels, participants, messages, audit log, API keys and webhooks) and webhook signature verification.",
   "keywords": [
     "chat",
