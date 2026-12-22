@@ -221,16 +221,25 @@ button {
 
 .sidebar-footer {
   margin-top: auto;
-  padding: 12px 20px;
+  padding: 10px 14px;
   border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.sidebar-footer button {
+.sidebar-footer .sign-out-button {
   background: none;
   border: none;
   color: var(--text-muted);
-  padding: 4px 0;
+  padding: 4px 6px;
   font-size: 12px;
+  white-space: nowrap;
+}
+
+.sidebar-footer .sign-out-button:hover {
+  color: var(--text);
 }
 
 /* ---------- Chat view ---------- */
@@ -622,7 +631,7 @@ textarea:focus-visible {
     border: 0;
   }
   .sidebar-header .subtitle,
-  .sidebar-section:not(.appearance-section),
+  .sidebar-section,
   .channel-type {
     display: none !important;
   }
@@ -642,10 +651,11 @@ textarea:focus-visible {
   }
   .sidebar-footer {
     position: absolute;
-    right: 14px;
-    top: 2px;
+    right: 12px;
+    top: 6px;
     padding: 0;
     border: 0;
+    gap: 6px;
   }
   .chat {
     height: 100%;
@@ -891,24 +901,36 @@ textarea:focus-visible {
   --danger: var(--color-kithwire-error);
   --success: var(--color-kithwire-success);
 }
-.appearance-section {
-  display: grid;
-  gap: 8px;
-}
-.appearance-select {
-  color: var(--text);
-  background: var(--surface);
-  min-height: 44px;
-  border: 1px solid var(--color-kithwire-control-border);
+.appearance-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
   border-radius: 8px;
-  padding: 8px;
-  font: 400 14px / 20px var(--font-kithwire-ui);
-  text-transform: none;
-  letter-spacing: normal;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  gap: 2px;
 }
-.appearance-select:focus-visible {
-  outline: 3px solid var(--color-kithwire-focus);
-  outline-offset: 3px;
+
+.appearance-option {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  font: 500 12px / 16px var(--font-kithwire-ui);
+  white-space: nowrap;
+}
+
+.appearance-option.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.appearance-option:focus-visible,
+.sign-out-button:focus-visible {
+  outline: 2px solid var(--color-kithwire-focus);
+  outline-offset: 2px;
 }
 
 /* Sample-only layout; control appearance is shared with the SDK composer. */

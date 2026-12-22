@@ -124,6 +124,10 @@
       label.adjustsFontForContentSizeCategory = true
       label.numberOfLines = 1
       label.translatesAutoresizingMaskIntoConstraints = false
+      label.setContentHuggingPriority(.required, for: .horizontal)
+      label.setContentCompressionResistancePriority(.required, for: .horizontal)
+      label.setContentHuggingPriority(.required, for: .vertical)
+      label.setContentCompressionResistancePriority(.required, for: .vertical)
       addSubview(label)
       NSLayoutConstraint.activate([
         label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
@@ -194,6 +198,7 @@
       titleLabel.adjustsFontForContentSizeCategory = true
       titleLabel.numberOfLines = 1
       titleLabel.lineBreakMode = .byTruncatingTail
+      titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
       titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
       timestampLabel.font = .preferredFont(forTextStyle: .caption1)
@@ -206,6 +211,7 @@
       previewLabel.adjustsFontForContentSizeCategory = true
       previewLabel.numberOfLines = 1
       previewLabel.lineBreakMode = .byTruncatingTail
+      previewLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
       previewLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
       let topRow = UIStackView(arrangedSubviews: [titleLabel, timestampLabel])

@@ -60,7 +60,23 @@ Never run the destructive gateway tests against a database that holds user data.
    pnpm --filter @kithwire/gateway test
    ```
 
-## 4. Browser, Admin Console & Docs Site Verification
+## 4. Visual Screenshot Verification (Mandatory for UI Changes and Releases)
+
+Automated unit and contract tests do not catch stretched badges, collapsed overlays, or oversized controls. Before you merge a UI change or tag a release, capture and visually inspect rendered screenshots for every affected platform.
+
+### Required Capture Matrix
+- **Themes:** Capture **Light** and **Dark** themes on every touched surface (Web desktop + `390px` mobile, iOS Simulator, Android Views/Compose, and React Native when touched).
+- **States:** Capture realistic populated data (short and long previews, avatars, timestamps, single-digit and `99+` unread badges) plus **empty**, **loading**, and **error** states for every new or edited screen.
+- **Storage:** Save captures in `output/visual/kithwire-verify/<run-id>/` (gitignored). When you show screenshots to the user in a browser or remote workspace UI, serve them in a local HTTP preview gallery so every image opens directly.
+
+### Visual Quality Checklist (Inspect Every Image)
+- **Badges & pills:** Unread counts and status pills stay tight to their label width. They must not stretch across empty row space when a preview or title is short, and must not clip or deform into flat ellipses.
+- **Overlay alignment:** Loading spinners, empty messages, and full-screen error states stay centered inside the visible content area even when the list or table is hidden.
+- **Chrome proportions:** Sample-app and navigation controls (theme toggles, headers, sign-out buttons) stay compact and never crowd primary channel or message lists.
+- **Typography, spacing & contrast:** Text truncates cleanly with ellipses, avatars align with rows, dividers and badges stay legible in both Light and Dark themes, and bottom composers clear the home indicator and keyboard without stray gaps.
+- **Regression lock:** Every visual defect caught during inspection must get an automated layout or geometry assertion (such as badge width bounds or overlay center coordinates) before merge.
+
+## 5. Browser, Admin Console & Docs Site Verification
 
 Test the viewports **`320px`** (also at 200% zoom), **`390px`**, **`768px`**, and **`1440px`**. In each one, test the **Light**, **Dark**, **System**, and **OS Dark + Forced Light** themes, and test `prefers-reduced-motion`:
 
@@ -93,7 +109,7 @@ Test the viewports **`320px`** (also at 200% zoom), **`390px`**, **`768px`**, an
 - Verify the landing hero and the screenshot tabs (`Web & AI Agents`, `iOS, Android & RN`, `Admin Console`) in the light and dark themes.
 - Verify the code tabs for five languages, the copy button, the `<details>` panels, `Cmd/Ctrl+K` search, and the mobile nav drawer.
 
-## 5. React Native Verification
+## 6. React Native Verification
 
 1. **Automated tests & native build:**
    ```bash
@@ -106,7 +122,7 @@ Test the viewports **`320px`** (also at 200% zoom), **`390px`**, **`768px`**, an
    - **Scroll stability & bursts:** Scroll up into the history. New messages must not move the viewport. Then scroll to the bottom, and send single messages and rapid bursts, such as 3–8 messages 100 ms apart. The list must follow each message and stay above the composer.
    - **Rich content & uploads:** Test Action Cards, Agent Streams (`pnpm example:stream-demo`), and the 10 MiB guard in `useUpload`. On Android, change the system font scale, which exercises `RNScreensFragmentFactory` in `MainActivity`.
 
-## 6. Native iOS (Swift) Verification
+## 7. Native iOS (Swift) Verification
 
 1. **Format & tests (macOS + Xcode Simulator):**
    ```bash
@@ -120,7 +136,7 @@ Test the viewports **`320px`** (also at 200% zoom), **`390px`**, **`768px`**, an
    - Verify text, monochrome reply arrows, attachments (Photos/Files, Quick Look, AVPlayer), Action Cards, Agent Streams, and the light and dark palettes.
    - Verify the VoiceOver tree: `accessibilityLabel`, `accessibilityValue`, `accessibilityTraits`, custom actions, and Dynamic Type scaling.
 
-## 7. Native Android (Kotlin) Verification
+## 8. Native Android (Kotlin) Verification
 
 1. **Make sure that JDK 17 is active** in the shell that runs Gradle and the Android tools. On macOS, run `export JAVA_HOME="$(/usr/libexec/java_home -F -v 17)"`.
 2. **Format, unit tests, lint & builds:**
@@ -149,13 +165,13 @@ Test the viewports **`320px`** (also at 200% zoom), **`390px`**, **`768px`**, an
    - Standard Android emulator images do not include TalkBack. Use an AVD that has it, such as a build of `google/talkback` with the service `com.android.talkback/com.android.talkback.TalkBackService`.
    - Verify the spoken announcements in `logcat`, the focus order, and the content descriptions.
 
-## 8. Security, Revocation & Recovery Checks
+## 9. Security, Revocation & Recovery Checks
 
 - **Auth revocation:** Disable a user (`PATCH /admin/v1/.../users/:id`) or revoke the sessions. Open WebSockets must close with `4001`, and later requests must return `403` or `401`.
 - **Cross-application isolation:** Send the credentials or channel IDs of Application A to Application B. The gateway must return `404` or `403`.
 - **Webhook security:** Verify the HMAC signature, the constant-time comparison, and the timestamp window. With `WEBHOOK_ALLOW_PRIVATE_NETWORKS=false`, the SSRF rules must block loopback, private, and metadata IPs.
 
-## 9. Safe Teardown & Cleanup (Mandatory)
+## 10. Safe Teardown & Cleanup (Mandatory)
 
 Run the cleanup in a `finally` block, so that it runs after a pass and after a failure:
 

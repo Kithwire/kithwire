@@ -60,22 +60,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <label className="sidebar-section appearance-section">
-          Appearance
-          <select
-            className="appearance-select"
-            aria-label="Appearance"
-            value={appearance}
-            onChange={(event) =>
-              setAppearance(event.target.value as AppearanceSetting)
-            }
-          >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-
         <SidebarChannels
           base={base}
           pathname={pathname}
@@ -83,7 +67,37 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
 
         <div className="sidebar-footer">
-          <button type="button" onClick={signOut}>
+          <div
+            className="appearance-toggle"
+            role="radiogroup"
+            aria-label="Appearance"
+          >
+            {(["system", "light", "dark"] as const).map((option) => {
+              const label =
+                option === "system"
+                  ? "Auto"
+                  : option === "light"
+                    ? "Light"
+                    : "Dark";
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={appearance === option}
+                  className={
+                    appearance === option
+                      ? "appearance-option active"
+                      : "appearance-option"
+                  }
+                  onClick={() => setAppearance(option as AppearanceSetting)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="sign-out-button" onClick={signOut}>
             Sign out
           </button>
         </div>

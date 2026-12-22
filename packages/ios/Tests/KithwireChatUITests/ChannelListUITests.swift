@@ -142,6 +142,31 @@
       XCTAssertTrue(cell.accessibilityLabel?.contains("12 unread") ?? false)
       XCTAssertEqual(cell.accessibilityIdentifier, "kithwire.channel.c1")
 
+      // Unread badge must stay compact even when preview text is very short.
+      var shortMsg = Message(channelId: "c1", senderId: "bob", content: "Hi")
+      shortMsg.id = 8
+      shortMsg.createdAt = "2026-09-19T12:01:00.000Z"
+      let shortChannel = ChannelSummary(
+        id: "c1",
+        type: "direct",
+        participants: [
+          Participant(userId: "alice", nickname: "Alice"),
+          Participant(userId: "bob", nickname: "Bob"),
+        ],
+        metadata: ["name": .string("Bob")],
+        lastActivityAt: "2026-09-19T12:01:00.000Z",
+        lastMessage: shortMsg,
+        unreadCount: 2)
+      cell.configure(
+        shortChannel, currentUserId: "alice", theme: .standard(appearance: .light), strings: .init())
+      cell.frame = CGRect(x: 0, y: 0, width: 390, height: 72)
+      cell.contentView.frame = cell.bounds
+      cell.setNeedsLayout()
+      cell.layoutIfNeeded()
+      XCTAssertGreaterThan(cell.unreadBadge.bounds.width, 0)
+      XCTAssertLessThanOrEqual(cell.unreadBadge.bounds.width, 36)
+      XCTAssertGreaterThan(cell.previewLabel.bounds.width, 150)
+
       // SwiftUI wrapper constructs cleanly with either a store or a client.
       _ = UIHostingController(
         rootView: KithwireChannelListView(store: store, theme: .standard(appearance: .system)) {
