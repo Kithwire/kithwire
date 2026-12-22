@@ -38,10 +38,16 @@ export type Decision =
   | { allowed: false; status: 401 | 403 | 404; reason: string };
 const MEMBER_ACTIONS: ClientAction[] = [
   "channel.read",
+  "channel.list",
   "message.send",
   "message.update_own",
   "message.delete_own",
 ];
+// Application-scoped actions that do not target a single channel.
+const APPLICATION_ACTIONS: ReadonlySet<ClientAction> = new Set([
+  "channel.create",
+  "channel.list",
+]);
 const ADMIN_ACTIONS: ClientAction[] = ["message.delete_any"];
 const COLLABORATIVE_ADMIN: ClientAction[] = [
   "channel.update",
@@ -59,8 +65,14 @@ const ON_ANOTHER_USERS_MESSAGE: Partial<Record<ClientAction, ClientAction>> = {
 };
 
 // A channel that is not active can still be read, and nothing else.
+// `channel.list` is an application-scoped policy action and is never emitted
+// in per-channel capabilities (so existing 0.2.0 clients keep working).
 const permittedIn = (action: ClientAction, status?: ChannelStatus) =>
-  status === undefined || status === "active" || action === "channel.read";
+  status === undefined
+    ? true
+    : action === "channel.list"
+      ? false
+      : status === "active" || action === "channel.read";
 
 // The action a request for `action` on a message sent by `ownerId` amounts to.
 export const actionOnMessage = (
@@ -119,7 +131,7 @@ export function authorize(
     return deny(404, "Resource not found");
   if (!resource.activeSession) return deny(401, "Inactive session");
   if (!resource.exists) return deny(404, "Resource not found");
-  if (action !== "channel.create" && !resource.isMember)
+  if (!APPLICATION_ACTIONS.has(action) && !resource.isMember)
     return deny(403, "Not a participant");
   if (!capabilities(resource.policy, resource.isAdmin).includes(action))
     return deny(403, "Action denied by policy");

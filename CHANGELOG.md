@@ -4,6 +4,15 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
 
 ## Unreleased
 
+### Added
+
+- **End-user channel list and unread counts:**
+  - **Gateway:** Added `GET /chat/v1/channels` (keyset-paginated inbox ordered by latest activity, preview participants, last non-deleted message, per-channel unread counts capped at `99+`) and `GET /chat/v1/channels/unread` (bounded total unread summary), governed by the new `channel.list` policy action and per-channel `channel.read` filtering, backed by migration `022_inbox_indexes.sql`.
+  - **Core (`@kithwire/chat-core`) & Conformance:** Added `listChannels`, `getUnreadSummary`, `ChannelSummary`, `ChannelListPage`, `UnreadSummary`, cross-SDK `channelListReducer` conformance vectors, and live `createChannelListController` / `createUnreadSummaryController`.
+  - **React & React Native (`@kithwire/chat-react`, `@kithwire/chat-react-native`):** Added `useChannels`, `useTotalUnreadCount`, and `<KithwireChannelList>`.
+  - **iOS (`KithwireChat`, `KithwireChatUI`):** Added `listChannels`, `getUnreadSummary`, `channelListReducer`, `KithwireChannelListStore`, `KithwireChannelListViewController` (UIKit), and `KithwireChannelListView` (SwiftUI).
+  - **Android (`chat-core`, `chat-ui`, `chat-ui-compose`):** Added `listChannels`, `getUnreadSummary`, `channelListReducer`, `KithwireChannelListStore`, `KithwireChannelListFragment` (Views), and `KithwireChannelListScreen` (Jetpack Compose).
+
 ## [0.2.0] - 2026-12-22
 
 ### Initial public release

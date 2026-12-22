@@ -1,5 +1,6 @@
 import {
   useChannel,
+  useChannels,
   useConnectionState,
   useLocalization,
   useMessageSearch,
@@ -10,6 +11,7 @@ import {
   useReadReceipts,
   useStreams,
   useTheme,
+  useTotalUnreadCount,
   useTypingIndicator,
   useUpload,
   useUserNames,
@@ -21,6 +23,15 @@ export function Hooks({ channelId }: { channelId: string }) {
     useKithwireChat();
   const state = useConnectionState();
   // "disconnected" | "connecting" | "connected" | "reconnecting" | "unauthorized"
+
+  const {
+    channels,
+    loading: channelsLoading,
+    hasMore: hasMoreChannels,
+    loadMore: loadMoreChannels,
+    refresh: refreshChannels,
+  } = useChannels();
+  const { unreadChannels, unreadMessages, capped } = useTotalUnreadCount();
 
   const {
     channel,

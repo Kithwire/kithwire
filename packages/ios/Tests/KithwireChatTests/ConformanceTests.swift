@@ -93,6 +93,102 @@ final class ConformanceTests: XCTestCase {
   private func message(_ value: JSONValue) throws -> Message {
     try JSONDecoder().decode(Message.self, from: value.data())
   }
+  private func channelSummary(_ value: JSONValue) throws -> ChannelSummary {
+    try JSONDecoder().decode(ChannelSummary.self, from: value.data())
+  }
+
+  func testEveryChannelListReducerVector() throws {
+    let vectors = try fixtures()["channelListReducers"].array
+    XCTAssertEqual(vectors.count, 25)
+    for v in vectors {
+      let name = v["name"].string
+      let initial = try v["initial"].array.map(channelSummary)
+      let a = v["action"]
+      let action: ChannelListAction
+      switch a["type"].string {
+      case "replace":
+        action = .replace(try a["channels"].array.map(channelSummary))
+      case "reconcile_page":
+        action = .reconcilePage(try a["channels"].array.map(channelSummary))
+      case "append_page":
+        action = .appendPage(try a["channels"].array.map(channelSummary))
+      case "upsert":
+        action = .upsert(try channelSummary(a["channel"]))
+      case "message_new":
+        action = .messageNew(
+          message: try message(a["message"]), currentUserId: a["currentUserId"].string)
+      case "message_updated":
+        action = .messageUpdated(
+          channelId: a["channelId"].string,
+          messageId: a["messageId"].int,
+          content: a["content"].string,
+          metadata: a["metadata"].object,
+          updatedAt: a["updatedAt"].string)
+      case "message_deleted":
+        action = .messageDeleted(
+          channelId: a["channelId"].string, messageId: a["messageId"].int)
+      case "read_updated":
+        action = .readUpdated(
+          channelId: a["channelId"].string,
+          userId: a["userId"].string,
+          lastReadMsgId: a["lastReadMsgId"].int,
+          currentUserId: a["currentUserId"].string)
+      case "capabilities":
+        action = .capabilities(
+          channelId: a["channelId"].string,
+          capabilities: a["capabilities"].array.map(\.string))
+      case "participant_joined":
+        action = .participantJoined(
+          channelId: a["channelId"].string,
+          participant: try JSONDecoder().decode(Participant.self, from: a["participant"].data()))
+      case "participant_updated":
+        action = .participantUpdated(
+          channelId: a["channelId"].string,
+          participant: try JSONDecoder().decode(Participant.self, from: a["participant"].data()))
+      case "participant_left":
+        action = .participantLeft(
+          channelId: a["channelId"].string,
+          userId: a["userId"].string,
+          currentUserId: a["currentUserId"].string)
+      case "remove":
+        action = .remove(channelId: a["channelId"].string)
+      case "reset":
+        action = .reset
+      default:
+        XCTFail("Unknown channelListReducers action: \(a["type"].string) in \(name)")
+        continue
+      }
+      let actual = channelListReducer(initial, action)
+      let expected = try v["expected"].array.map(channelSummary)
+      XCTAssertEqual(actual, expected, name)
+    }
+  }
+
+  func testEveryChannelTitleVector() throws {
+    let vectors = try fixtures()["channelTitles"].array
+    XCTAssertEqual(vectors.count, 5)
+    for v in vectors {
+      let name = v["name"].string
+      let participants = try v["participants"].array.map {
+        try JSONDecoder().decode(Participant.self, from: $0.data())
+      }
+      let participantCount: Int?
+      if case .integer(let n) = v["participantCount"] {
+        participantCount = Int(n)
+      } else {
+        participantCount = nil
+      }
+      let summary = ChannelSummary(
+        id: "c",
+        type: "custom",
+        participants: participants,
+        participantCount: participantCount,
+        metadata: v["metadata"].object)
+      let currentUserId: String? = v["currentUserId"] == .null ? nil : v["currentUserId"].string
+      let actual = resolveChannelTitle(summary, currentUserId: currentUserId)
+      XCTAssertEqual(actual, v["expected"].string, name)
+    }
+  }
 
   func testMessageContentIsCountedInUTF16UnitsAsTheGatewayAndTypeScriptCountIt() throws {
     for v in try fixtures()["messageContent"]["cases"].array {
@@ -110,6 +206,17 @@ final class ConformanceTests: XCTestCase {
       let frame = try JSONValue.parse(Data(v["json"].string.utf8))
       let accepted = (try? MessageSendLimits.validate(frame: frame)) != nil
       XCTAssertEqual(accepted, v["accepted"].bool, v["name"].string)
+    }
+  }
+
+  func testInvalidChannelSummariesConformance() throws {
+    let vectors = try fixtures()["invalidChannelSummaries"].array
+    XCTAssertEqual(vectors.count, 16)
+    for v in vectors {
+      let name = v["name"].string
+      XCTAssertThrowsError(
+        try ChannelSummary.decode(v["payload"]),
+        "Expected ChannelSummary.decode to reject \(name)")
     }
   }
 }

@@ -4,17 +4,40 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AuthError,
   Avatar,
-  useChannel,
+  CHANNEL_UNREAD_CAP,
+  type ChannelSummary,
+  formatChannelUnreadBadge,
+  formatUnreadTotalBadge,
+  isVisibleTo,
+  resolveChannelTitle,
+  useChannels,
   useKithwireChatContext,
+  useTotalUnreadCount,
+  useUserNames,
 } from "@kithwire/chat-react";
-import { SEED, findUser } from "./seed";
+import { findChannel, findUser, seedUserName } from "./seed";
 import { type AppearanceSetting, useAppearance, useSignOut } from "./providers";
+
+function resolveSidebarTitle(
+  channel: ChannelSummary,
+  currentUserId: string,
+  nameOf: (userId: string) => string | undefined,
+): string {
+  const fallback = findChannel(channel.id)?.name ?? channel.type;
+  return resolveChannelTitle(
+    channel,
+    currentUserId,
+    (userId) => nameOf(userId) ?? seedUserName(userId),
+    fallback,
+  );
+}
 
 /**
  * App shell used by all authenticated routes. Provides a sidebar with
- * the current user + channel list and renders the route's content in
- * the main pane.
+ * the current user + live channel list and unread counts, and renders
+ * the route's content in the main pane.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { currentUserId } = useKithwireChatContext();
@@ -52,27 +75,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <option value="dark">Dark</option>
           </select>
         </label>
-        <nav aria-label="Channels">
-          <div className="sidebar-section">Channels</div>
-          <ul className="channel-list">
-            {SEED.channels.map((ch) => {
-              const href = `${base}/${ch.id}`;
-              const active = pathname === href;
-              return (
-                <li key={ch.id}>
-                  <Link
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`channel-item${active ? " active" : ""}`}
-                  >
-                    <Avatar className="channel-avatar" name={ch.name} />
-                    <ChannelSummary id={ch.id} name={ch.name} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+
+        <SidebarChannels
+          base={base}
+          pathname={pathname}
+          currentUserId={currentUserId}
+        />
 
         <div className="sidebar-footer">
           <button type="button" onClick={signOut}>
@@ -86,12 +94,194 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ChannelSummary({ id, name }: { id: string; name: string }) {
-  // Sample-only: each row loads its own channel. Kithwire does not provide a
-  // channel list; product teams should own channel listing and batch the
-  // previews/unread counts in their own service instead of fetching per row.
-  const { channel } = useChannel(id);
-  const last = channel?.lastMessage;
+function SidebarChannels({
+  base,
+  pathname,
+  currentUserId,
+}: {
+  base: string;
+  pathname: string;
+  currentUserId: string;
+}) {
+  const { connectionState } = useKithwireChatContext();
+  const nameOf = useUserNames();
+  const {
+    channels,
+    loading,
+    loadingMore,
+    hasMore,
+    error,
+    refresh,
+    loadMore,
+    retry,
+  } = useChannels();
+  const { unreadMessages, capped } = useTotalUnreadCount();
+  const isUnauthorized =
+    connectionState === "unauthorized" || error instanceof AuthError;
+  const totalUnreadBadge = formatUnreadTotalBadge(unreadMessages, capped);
+  const handleRefresh = () => {
+    void refresh();
+  };
+  const handleLoadMore = () => {
+    void loadMore();
+  };
+  const handleRetry = () => {
+    void retry();
+  };
+
+  return (
+    <nav aria-label="Channels">
+      <div className="sidebar-section sidebar-section-row">
+        <span>Channels</span>
+        {totalUnreadBadge !== null && (
+          <span className="channel-unread" data-testid="total-unread">
+            <span aria-hidden="true">{totalUnreadBadge}</span>
+            <span className="visually-hidden">
+              {unreadMessages > CHANNEL_UNREAD_CAP
+                ? `More than ${CHANNEL_UNREAD_CAP} total unread messages`
+                : capped
+                  ? `At least ${unreadMessages} total unread ${unreadMessages === 1 ? "message" : "messages"}`
+                  : `${unreadMessages} total unread ${unreadMessages === 1 ? "message" : "messages"}`}
+            </span>
+          </span>
+        )}
+      </div>
+      {isUnauthorized ? (
+        <div
+          className="sidebar-status"
+          role="alert"
+          data-testid="sidebar-unauthorized"
+        >
+          <span>Session ended. Sign in again.</span>
+        </div>
+      ) : loading && channels.length === 0 ? (
+        <div className="sidebar-status" role="status">
+          Loading…
+        </div>
+      ) : error && channels.length === 0 ? (
+        <div className="sidebar-status" role="alert">
+          <span>Channels couldn&apos;t be loaded</span>
+          <button
+            type="button"
+            className="sidebar-action"
+            onClick={() => void refresh()}
+          >
+            Retry
+          </button>
+        </div>
+      ) : channels.length === 0 ? (
+        <div className="sidebar-status" data-testid="sidebar-empty">
+          No conversations yet
+        </div>
+      ) : (
+        <>
+          <ul className="channel-list">
+            {channels.map((ch) => (
+              <SidebarChannelItem
+                key={ch.id}
+                channel={ch}
+                base={base}
+                pathname={pathname}
+                currentUserId={currentUserId}
+                nameOf={nameOf}
+              />
+            ))}
+          </ul>
+          {error && (
+            <div
+              className="sidebar-status"
+              role="alert"
+              data-testid="sidebar-inline-error"
+            >
+              <span>Channels couldn&apos;t be loaded</span>
+              <button
+                type="button"
+                className="sidebar-action"
+                onClick={handleRetry}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {hasMore && (
+            <div className="sidebar-load-more">
+              <button
+                type="button"
+                className="sidebar-action"
+                disabled={loadingMore}
+                onClick={handleLoadMore}
+              >
+                {loadingMore ? "Loading…" : "Load more"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </nav>
+  );
+}
+
+function SidebarChannelItem({
+  channel,
+  base,
+  pathname,
+  currentUserId,
+  nameOf,
+}: {
+  channel: ChannelSummary;
+  base: string;
+  pathname: string;
+  currentUserId: string;
+  nameOf: (userId: string) => string | undefined;
+}) {
+  const href = `${base}/${channel.id}`;
+  const active = pathname === href;
+  const title = resolveSidebarTitle(channel, currentUserId, nameOf);
+  const peer = channel.participants.find(
+    (p) => p.userId !== currentUserId && !p.leftAt,
+  );
+  return (
+    <li>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`channel-item${active ? " active" : ""}`}
+      >
+        <Avatar
+          className="channel-avatar"
+          name={title}
+          url={peer?.profileUrl}
+          showAgentBadge={false}
+        />
+        <ChannelSummaryRow
+          channel={channel}
+          name={title}
+          currentUserId={currentUserId}
+        />
+      </Link>
+    </li>
+  );
+}
+
+function ChannelSummaryRow({
+  channel,
+  name,
+  currentUserId,
+}: {
+  channel: ChannelSummary;
+  name: string;
+  currentUserId: string;
+}) {
+  const last =
+    channel.lastMessage && isVisibleTo(channel.lastMessage, currentUserId)
+      ? channel.lastMessage
+      : undefined;
+  const unreadLabel = formatChannelUnreadBadge(
+    channel.unreadCount,
+    channel.unreadCountCapped,
+  );
+  const unreadCapped =
+    channel.unreadCountCapped || channel.unreadCount > CHANNEL_UNREAD_CAP;
   return (
     <span className="channel-summary">
       <span className="channel-name">{name}</span>
@@ -111,12 +301,13 @@ function ChannelSummary({ id, name }: { id: string; name: string }) {
             })}
           </time>
         )}
-        {!!channel?.unreadCount && (
+        {unreadLabel !== null && (
           <span className="channel-unread">
-            {channel.unreadCount}
+            <span aria-hidden="true">{unreadLabel}</span>
             <span className="visually-hidden">
-              {" "}
-              unread {channel.unreadCount === 1 ? "message" : "messages"}
+              {unreadCapped
+                ? `More than ${CHANNEL_UNREAD_CAP} unread messages`
+                : `${channel.unreadCount} unread ${channel.unreadCount === 1 ? "message" : "messages"}`}
             </span>
           </span>
         )}

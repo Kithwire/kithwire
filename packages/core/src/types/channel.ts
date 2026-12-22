@@ -35,6 +35,40 @@ export interface Channel {
   myCapabilities?: ClientAction[];
 }
 
+export interface ChannelSummary extends Channel {
+  /** Total active members in the channel (may exceed `participants.length` when > 10). */
+  participantCount: number;
+  /** ISO-8601 timestamp ordering the inbox (latest non-deleted message, or channel creation). */
+  lastActivityAt: string;
+  /** Highest message id the signed-in user has committed as read, if any. */
+  lastReadMsgId?: number;
+  /** True when the channel has more than `CHANNEL_UNREAD_CAP` (99) unread messages. */
+  unreadCountCapped: boolean;
+}
+
+export interface ListChannelsParams {
+  cursor?: string;
+  limit?: number;
+  status?: "active" | "ended" | "archived";
+  type?: string;
+}
+
+export interface ChannelListPage {
+  channels: ChannelSummary[];
+  nextCursor: string | null;
+}
+
+export interface UnreadSummaryParams {
+  status?: "active" | "ended" | "archived";
+  type?: string;
+}
+
+export interface UnreadSummary {
+  unreadChannels: number;
+  unreadMessages: number;
+  capped: boolean;
+}
+
 export interface CreateChannelParams {
   type: string;
   participants: Array<{

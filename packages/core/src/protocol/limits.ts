@@ -7,6 +7,15 @@ export const SYNC_BATCH_MAX = 100;
 /** Largest page `GET /channels/:id/messages` returns. */
 export const MESSAGE_PAGE_MAX = 100;
 
+/** Default page size `GET /channels` returns. */
+export const CHANNEL_LIST_PAGE_DEFAULT = 25;
+
+/** Largest page `GET /channels` returns. */
+export const CHANNEL_LIST_PAGE_MAX = 50;
+
+/** Highest exact per-channel unread count returned before capping (`99+`). */
+export const CHANNEL_UNREAD_CAP = 99;
+
 /** Default silence after which a Stream ends (`WS_STREAM_EXPIRY_MS`). */
 export const DEFAULT_STREAM_IDLE_MS = 60_000;
 

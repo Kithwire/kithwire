@@ -109,4 +109,16 @@ export interface ChatStringSet {
   PARTICIPANT_COUNT: (count: number) => string;
   SCROLL_TO_LATEST: string;
   MESSAGE_LIST: string;
+  /** Default accessible label for the channel list listbox. */
+  CHANNEL_LIST: string;
+  /** Shown when the user has no conversations yet. */
+  NO_CHANNELS: string;
+  /** Shown when the channel list failed to load. */
+  CHANNELS_UNAVAILABLE: string;
+  /** Last-message preview label for an image attachment without caption. */
+  PHOTO: string;
+  /** Last-message preview label for a video attachment without caption. */
+  VIDEO: string;
+  /** Accessible label for a channel's unread pill badge. */
+  UNREAD_COUNT_LABEL: (count: number, capped: boolean) => string;
 }

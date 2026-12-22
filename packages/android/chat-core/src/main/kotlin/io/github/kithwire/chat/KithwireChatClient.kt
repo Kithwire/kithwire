@@ -522,6 +522,13 @@ class KithwireChatClient(
             message.parentId,
         )
 
+    suspend fun listChannels(params: ListChannelsParams = ListChannelsParams()): ChannelListPage =
+        http.listChannels(params)
+
+    suspend fun getUnreadSummary(
+        params: UnreadSummaryParams = UnreadSummaryParams()
+    ): UnreadSummary = http.getUnreadSummary(params)
+
     suspend fun getChannel(id: String) = Channel.fromWire(http.request("GET", "channels/$id"))
 
     suspend fun createChannel(
@@ -554,7 +561,11 @@ class KithwireChatClient(
     }
 
     suspend fun removeParticipant(channelId: String, userId: String) {
+        val epoch = identityEpoch
         http.request("DELETE", listOf("channels", channelId, "participants", userId))
+        if (epoch == identityEpoch && userId == currentUserId) {
+            emit("participant.left", obj("channel_id" to channelId, "user_id" to userId))
+        }
     }
 
     suspend fun getMessages(

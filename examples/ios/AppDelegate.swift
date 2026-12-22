@@ -141,6 +141,21 @@ import UIKit
       return
     }
     for user in seed["users"].array {
+      let inboxButton = UIButton(type: .system)
+      var inboxConfig = UIButton.Configuration.filled()
+      inboxConfig.title = "\(user["displayName"].string) · Channels"
+      inboxConfig.contentInsets = NSDirectionalEdgeInsets(
+        top: 16, leading: 16, bottom: 16, trailing: 16)
+      inboxConfig.cornerStyle = .large
+      inboxButton.configuration = inboxConfig
+      inboxButton.titleLabel?.numberOfLines = 0
+      inboxButton.accessibilityIdentifier = "kithwire.inbox.\(user["id"].string)"
+      stack.addArrangedSubview(inboxButton)
+      inboxButton.addAction(
+        UIAction { [weak self] _ in
+          self?.connectAndOpen(user: user, seed: seed, channelId: nil, arguments: arguments)
+        }, for: .touchUpInside)
+
       for channel in seed["channels"].array {
         let button = UIButton(type: .system)
         button.setTitle("\(user["displayName"].string) · \(channel["name"].string)", for: .normal)
@@ -154,58 +169,94 @@ import UIKit
         stack.addArrangedSubview(button)
         button.addAction(
           UIAction { [weak self] _ in
-            guard let self else { return }
-            self.connectGeneration += 1
-            let generation = self.connectGeneration
-            Task {
-              self.setStatus("Connecting…", connecting: true)
-              do {
-                self.client?.disconnect()
-                let directory = FileManager.default.urls(
-                  for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(
-                    "kithwire/" + user["id"].string)
-                guard let baseURL = URL(string: seed["gatewayUrl"].string),
-                  ["http", "https"].contains(baseURL.scheme), baseURL.host != nil
-                else { throw KithwireError(4000, "Invalid gateway URL") }
-                let client = KithwireChatClient(
-                  baseURL: baseURL,
-                  storage: try FileCacheStorage(directory: directory)
-                ) { user["token"].string }
-                self.client = client
-                try await client.connect(userId: user["id"].string)
-                guard self.connectGeneration == generation else { return }
-                self.setStatus(nil)
-                let cards = CardRegistry()
-                let channelId = channel["id"].string
-                let theme = KithwireTheme.standard(
-                  appearance: self.appearance == .system ? .system : self.resolvedAppearance)
-                let screen: UIViewController
-                if arguments.contains("-KithwireSwiftUI") {
-                  let channelView = KithwireChannelView(
-                    client: client, channelId: channelId, theme: theme, cards: cards)
-                  let host = UIHostingController(rootView: channelView)
-                  host.navigationItem.largeTitleDisplayMode = .never
-                  host.view.backgroundColor = theme.palette.background
-                  screen = host
-                } else {
-                  let controller = KithwireChannelViewController(
-                    client: client, channelId: channelId, cards: cards)
-                  controller.theme = theme
-                  screen = controller
-                }
-                self.navigationController?.pushViewController(screen, animated: true)
-              } catch {
-                guard self.connectGeneration == generation else { return }
-                let message =
-                  (error as? KithwireError)?.code == KithwireError.unauthorized.code
-                  ? "This demo session is no longer valid. Refresh the demo credentials and sign in again."
-                  : error.localizedDescription
-                self.setStatus(message, isError: true)
-              }
-            }
+            self?.connectAndOpen(
+              user: user, seed: seed, channelId: channel["id"].string, arguments: arguments)
           }, for: .touchUpInside)
       }
     }
+  }
+  private func connectAndOpen(
+    user: JSONValue, seed: JSONValue, channelId: String?, arguments: [String]
+  ) {
+    connectGeneration += 1
+    let generation = connectGeneration
+    Task {
+      setStatus("Connecting…", connecting: true)
+      do {
+        client?.disconnect()
+        let directory = FileManager.default.urls(
+          for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(
+            "kithwire/" + user["id"].string)
+        guard let baseURL = URL(string: seed["gatewayUrl"].string),
+          ["http", "https"].contains(baseURL.scheme), baseURL.host != nil
+        else { throw KithwireError(4000, "Invalid gateway URL") }
+        let client = KithwireChatClient(
+          baseURL: baseURL,
+          storage: try FileCacheStorage(directory: directory)
+        ) { user["token"].string }
+        self.client = client
+        try await client.connect(userId: user["id"].string)
+        guard connectGeneration == generation else { return }
+        setStatus(nil)
+        let theme = KithwireTheme.standard(
+          appearance: appearance == .system ? .system : resolvedAppearance)
+        let useSwiftUI = arguments.contains("-KithwireSwiftUI")
+        if let channelId {
+          let screen = makeChannelScreen(
+            client: client, channelId: channelId, theme: theme, useSwiftUI: useSwiftUI)
+          navigationController?.pushViewController(screen, animated: true)
+        } else {
+          let screen = makeChannelListScreen(
+            client: client, theme: theme, useSwiftUI: useSwiftUI)
+          navigationController?.pushViewController(screen, animated: true)
+        }
+      } catch {
+        guard connectGeneration == generation else { return }
+        let message =
+          (error as? KithwireError)?.code == KithwireError.unauthorized.code
+          ? "This demo session is no longer valid. Refresh the demo credentials and sign in again."
+          : error.localizedDescription
+        setStatus(message, isError: true)
+      }
+    }
+  }
+  private func makeChannelListScreen(
+    client: KithwireChatClient, theme: KithwireTheme, useSwiftUI: Bool
+  ) -> UIViewController {
+    let onSelect: (ChannelSummary) -> Void = { [weak self] summary in
+      guard let self else { return }
+      let screen = self.makeChannelScreen(
+        client: client, channelId: summary.id, theme: theme, useSwiftUI: useSwiftUI)
+      self.navigationController?.pushViewController(screen, animated: true)
+    }
+    if useSwiftUI {
+      let listView = KithwireChannelListView(
+        client: client, theme: theme, onSelectChannel: onSelect)
+      let host = UIHostingController(rootView: listView)
+      host.title = "Channels"
+      host.view.backgroundColor = theme.palette.background
+      return host
+    }
+    let controller = KithwireChannelListViewController(client: client, onSelectChannel: onSelect)
+    controller.theme = theme
+    return controller
+  }
+  private func makeChannelScreen(
+    client: KithwireChatClient, channelId: String, theme: KithwireTheme, useSwiftUI: Bool
+  ) -> UIViewController {
+    let cards = CardRegistry()
+    if useSwiftUI {
+      let channelView = KithwireChannelView(
+        client: client, channelId: channelId, theme: theme, cards: cards)
+      let host = UIHostingController(rootView: channelView)
+      host.navigationItem.largeTitleDisplayMode = .never
+      host.view.backgroundColor = theme.palette.background
+      return host
+    }
+    let controller = KithwireChannelViewController(
+      client: client, channelId: channelId, cards: cards)
+    controller.theme = theme
+    return controller
   }
   private func setStatus(_ text: String?, connecting: Bool = false, isError: Bool = false) {
     hasError = isError

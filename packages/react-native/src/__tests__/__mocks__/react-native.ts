@@ -12,6 +12,10 @@ export const Image = (props: Record<string, any>) =>
   React.createElement("Image", props);
 export const FlatList = (props: Record<string, any>) =>
   React.createElement("FlatList", props);
+export const RefreshControl = (props: Record<string, any>) =>
+  React.createElement("RefreshControl", props);
+export const ActivityIndicator = (props: Record<string, any>) =>
+  React.createElement("ActivityIndicator", props);
 export const StyleSheet = {
   create: <T extends Record<string, any>>(styles: T): T => styles,
 };

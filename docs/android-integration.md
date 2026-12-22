@@ -3,8 +3,8 @@
 The Android SDK is native Kotlin for API 24+, built on OkHttp and coroutines. It has no React Native dependency. Select the artifact that matches your UI:
 
 - **`io.github.kithwire:chat-core`:** The core client, WebSocket and REST transport, offline send queue, and state as `StateFlow` and `SharedFlow`.
-- **`io.github.kithwire:chat-ui`:** Android Views (`KithwireChannelFragment`, `KithwireChannelActivity`).
-- **`io.github.kithwire:chat-ui-compose`:** A Jetpack Compose wrapper (`KithwireChannelScreen`).
+- **`io.github.kithwire:chat-ui`:** Android Views (`KithwireChannelFragment`, `KithwireChannelActivity`, `KithwireChannelListFragment`).
+- **`io.github.kithwire:chat-ui-compose`:** Jetpack Compose screens (`KithwireChannelScreen`, `KithwireChannelListScreen`).
 
 ## Installation
 
@@ -56,7 +56,7 @@ lifecycleScope.launch {
 - `KithwireChat.init` gives each user separate file storage.
 - On logout, call `disconnect()`, then `clearStoredSends(storage, gatewayUrl, applicationId, userId)`. If you do not clear these unsent messages, the client sends them the next time that user signs in.
 - When you no longer need the client, call `close()`.
-- Supply the channel IDs and register for FCM push in your app. The SDK does neither.
+- Register for FCM push in your app. For an inbox with live unread counts, use `KithwireChannelListFragment` (Views), `KithwireChannelListScreen` (Compose), or `KithwireChannelListStore` (`StateFlow`), or pass channel IDs directly to `KithwireChannelFragment`.
 
 ## Core API and state
 
@@ -68,7 +68,7 @@ val page = client.getMessages(channelId, before = olderThan, limit = 50)
 client.messages(channelId).collect { messages -> /* render */ }
 ```
 
-- **Flows:** `connectionState` and `messages(channelId)` are `StateFlow` objects. `events` is a `SharedFlow` of typed event names with lossless JSON payloads. Collect all of them inside `repeatOnLifecycle`.
+- **Flows:** `connectionState` and `messages(channelId)` are `StateFlow` objects; `KithwireChannelListStore` exposes `state` (`ChannelListState`) and `unreadState` (`UnreadSummaryState`) as `StateFlow`s backed by `listChannels` and `getUnreadSummary`. `events` is a `SharedFlow` of typed event names with lossless JSON payloads. Collect all of them inside `repeatOnLifecycle`.
 - **ViewModel:** `ChannelViewModel` holds the messages, participants, typing state, receipts, connection state, loading state, errors, and title of a channel.
 - **Factories:** To supply your own classes, override the factories in `KithwireViewModelProviders`, `KithwireAdapterProviders`, and `KithwireFragmentProviders`.
 - **Errors and retries:** `KithwireException.code == 4001` means that authentication failed. To send a failed message again, call `retry(message)`, which keeps the same idempotency key (`clientMsgId`).

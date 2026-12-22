@@ -424,15 +424,21 @@ open class ChannelViewModel(val client: KithwireChatClient, val channelId: Strin
 
 object KithwireViewModelProviders {
     var channel: (KithwireChatClient, String) -> ChannelViewModel = ::ChannelViewModel
+    var channelList: (KithwireChatClient, ChannelListStoreOptions) -> ChannelListViewModel =
+        ::ChannelListViewModel
 }
 
 object KithwireAdapterProviders {
     var messages: (String, CardRegistry) -> MessageListAdapter = ::MessageListAdapter
+    var channelList: (String) -> ChannelListAdapter = ::ChannelListAdapter
 }
 
 object KithwireFragmentProviders {
     var channel: (String) -> KithwireChannelFragment = {
         KithwireChannelFragment.Builder(it).build()
+    }
+    var channelList: () -> KithwireChannelListFragment = {
+        KithwireChannelListFragment.Builder().build()
     }
 }
 

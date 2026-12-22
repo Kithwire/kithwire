@@ -29,7 +29,9 @@ type EndpointActions<Group extends { readonly endpoints: object }> = Record<
 // missing here does not compile.
 const ACTIONS = {
   channels: {
+    list: "channel.list",
     create: "channel.create",
+    unreadSummary: "channel.list",
     get: "channel.read",
     update: "channel.update",
     addParticipant: "member.add",

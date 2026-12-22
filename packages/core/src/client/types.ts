@@ -9,7 +9,11 @@ import type { Unsubscribe } from "../types/common";
 import type { ConnectionState } from "../transport/types";
 import type {
   Channel,
+  ChannelListPage,
   CreateChannelParams,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
   UpdateChannelParams,
   AddParticipantParams,
   Participant,
@@ -71,6 +75,8 @@ export interface ChatClient extends UploadCapableClient {
   ): Unsubscribe;
 
   // Channel
+  listChannels(params?: ListChannelsParams): Promise<ChannelListPage>;
+  getUnreadSummary(params?: UnreadSummaryParams): Promise<UnreadSummary>;
   getChannel(channelId: string): Promise<Channel>;
   /** Rejects with ChannelFullError when the participants exceed the limit. */
   createChannel(params: CreateChannelParams): Promise<Channel>;

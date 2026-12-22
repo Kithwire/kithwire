@@ -7,7 +7,7 @@ Kithwire is a generic framework for real-time messaging. It manages channels, me
 ### Core
 
 **Channel**:
-A container for a conversation, with a free-form `type` and a set of Participants. Kithwire gives Users no channel discovery, because product teams own it. Operators list Channels through the Console.
+A container for a conversation, with a free-form `type` and a set of Participants. Users list only their authorized memberships through `GET /chat/v1/channels` unless the Application policy denies `channel.list`. Operators list all Application Channels through the Console.
 _Avoid_: Thread, room, conversation
 
 **Participant**:

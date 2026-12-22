@@ -276,4 +276,141 @@ class ConformanceTest {
             assertEquals(name, accepted, QueuedSend.parse(entry) != null)
         }
     }
+
+    @Test
+    fun everyChannelListReducerVector() {
+        val vectors = fixtures.array("channelListReducers")
+        assertEquals(25, vectors.size)
+        vectors.forEach { v ->
+            val initial =
+                v.array("initial").map { kithwireJson.decodeFromJsonElement<ChannelSummary>(it) }
+            val a = v.objectValue("action")
+            val action: ChannelListAction =
+                when (a.str("type")) {
+                    "replace" ->
+                        ChannelListAction.Replace(
+                            a.array("channels").map {
+                                kithwireJson.decodeFromJsonElement<ChannelSummary>(it)
+                            }
+                        )
+                    "reconcile_page" ->
+                        ChannelListAction.ReconcilePage(
+                            a.array("channels").map {
+                                kithwireJson.decodeFromJsonElement<ChannelSummary>(it)
+                            }
+                        )
+                    "append_page" ->
+                        ChannelListAction.AppendPage(
+                            a.array("channels").map {
+                                kithwireJson.decodeFromJsonElement<ChannelSummary>(it)
+                            }
+                        )
+                    "upsert" ->
+                        ChannelListAction.Upsert(
+                            kithwireJson.decodeFromJsonElement<ChannelSummary>(
+                                a.getValue("channel")
+                            )
+                        )
+                    "message_new" ->
+                        ChannelListAction.MessageNew(
+                            message(a.getValue("message")),
+                            a.str("currentUserId"),
+                        )
+                    "message_updated" ->
+                        ChannelListAction.MessageUpdated(
+                            channelId = a.str("channelId"),
+                            messageId = a.long("messageId"),
+                            content = a.str("content"),
+                            metadata = a.objectValue("metadata"),
+                            updatedAt = a.str("updatedAt"),
+                        )
+                    "message_deleted" ->
+                        ChannelListAction.MessageDeleted(
+                            channelId = a.str("channelId"),
+                            messageId = a.long("messageId"),
+                        )
+                    "read_updated" ->
+                        ChannelListAction.ReadUpdated(
+                            channelId = a.str("channelId"),
+                            userId = a.str("userId"),
+                            lastReadMsgId = a.long("lastReadMsgId"),
+                            currentUserId = a.str("currentUserId"),
+                        )
+                    "capabilities" ->
+                        ChannelListAction.Capabilities(
+                            channelId = a.str("channelId"),
+                            capabilities = a.array("capabilities").map { it.jsonPrimitive.content },
+                        )
+                    "participant_joined" ->
+                        ChannelListAction.ParticipantJoined(
+                            channelId = a.str("channelId"),
+                            participant =
+                                kithwireJson.decodeFromJsonElement<Participant>(
+                                    a.getValue("participant")
+                                ),
+                        )
+                    "participant_updated" ->
+                        ChannelListAction.ParticipantUpdated(
+                            channelId = a.str("channelId"),
+                            participant =
+                                kithwireJson.decodeFromJsonElement<Participant>(
+                                    a.getValue("participant")
+                                ),
+                        )
+                    "participant_left" ->
+                        ChannelListAction.ParticipantLeft(
+                            channelId = a.str("channelId"),
+                            userId = a.str("userId"),
+                            currentUserId = a.str("currentUserId"),
+                        )
+                    "remove" -> ChannelListAction.Remove(a.str("channelId"))
+                    "reset" -> ChannelListAction.Reset
+                    else -> error("Unknown channel list reducer action: ${a.str("type")}")
+                }
+            val expected =
+                v.array("expected").map { kithwireJson.decodeFromJsonElement<ChannelSummary>(it) }
+            assertEquals(v.str("name"), expected, channelListReducer(initial, action))
+        }
+    }
+
+    @Test
+    fun everyChannelTitleVector() {
+        val vectors = fixtures.array("channelTitles")
+        assertEquals(5, vectors.size)
+        vectors.forEach { v ->
+            val metadata = v.objectValue("metadata")
+            val participants =
+                v.array("participants").map { kithwireJson.decodeFromJsonElement<Participant>(it) }
+            val participantCount =
+                (v.jsonObject["participantCount"] as? JsonPrimitive)?.intOrNull ?: participants.size
+            val currentUserId = (v.jsonObject["currentUserId"] as? JsonPrimitive)?.contentOrNull
+            assertEquals(
+                v.str("name"),
+                v.str("expected"),
+                resolveChannelTitle(
+                    metadata = metadata,
+                    participants = participants,
+                    participantCount = participantCount,
+                    currentUserId = currentUserId,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun invalidChannelSummariesConformance() {
+        val vectors = fixtures.array("invalidChannelSummaries")
+        assertEquals(16, vectors.size)
+        vectors.forEach { v ->
+            val name = v.str("name")
+            val payload = v.jsonObject.getValue("payload")
+            val res = runCatching { ChannelSummary.fromWire(payload) }
+            assertTrue("Expected ChannelSummary.fromWire to throw for $name", res.isFailure)
+            assertEquals(
+                "Expected KithwireException(5000) for $name",
+                5000,
+                (res.exceptionOrNull() as? KithwireException)?.code,
+            )
+        }
+    }
 }

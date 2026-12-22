@@ -4,6 +4,7 @@
  */
 export const CLIENT_ACTIONS = [
   "channel.read",
+  "channel.list",
   "message.send",
   "message.update_own",
   "message.delete_own",

@@ -81,6 +81,7 @@ vi.mock("@react-native-documents/picker", () => ({
   pick: async () => [],
 }));
 
+import { ChannelListScreen } from "../screens/ChannelListScreen";
 import { ChatScreen } from "../screens/ChatScreen";
 import { ConnectedChatScreen } from "../screens/ConnectedChatScreen";
 import { VisualReviewScreen } from "../screens/VisualReviewScreen";
@@ -425,5 +426,49 @@ describe.each(screens)("$name", ({ screen, input }) => {
     expect(textOf(root).toLowerCase()).not.toContain("read");
     await act(async () => client.emit("read", "c1", "bob", 9));
     expect(textOf(root).toLowerCase()).toContain("read");
+  });
+});
+
+describe("ChannelListScreen total unread badge", () => {
+  const listProps = {
+    navigation: { navigate: vi.fn(), setOptions: () => {}, goBack: () => {} },
+    route: { params: undefined },
+  } as unknown as NativeStackScreenProps<RootStackParamList, "Channels">;
+
+  it("hides badge when unreadMessages is 0 even if capped is true", async () => {
+    const client = aliceClient();
+    client.answerListChannels = async () => ({
+      channels: [],
+      nextCursor: null,
+    });
+    client.answerUnreadSummary = async () => ({
+      unreadChannels: 0,
+      unreadMessages: 0,
+      capped: true,
+    });
+
+    const root = await mount(client, <ChannelListScreen {...listProps} />);
+    expect(
+      root.findAll((node) => node.props["testID"] === "total-unread-badge"),
+    ).toHaveLength(0);
+  });
+
+  it("shows truthful lower bound (1+) when unreadMessages is 1 and capped is true", async () => {
+    const client = aliceClient();
+    client.answerListChannels = async () => ({
+      channels: [],
+      nextCursor: null,
+    });
+    client.answerUnreadSummary = async () => ({
+      unreadChannels: 1,
+      unreadMessages: 1,
+      capped: true,
+    });
+
+    const root = await mount(client, <ChannelListScreen {...listProps} />);
+    const badge = root.find(
+      (node) => node.props["testID"] === "total-unread-badge",
+    );
+    expect(textOf(badge)).toBe("1+");
   });
 });

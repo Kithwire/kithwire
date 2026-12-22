@@ -64,7 +64,7 @@ When a user signs out, revoke their sessions. Three methods remove access, each 
 
 ## 3. Channels and participants
 
-Client SDKs cannot discover channels, so your product must supply each channel ID. Your backend creates the channel and stores the returned UUID with your domain record. It then gives that `channelId` to the participants:
+Your backend creates channels and manages membership, and can either store the returned UUIDs in your domain records or let clients list their authorized memberships with `GET /chat/v1/channels` (deny `channel.list` in Application policy to disable client-side discovery):
 
 ```ts
 const channel = await kithwire.channels.create({

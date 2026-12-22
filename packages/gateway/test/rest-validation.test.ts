@@ -67,6 +67,8 @@ const cases: Array<Case> = [
   },
   { route: "GET /channels/:channelId" },
   { route: "PATCH /channels/:channelId", payload: () => ({ metadata: {} }) },
+  { route: "GET /channels", query: "?limit=10" },
+  { route: "GET /channels/unread" },
   {
     route: "POST /channels/:channelId/participants",
     payload: () => ({ user_id: "three", role: "member" }),

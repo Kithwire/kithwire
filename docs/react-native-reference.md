@@ -94,6 +94,15 @@ const state = useConnectionState();
 // "disconnected" | "connecting" | "connected" | "reconnecting" | "unauthorized"
 
 const {
+  channels,
+  loading: channelsLoading,
+  hasMore: hasMoreChannels,
+  loadMore: loadMoreChannels,
+  refresh: refreshChannels,
+} = useChannels();
+const { unreadChannels, unreadMessages, capped } = useTotalUnreadCount();
+
+const {
   channel,
   loading: channelLoading,
   error: channelError,
@@ -127,6 +136,8 @@ const services = usePlatformServices(); // null unless the provider was given th
 
 | Hook | Key behavior |
 |------|--------------|
+| `useChannels(options?)` | Loads the signed-in user's paginated channel list (`GET /chat/v1/channels`) with last-message previews and unread counts (`0..99`, `99+` when capped), updates live over WebSocket, and resets on identity switch. Manual `refresh()` reloads the first page (silent reconciliation preserves up to 5 loaded pages), and `retry()` retries the last failed operation. Use `<KithwireChannelList>` for the drop-in `FlatList` UI. |
+| `useTotalUnreadCount(options?)` | Loads `{ unreadChannels, unreadMessages, capped }` from `GET /chat/v1/channels/unread` and keeps it current across messages, reads, reconnects, and identity changes. |
 | `useChannel(channelId)` | Tracks participants, capabilities, `lastMessage`, and `unreadCount`, and refreshes on reconnect. A 403 or 404 error clears `channel` and sets `error`. |
 | `useMessages(channelId)` | Returns the timeline from `createChannelMessages` in `@kithwire/chat-core`: confirmed messages in ID order, then pending sends and Stream placeholders. `loadMore()` merges concurrent calls and never rejects. |
 | `useStreams(channelId)` | Returns only the live Agent Stream placeholders. `useMessages` already includes them. |

@@ -2468,5 +2468,3942 @@
         "accepted": true
       }
     ]
-  }
+  },
+  "channelListReducers": [
+    {
+      "name": "replace_sorts_by_last_activity_desc",
+      "initial": [],
+      "action": {
+        "type": "replace",
+        "channels": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:01:00.000Z",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          },
+          {
+            "id": "bbbbbbbb-0000-4000-8000-000000000002",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:02:00.000Z",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "append_page_keeps_newer_live_entry",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 3,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "append_page",
+        "channels": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:01:00.000Z",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          },
+          {
+            "id": "cccccccc-0000-4000-8000-000000000003",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:02:00.000Z",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 3,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        },
+        {
+          "id": "cccccccc-0000-4000-8000-000000000003",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reconcile_page_applies_server_deletion_correction_with_monotonic_read",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 2,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": true,
+            "sendingStatus": "sent"
+          },
+          "lastReadMsgId": 10
+        },
+        {
+          "id": "cccccccc-0000-4000-8000-000000000003",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "reconcile_page",
+        "channels": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:02:00.000Z",
+            "unreadCount": 1,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ],
+            "lastMessage": {
+              "id": 10,
+              "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+              "senderId": "bob",
+              "type": "text",
+              "content": "hello",
+              "metadata": {},
+              "clientMsgId": "11111111-1111-4111-8111-111111111111",
+              "createdAt": "2026-09-19T00:02:00.000Z",
+              "updatedAt": "2026-09-19T00:02:00.000Z",
+              "isDeleted": false,
+              "sendingStatus": "sent"
+            },
+            "lastReadMsgId": 8
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          },
+          "lastReadMsgId": 10
+        },
+        {
+          "id": "cccccccc-0000-4000-8000-000000000003",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "message_new_bumps_channel_and_increments_unread",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 1,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 20,
+          "channelId": "bbbbbbbb-0000-4000-8000-000000000002",
+          "senderId": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:03:00.000Z",
+          "updatedAt": "2026-09-19T00:03:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 2,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 20,
+            "channelId": "bbbbbbbb-0000-4000-8000-000000000002",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        },
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "message_new_out_of_order_increments_unread_without_replacing_last",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 1,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 10,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 2,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:03:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_new_hidden_by_visible_to_ignored",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 14,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {
+            "visible_to": [
+              "carol"
+            ]
+          },
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "message_new_own_sender_does_not_increment_unread",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 2,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 15,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "alice",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 2,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 15,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "alice",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_new_caps_unread_at_99",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 99,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 10,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 99,
+          "unreadCountCapped": true,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_new_system_does_not_increment_unread",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 12,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "bob",
+          "type": "system",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 12,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "system",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "read_updated_clears_unread_when_caught_up",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 5,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "read_updated",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "userId": "alice",
+        "lastReadMsgId": 10,
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          },
+          "lastReadMsgId": 10
+        }
+      ]
+    },
+    {
+      "name": "read_updated_other_user_ignored",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 5,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "read_updated",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "userId": "bob",
+        "lastReadMsgId": 10,
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 5,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_updated_edits_last_message",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "message_updated",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 10,
+        "content": "edited",
+        "metadata": {
+          "k": 1
+        },
+        "updatedAt": "2026-09-19T00:03:00.000Z"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "edited",
+            "metadata": {
+              "k": 1
+            },
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_updated_older_timestamp_ignored",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "newer",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "message_updated",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 10,
+        "content": "stale",
+        "metadata": {},
+        "updatedAt": "2026-09-19T00:01:00.000Z"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "newer",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:03:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "message_deleted_marks_last_message_deleted",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "message_deleted",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 10
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": true,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "capabilities_without_read_removes_channel",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "capabilities",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "capabilities": []
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "participant_joined_updates_existing_without_inflating_count",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "participant_joined",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "participant": {
+          "userId": "bob",
+          "role": "admin",
+          "metadata": {
+            "agent": true
+          },
+          "joinedAt": "2026-09-19T00:01:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": true
+        }
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "admin",
+              "metadata": {
+                "agent": true
+              },
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": true
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "participant_updated_refreshes_role_and_agent",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "participant_updated",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "participant": {
+          "userId": "bob",
+          "role": "assistant",
+          "metadata": {
+            "agent": true
+          },
+          "joinedAt": "2026-09-19T00:01:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": true
+        }
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "assistant",
+              "metadata": {
+                "agent": true
+              },
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": true
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "participant_left_self_removes_channel",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "participant_left",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "userId": "alice",
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "participant_left_other_decrements_count",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "participant_left",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "userId": "bob",
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 1,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "participant_left_duplicate_is_idempotent",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 1,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "participant_left",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "userId": "bob",
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 1,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "upsert_and_remove",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "upsert",
+        "channel": {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "remove_channel",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "remove",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001"
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equal_instant_different_offsets_sorts_by_id_desc",
+      "initial": [],
+      "action": {
+        "type": "replace",
+        "channels": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T00:02:00.000Z",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          },
+          {
+            "id": "bbbbbbbb-0000-4000-8000-000000000002",
+            "type": "direct",
+            "status": "active",
+            "participants": [
+              {
+                "userId": "bob",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              },
+              {
+                "userId": "alice",
+                "role": "member",
+                "metadata": {},
+                "joinedAt": "2026-09-19T00:01:00.000Z",
+                "isOnline": false,
+                "presenceKnown": false,
+                "isAgent": false
+              }
+            ],
+            "participantCount": 2,
+            "metadata": {},
+            "createdAt": "2026-09-19T00:01:00.000Z",
+            "updatedAt": "2026-09-19T00:01:00.000Z",
+            "lastActivityAt": "2026-09-19T02:02:00.000+02:00",
+            "unreadCount": 0,
+            "unreadCountCapped": false,
+            "myCapabilities": [
+              "channel.read",
+              "message.send"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T02:02:00.000+02:00",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "message_new_higher_id_earlier_timestamp_matches_sql",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:03:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 10,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ],
+      "action": {
+        "type": "message_new",
+        "message": {
+          "id": 11,
+          "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "senderId": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "clientMsgId": "11111111-1111-4111-8111-111111111111",
+          "createdAt": "2026-09-19T00:02:00.000Z",
+          "updatedAt": "2026-09-19T00:02:00.000Z",
+          "isDeleted": false,
+          "sendingStatus": "sent"
+        },
+        "currentUserId": "alice"
+      },
+      "expected": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:02:00.000Z",
+          "unreadCount": 1,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ],
+          "lastMessage": {
+            "id": 11,
+            "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+            "senderId": "bob",
+            "type": "text",
+            "content": "hello",
+            "metadata": {},
+            "clientMsgId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": "2026-09-19T00:02:00.000Z",
+            "updatedAt": "2026-09-19T00:02:00.000Z",
+            "isDeleted": false,
+            "sendingStatus": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset_empties_list",
+      "initial": [
+        {
+          "id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        },
+        {
+          "id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "type": "direct",
+          "status": "active",
+          "participants": [
+            {
+              "userId": "bob",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            },
+            {
+              "userId": "alice",
+              "role": "member",
+              "metadata": {},
+              "joinedAt": "2026-09-19T00:01:00.000Z",
+              "isOnline": false,
+              "presenceKnown": false,
+              "isAgent": false
+            }
+          ],
+          "participantCount": 2,
+          "metadata": {},
+          "createdAt": "2026-09-19T00:01:00.000Z",
+          "updatedAt": "2026-09-19T00:01:00.000Z",
+          "lastActivityAt": "2026-09-19T00:01:00.000Z",
+          "unreadCount": 0,
+          "unreadCountCapped": false,
+          "myCapabilities": [
+            "channel.read",
+            "message.send"
+          ]
+        }
+      ],
+      "action": {
+        "type": "reset"
+      },
+      "expected": []
+    }
+  ],
+  "channelTitles": [
+    {
+      "name": "prefers_metadata_name",
+      "metadata": {
+        "name": "  Support Desk  ",
+        "title": "Ignored"
+      },
+      "participants": [
+        {
+          "userId": "alice",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Alice"
+        },
+        {
+          "userId": "bob",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Bob"
+        }
+      ],
+      "participantCount": 2,
+      "currentUserId": "alice",
+      "expected": "Support Desk"
+    },
+    {
+      "name": "falls_back_to_metadata_title",
+      "metadata": {
+        "name": "   ",
+        "title": "Billing"
+      },
+      "participants": [
+        {
+          "userId": "alice",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Alice"
+        },
+        {
+          "userId": "bob",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Bob"
+        }
+      ],
+      "participantCount": 2,
+      "currentUserId": "alice",
+      "expected": "Billing"
+    },
+    {
+      "name": "joins_multiple_peers_up_to_3_with_overflow",
+      "metadata": {},
+      "participants": [
+        {
+          "userId": "alice",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Alice"
+        },
+        {
+          "userId": "bob",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Bob"
+        },
+        {
+          "userId": "carol",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Carol"
+        },
+        {
+          "userId": "dave",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Dave"
+        },
+        {
+          "userId": "eve",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Eve"
+        }
+      ],
+      "participantCount": 5,
+      "currentUserId": "alice",
+      "expected": "Bob, Carol, Dave +1"
+    },
+    {
+      "name": "truncated_11_member_channel_omitting_self_shows_plus_7",
+      "metadata": {},
+      "participants": [
+        {
+          "userId": "peer-0",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 0"
+        },
+        {
+          "userId": "peer-1",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 1"
+        },
+        {
+          "userId": "peer-2",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 2"
+        },
+        {
+          "userId": "peer-3",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 3"
+        },
+        {
+          "userId": "peer-4",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 4"
+        },
+        {
+          "userId": "peer-5",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 5"
+        },
+        {
+          "userId": "peer-6",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 6"
+        },
+        {
+          "userId": "peer-7",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 7"
+        },
+        {
+          "userId": "peer-8",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 8"
+        },
+        {
+          "userId": "peer-9",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Peer 9"
+        }
+      ],
+      "participantCount": 11,
+      "currentUserId": "alice",
+      "expected": "Peer 0, Peer 1, Peer 2 +7"
+    },
+    {
+      "name": "falls_back_when_only_self",
+      "metadata": {},
+      "participants": [
+        {
+          "userId": "alice",
+          "role": "member",
+          "metadata": {},
+          "joinedAt": "2026-09-19T00:00:00.000Z",
+          "isOnline": false,
+          "presenceKnown": false,
+          "isAgent": false,
+          "nickname": "Alice"
+        }
+      ],
+      "participantCount": 1,
+      "currentUserId": "alice",
+      "expected": "Channel"
+    }
+  ],
+  "invalidChannelSummaries": [
+    {
+      "name": "participant_left_at_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z",
+            "left_at": 77
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "participant_missing_joined_at",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {}
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "participant_is_online_string",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z",
+            "is_online": "yes"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "participant_nickname_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z",
+            "nickname": 99
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_invalid_type",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "bogus",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_updated_at_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": 77,
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_client_msg_id_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": 5,
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_sender_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": 42,
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_sender_missing_userId",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "nickname": "Bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_sender_missing_nickname",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob"
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_sender_null_nickname",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": null
+          },
+          "attachments": []
+        }
+      }
+    },
+    {
+      "name": "last_message_conflicting_msg_type_invalid",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": [],
+          "msg_type": "invalid"
+        }
+      }
+    },
+    {
+      "name": "last_message_conflicting_msg_type_alias",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": [],
+          "msg_type": "file"
+        }
+      }
+    },
+    {
+      "name": "last_message_attachment_file_name_number",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": [
+            {
+              "storage_key": "k",
+              "file_name": 42,
+              "mime_type": "text/plain",
+              "file_size": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "last_message_attachment_missing_fields",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": [
+            {
+              "file_name": "a.txt"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "last_message_parent_id_invalid",
+      "payload": {
+        "id": "aaaaaaaa-0000-4000-8000-000000000001",
+        "type": "direct",
+        "status": "active",
+        "created_at": "2026-09-19T00:00:00.000Z",
+        "updated_at": "2026-09-19T00:00:00.000Z",
+        "participants": [
+          {
+            "user_id": "bob",
+            "role": "member",
+            "metadata": {},
+            "joined_at": "2026-09-19T00:00:00.000Z"
+          }
+        ],
+        "last_message": {
+          "id": 1,
+          "channel_id": "aaaaaaaa-0000-4000-8000-000000000001",
+          "sender_id": "bob",
+          "type": "text",
+          "content": "hello",
+          "metadata": {},
+          "client_msg_id": "11111111-1111-4111-8111-111111111111",
+          "created_at": "2026-09-19T00:00:00.000Z",
+          "updated_at": "2026-09-19T00:00:00.000Z",
+          "is_deleted": false,
+          "sender": {
+            "userId": "bob",
+            "nickname": "Bob"
+          },
+          "attachments": [],
+          "parent_id": 0
+        }
+      }
+    }
+  ]
 }

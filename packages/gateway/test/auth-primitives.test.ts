@@ -24,10 +24,29 @@ describe("policy and authentication primitives", () => {
   it("implements the complete preset matrix and deny precedence", () => {
     expect(capabilities({ preset: "server_managed" }, false)).toEqual([
       "channel.read",
+      "channel.list",
       "message.send",
       "message.update_own",
       "message.delete_own",
     ]);
+    // Per-channel capabilities (with status) must never emit application-scoped
+    // `channel.list` so released 0.2.0 clients keep accepting channel responses.
+    for (const status of ["active", "ended", "archived"] as const) {
+      expect(
+        capabilities({ preset: "server_managed" }, false, status),
+      ).not.toContain("channel.list");
+      expect(
+        capabilities({ preset: "collaborative" }, true, status),
+      ).not.toContain("channel.list");
+    }
+    expect(capabilities({ preset: "server_managed" }, false, "active")).toEqual(
+      [
+        "channel.read",
+        "message.send",
+        "message.update_own",
+        "message.delete_own",
+      ],
+    );
     expect(capabilities({ preset: "server_managed" }, true)).toContain(
       "message.delete_any",
     );
@@ -46,7 +65,7 @@ describe("policy and authentication primitives", () => {
     };
     for (const action of CLIENT_ACTIONS)
       expect(authorize(principal, action, resource).allowed).toBe(
-        capabilities(resource.policy, false).includes(action),
+        capabilities(resource.policy, false, resource.status).includes(action),
       );
     expect(
       authorize(principal, "message.update_own", { ...resource, ownerId: "b" })
@@ -55,6 +74,24 @@ describe("policy and authentication primitives", () => {
     expect(
       authorize(principal, "message.send", { ...resource, status: "ended" })
         .allowed,
+    ).toBe(false);
+    expect(
+      authorize(principal, "channel.list", {
+        ...resource,
+        isMember: false,
+        status: undefined,
+      }).allowed,
+    ).toBe(true);
+    expect(
+      authorize(principal, "channel.list", {
+        ...resource,
+        policy: {
+          preset: "server_managed",
+          deny: { member: ["channel.list"] },
+        },
+        isMember: false,
+        status: undefined,
+      }).allowed,
     ).toBe(false);
     expect(
       capabilities(

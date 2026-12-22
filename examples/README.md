@@ -160,7 +160,7 @@ The samples take shortcuts that a real app must not take:
 - They get sessions from the loopback demo backend for fixed demo users, with no login flow.
 - They have no analytics or telemetry.
 - The React Native sample uses `MemoryCacheAdapter`, so an app restart loses its stored data.
-- They read the channel list from the seed file. In production, the product backend owns the channel list.
+- The seed script creates sample users and channels for local demos; in production, your backend manages users and membership while clients list authorized channels via `GET /chat/v1/channels` or receive channel IDs from your app.
 
 Copy patterns from these samples, but do not start your product from one.
 

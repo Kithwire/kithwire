@@ -54,6 +54,7 @@ export type ApplicationChanges = AtLeastOne<{
 /** What a User may do on client routes and the socket, as a policy names it. */
 export type ClientAction =
   | "channel.read"
+  | "channel.list"
   | "message.send"
   | "message.update_own"
   | "message.delete_own"

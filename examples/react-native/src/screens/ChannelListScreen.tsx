@@ -1,22 +1,21 @@
-import React, { useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
-  useChannel,
-  useKithwireChatContext,
+  type ChannelSummary,
+  formatUnreadTotalBadge,
+  KithwireChannelList,
   useConnectionState,
+  useKithwireChatContext,
   useTheme,
-  Avatar,
+  useTotalUnreadCount,
 } from "@kithwire/chat-react-native";
-import { SEED, findUser } from "../seed";
+import { findChannel, findUser } from "../seed";
 import type { RootStackParamList } from "../navigation";
 
 /**
- * Static list of the seeded demo channels.
- *
- * The Kithwire framework does NOT own channel discovery — product teams fetch
- * the list from their own backend and pass channel IDs into the SDK. For
- * the sample we just render the seed file.
+ * Live end-user channel list powered by `<KithwireChannelList>` and
+ * `useTotalUnreadCount`.
  */
 type Props = NativeStackScreenProps<RootStackParamList, "Channels">;
 
@@ -24,13 +23,47 @@ export function ChannelListScreen({ navigation }: Props) {
   const styles = useChannelListStyles();
   const { currentUserId } = useKithwireChatContext();
   const connectionState = useConnectionState();
+  const { unreadMessages, capped } = useTotalUnreadCount();
   // Which screen a channel opens in: the hooks, or one <KithwireChannel>.
   const [connected, setConnected] = useState(false);
+
+  const handleSelectChannel = useCallback(
+    (channel: ChannelSummary) => {
+      if (connected) {
+        navigation.navigate("ConnectedChat", { channelId: channel.id });
+        return;
+      }
+      const metaName =
+        typeof channel.metadata?.name === "string"
+          ? channel.metadata.name.trim()
+          : "";
+      const metaTitle =
+        typeof channel.metadata?.title === "string"
+          ? channel.metadata.title.trim()
+          : "";
+      const channelName =
+        metaName || metaTitle || findChannel(channel.id)?.name || channel.type;
+      navigation.navigate("Chat", {
+        channelId: channel.id,
+        channelName,
+      });
+    },
+    [connected, navigation],
+  );
+
+  const totalUnreadLabel = formatUnreadTotalBadge(unreadMessages, capped);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Channels</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>Channels</Text>
+          {totalUnreadLabel !== null && (
+            <View testID="total-unread-badge" style={styles.totalUnread}>
+              <Text style={styles.totalUnreadText}>{totalUnreadLabel}</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.subtitle}>
           Signed in as {findUser(currentUserId)?.displayName ?? "a demo user"}
           {" · "}
@@ -59,28 +92,9 @@ export function ChannelListScreen({ navigation }: Props) {
       >
         <Text style={styles.rowTitle}>Component review</Text>
       </Pressable>
-      <FlatList
-        data={SEED.channels}
-        keyExtractor={(c) => c.id}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={item.name}
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-            onPress={() =>
-              connected
-                ? navigation.navigate("ConnectedChat", { channelId: item.id })
-                : navigation.navigate("Chat", {
-                    channelId: item.id,
-                    channelName: item.name,
-                  })
-            }
-          >
-            <Avatar name={item.name} size={44} />
-            <ChannelSummary id={item.id} name={item.name} />
-          </Pressable>
-        )}
+      <KithwireChannelList
+        onSelectChannel={handleSelectChannel}
+        testID="example-channel-list"
       />
     </View>
   );
@@ -105,11 +119,30 @@ const makeStyles = (theme: ReturnType<typeof useTheme>) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.palette.border,
     },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
     title: {
       fontSize: 26,
       letterSpacing: -0.7,
       fontWeight: "700",
       color: theme.palette.text,
+    },
+    totalUnread: {
+      minWidth: 24,
+      height: 24,
+      paddingHorizontal: 8,
+      borderRadius: theme.radius?.pill ?? 24,
+      backgroundColor: theme.palette.bubbleOutgoing,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    totalUnreadText: {
+      fontSize: theme.typography.fontSize.small,
+      fontWeight: "600",
+      color: theme.palette.bubbleOutgoingText,
     },
     subtitle: {
       fontSize: 13,
@@ -119,74 +152,16 @@ const makeStyles = (theme: ReturnType<typeof useTheme>) =>
     row: {
       flexDirection: "row",
       alignItems: "center",
+      minHeight: 48,
       paddingHorizontal: 20,
-      paddingVertical: 14,
+      paddingVertical: 12,
       backgroundColor: theme.palette.surface,
-    },
-    rowPressed: {
-      backgroundColor: theme.palette.bubbleIncoming,
-    },
-    rowText: {
-      flex: 1,
-      marginStart: 14,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.palette.border,
     },
     rowTitle: {
       fontSize: 16,
       fontWeight: "600",
       color: theme.palette.text,
     },
-    rowMeta: {
-      fontSize: 13,
-      color: theme.palette.textMuted,
-      marginTop: 2,
-    },
-    unread: {
-      alignSelf: "flex-start",
-      marginTop: 6,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: theme.radius?.pill ?? 24,
-      fontWeight: "600",
-      fontSize: theme.typography.fontSize.small,
-      backgroundColor: theme.palette.bubbleOutgoing,
-      color: theme.palette.bubbleOutgoingText,
-    },
-    separator: {
-      height: 1,
-      backgroundColor: theme.palette.bubbleIncoming,
-      marginStart: 78,
-    },
   });
-
-function ChannelSummary({ id, name }: { id: string; name: string }) {
-  const styles = useChannelListStyles();
-  // Sample-only: one useChannel per row keeps the demo self-contained and its
-  // last message and unread count live. Kithwire has no channel-list API;
-  // production hosts should get summaries from their own channel discovery
-  // service in one batched call.
-  const { channel } = useChannel(id);
-  const last = channel?.lastMessage;
-  return (
-    <View style={styles.rowText}>
-      <Text style={styles.rowTitle}>{name}</Text>
-      {last && (
-        <Text numberOfLines={1} style={styles.rowMeta}>
-          {last.isDeleted
-            ? "Message deleted"
-            : last.content || last.attachments?.[0]?.fileName || "Attachment"}
-        </Text>
-      )}
-      {last && (
-        <Text style={styles.rowMeta}>
-          {new Date(last.createdAt).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </Text>
-      )}
-      {!!channel?.unreadCount && (
-        <Text style={styles.unread}>{channel.unreadCount} unread</Text>
-      )}
-    </View>
-  );
-}

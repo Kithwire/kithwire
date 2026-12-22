@@ -34,9 +34,9 @@
 ## Why Kithwire
 
 - **Single-node Postgres gateway, no Redis:** One Node.js process serves WebSocket (`/ws`), Client REST, the Admin API, and the Admin Console. Postgres handles persistence and real-time delivery, and clients upload files directly to S3-compatible storage—so you have no separate message broker to operate.
-- **Four native and web SDKs:** Drop-in channel views and headless primitives for **React**, **React Native**, **Swift (UIKit and SwiftUI)**, and **Kotlin (Views and Jetpack Compose)**. All four pass the same protocol fixtures and share the Standard theme.
+- **Four native and web SDKs:** Drop-in channel views, live channel lists with unread counts, and headless primitives for **React**, **React Native**, **Swift (UIKit and SwiftUI)**, and **Kotlin (Views and Jetpack Compose)**. All four pass the same protocol fixtures and share the Standard theme.
 - **First-class AI agents:** Agents join channels as standard participants and stream live text, reasoning, and tool steps while they work. When an agent needs a decision, it sends an interactive **Action Card** and the gateway records the answer.
-- **Backend-owned access control:** Your backend authenticates users, manages channel membership, and issues short-lived session tokens with a scoped `kithwire_sk_` key. Clients never hold an API key and cannot discover unauthorized channels.
+- **Backend-owned access control:** Your backend authenticates users, manages channel membership, and issues short-lived session tokens with a scoped `kithwire_sk_` key. Clients never hold an API key and see only channels their active session is authorized to read (and applications can deny `channel.list` in policy to keep channel discovery strictly server-side).
 - **Built-in Admin Console and audit log:** Open `/console` to manage applications, scoped API keys, HMAC-SHA256 webhooks, and per-application RBAC operators. Every operator conversation read is written to the audit log before content is returned.
 
 <details>
@@ -282,7 +282,6 @@ Measured with one **2 vCPU / 2 GB** gateway container and Postgres 16 on 4 dedic
 Kithwire is **pre-1.0** (`v0.2.0`), and [CHANGELOG.md](CHANGELOG.md) marks every breaking change. All client and server SDKs are published to [npmjs.com](https://www.npmjs.com/org/kithwire) (`@kithwire/*`), [Maven Central](https://central.sonatype.com/search?q=io.github.kithwire) (`io.github.kithwire:*`), and Swift Package Manager.
 
 **Planned next:**
-- End-user channel list with unread counts (today, your backend passes authorized channel IDs to the SDK).
 - Message reactions, `@mentions`, and threaded reply views (direct replies already work).
 - Shared presence, rate limits, and ephemeral Streams across multiple gateways.
 - Physical iOS device test coverage alongside the passing simulator and CI suites.

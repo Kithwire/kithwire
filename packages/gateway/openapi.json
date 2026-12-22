@@ -2104,6 +2104,7 @@
                         "type": "string",
                         "enum": [
                           "channel.read",
+                          "channel.list",
                           "message.send",
                           "message.update_own",
                           "message.delete_own",
@@ -2562,6 +2563,7 @@
                         "type": "string",
                         "enum": [
                           "channel.read",
+                          "channel.list",
                           "message.send",
                           "message.update_own",
                           "message.delete_own",
@@ -3435,6 +3437,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3460,6 +3463,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3498,6 +3502,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3523,6 +3528,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3648,6 +3654,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3673,6 +3680,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3711,6 +3719,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3736,6 +3745,7 @@
                                     "type": "string",
                                     "enum": [
                                       "channel.read",
+                                      "channel.list",
                                       "message.send",
                                       "message.update_own",
                                       "message.delete_own",
@@ -3837,6 +3847,7 @@
                                   "type": "string",
                                   "enum": [
                                     "channel.read",
+                                    "channel.list",
                                     "message.send",
                                     "message.update_own",
                                     "message.delete_own",
@@ -3862,6 +3873,7 @@
                                   "type": "string",
                                   "enum": [
                                     "channel.read",
+                                    "channel.list",
                                     "message.send",
                                     "message.update_own",
                                     "message.delete_own",
@@ -3900,6 +3912,7 @@
                                   "type": "string",
                                   "enum": [
                                     "channel.read",
+                                    "channel.list",
                                     "message.send",
                                     "message.update_own",
                                     "message.delete_own",
@@ -3925,6 +3938,7 @@
                                   "type": "string",
                                   "enum": [
                                     "channel.read",
+                                    "channel.list",
                                     "message.send",
                                     "message.update_own",
                                     "message.delete_own",
@@ -7616,6 +7630,442 @@
       }
     },
     "/channels": {
+      "get": {
+        "tags": [
+          "channels"
+        ],
+        "operationId": "channels.list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,1024}$"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$"
+            },
+            "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "ended",
+                "archived"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "ended",
+                              "archived"
+                            ]
+                          },
+                          "metadata": {
+                            "anyOf": [
+                              {
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "type": "string"
+                          },
+                          "participants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "user_id": {
+                                  "type": "string"
+                                },
+                                "role": {
+                                  "type": "string"
+                                },
+                                "metadata": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "joined_at": {
+                                  "type": "string"
+                                },
+                                "left_at": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "nickname": {
+                                  "type": "string"
+                                },
+                                "profile_url": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "user_id",
+                                "role",
+                                "metadata",
+                                "joined_at",
+                                "left_at"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "my_capabilities": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "channel.read",
+                                "channel.list",
+                                "message.send",
+                                "message.update_own",
+                                "message.delete_own",
+                                "message.delete_any",
+                                "channel.create",
+                                "channel.update",
+                                "member.add",
+                                "member.remove",
+                                "member.leave"
+                              ]
+                            }
+                          },
+                          "participant_count": {
+                            "type": "integer"
+                          },
+                          "last_activity_at": {
+                            "type": "string"
+                          },
+                          "last_message": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "channel_id": {
+                                    "type": "string"
+                                  },
+                                  "sender_id": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "file",
+                                      "system",
+                                      "custom"
+                                    ]
+                                  },
+                                  "content": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "metadata": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "custom_type": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "client_msg_id": {
+                                    "type": "string"
+                                  },
+                                  "parent_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "is_deleted": {
+                                    "type": "boolean"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  },
+                                  "updated_at": {
+                                    "type": "string"
+                                  },
+                                  "sender": {
+                                    "type": "object",
+                                    "properties": {
+                                      "userId": {
+                                        "type": "string"
+                                      },
+                                      "nickname": {
+                                        "type": "string"
+                                      },
+                                      "profileUrl": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "userId",
+                                      "nickname"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "attachments": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "integer"
+                                        },
+                                        "message_id": {
+                                          "type": "integer"
+                                        },
+                                        "storage_key": {
+                                          "type": "string"
+                                        },
+                                        "file_name": {
+                                          "type": "string"
+                                        },
+                                        "mime_type": {
+                                          "type": "string"
+                                        },
+                                        "file_size": {
+                                          "type": "integer"
+                                        },
+                                        "thumbnail_key": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "created_at": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "message_id",
+                                        "storage_key",
+                                        "file_name",
+                                        "mime_type",
+                                        "file_size",
+                                        "thumbnail_key",
+                                        "created_at"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "channel_id",
+                                  "sender_id",
+                                  "type",
+                                  "content",
+                                  "metadata",
+                                  "custom_type",
+                                  "client_msg_id",
+                                  "parent_id",
+                                  "is_deleted",
+                                  "created_at",
+                                  "updated_at",
+                                  "attachments"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "last_read_msg_id": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "unread_count": {
+                            "type": "integer"
+                          },
+                          "unread_count_capped": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "status",
+                          "metadata",
+                          "created_at",
+                          "updated_at",
+                          "participants",
+                          "participant_count",
+                          "last_activity_at",
+                          "last_message",
+                          "last_read_msg_id",
+                          "unread_count",
+                          "unread_count_capped"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "channels",
+                    "next_cursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BadRequest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "channels"
@@ -7722,6 +8172,7 @@
                         "type": "string",
                         "enum": [
                           "channel.read",
+                          "channel.list",
                           "message.send",
                           "message.update_own",
                           "message.delete_own",
@@ -7852,6 +8303,113 @@
         }
       }
     },
+    "/channels/unread": {
+      "get": {
+        "tags": [
+          "channels"
+        ],
+        "operationId": "channels.unreadSummary",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "ended",
+                "archived"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unread_channels": {
+                      "type": "integer"
+                    },
+                    "unread_messages": {
+                      "type": "integer"
+                    },
+                    "capped": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unread_channels",
+                    "unread_messages",
+                    "capped"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BadRequest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/channels/{channelId}": {
       "get": {
         "tags": [
@@ -7969,6 +8527,7 @@
                         "type": "string",
                         "enum": [
                           "channel.read",
+                          "channel.list",
                           "message.send",
                           "message.update_own",
                           "message.delete_own",
@@ -8154,6 +8713,7 @@
                         "type": "string",
                         "enum": [
                           "channel.read",
+                          "channel.list",
                           "message.send",
                           "message.update_own",
                           "message.delete_own",

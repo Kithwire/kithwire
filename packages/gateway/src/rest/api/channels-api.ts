@@ -1,10 +1,19 @@
 import { Schema, Struct } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
+import { AttachmentRow } from "../../db/attachments";
 import { ChannelRow } from "../../db/channels";
+import { BigintColumn, TimestamptzColumn } from "../../db/columns";
+import { MessageRow } from "../../db/message-row";
 import { ParticipantRow } from "../../db/participants";
 import { Authorization } from "./authorization";
-import { BadRequest, ChannelFull, Forbidden, NotFound } from "./rest-errors";
-import { CLIENT_ACTIONS } from "@kithwire/chat-core";
+import {
+  BadRequest,
+  ChannelFull,
+  Forbidden,
+  NotFound,
+  Unauthorized,
+} from "./rest-errors";
+import { CHANNEL_LIST_PAGE_MAX, CLIENT_ACTIONS } from "@kithwire/chat-core";
 import { ChannelStatus } from "../../auth/policy";
 import {
   ChannelType,
@@ -69,17 +78,77 @@ export const ChannelBody = Schema.Struct({
   ),
 });
 
+const ChannelSummarySenderBody = Schema.Struct({
+  userId: Schema.String,
+  nickname: Schema.String,
+  profileUrl: Schema.optionalKey(Schema.String),
+});
+
+// Attachments on channel-list previews carry metadata only (no S3 presign).
+export const ChannelLastMessageBody = Schema.Struct({
+  ...MessageRow.fields,
+  sender: Schema.optionalKey(ChannelSummarySenderBody),
+  attachments: Schema.Array(AttachmentRow),
+});
+
+export const ChannelSummaryBody = Schema.Struct({
+  ...ChannelBody.fields,
+  participant_count: Schema.Int,
+  last_activity_at: TimestamptzColumn,
+  last_message: Schema.NullOr(ChannelLastMessageBody),
+  last_read_msg_id: Schema.NullOr(BigintColumn),
+  unread_count: Schema.Int,
+  unread_count_capped: Schema.Boolean,
+});
+
+export const ChannelListPageBody = Schema.Struct({
+  channels: Schema.Array(ChannelSummaryBody),
+  next_cursor: Schema.NullOr(Schema.String),
+});
+
+export const UnreadSummaryBody = Schema.Struct({
+  unread_channels: Schema.Int,
+  unread_messages: Schema.Int,
+  capped: Schema.Boolean,
+});
+
+const ChannelListCursor = Schema.String.check(
+  Schema.isPattern(/^[A-Za-z0-9_-]{1,1024}$/u),
+);
+
+const ChannelListLimit = Schema.Int.check(
+  Schema.isBetween({ minimum: 1, maximum: CHANNEL_LIST_PAGE_MAX }),
+);
+
 const channelId = { channelId: Uuid };
 const errors = [BadRequest, Forbidden, NotFound];
 const memberErrors = [...errors, ChannelFull];
 
 export class ChannelsApi extends HttpApiGroup.make("channels")
   .add(
+    HttpApiEndpoint.get("list", "/channels", {
+      query: Schema.Struct({
+        cursor: Schema.optionalKey(ChannelListCursor),
+        limit: Schema.optionalKey(ChannelListLimit),
+        status: Schema.optionalKey(ChannelStatus),
+        type: Schema.optionalKey(ChannelType),
+      }),
+      success: ChannelListPageBody,
+      error: [BadRequest, Unauthorized, Forbidden],
+    }),
     HttpApiEndpoint.post("create", "/channels", {
       query: NO_QUERY,
       payload: NewChannel,
       success: ChannelBody.pipe(HttpApiSchema.status(201)),
-      error: [BadRequest, ChannelFull],
+      error: [BadRequest, Unauthorized, ChannelFull],
+    }),
+    HttpApiEndpoint.get("unreadSummary", "/channels/unread", {
+      query: Schema.Struct({
+        status: Schema.optionalKey(ChannelStatus),
+        type: Schema.optionalKey(ChannelType),
+      }),
+      success: UnreadSummaryBody,
+      error: [BadRequest, Unauthorized, Forbidden],
     }),
     HttpApiEndpoint.get("get", "/channels/:channelId", {
       query: NO_QUERY,

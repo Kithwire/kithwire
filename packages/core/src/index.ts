@@ -1,6 +1,11 @@
 // Types
 export type {
   Channel,
+  ChannelSummary,
+  ChannelListPage,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
   Participant,
   CreateChannelParams,
   UpdateChannelParams,
@@ -112,6 +117,9 @@ export {
   syncRecoveryReason,
 } from "./protocol/sync-recovery";
 export {
+  CHANNEL_LIST_PAGE_DEFAULT,
+  CHANNEL_LIST_PAGE_MAX,
+  CHANNEL_UNREAD_CAP,
   CLIENT_FRAME_MAX_BYTES,
   DEFAULT_STREAM_IDLE_MS,
   MESSAGE_CONTENT_MAX,
@@ -154,6 +162,9 @@ export {
   normalizeMessage,
   normalizeUploadUrlResponse,
   normalizeChannel,
+  normalizeChannelSummary,
+  normalizeChannelListPage,
+  normalizeUnreadSummary,
   normalizeMessageId,
   getCardActions,
 } from "./client/normalize";
@@ -272,6 +283,27 @@ export type {
   ReadPointers,
   ReadReceiptsListener,
 } from "./channel/read-receipts";
+
+export {
+  channelListReducer,
+  compareChannelSummaries,
+  formatChannelUnreadBadge,
+  formatUnreadTotalBadge,
+  resolveChannelTitle,
+} from "./channel/channel-list-reducer";
+export type { ChannelListAction } from "./channel/channel-list-reducer";
+export {
+  createChannelListController,
+  createUnreadSummaryController,
+} from "./channel/channel-list-controller";
+export type {
+  ChannelListController,
+  ChannelListControllerOptions,
+  ChannelListSnapshot,
+  UnreadSummaryController,
+  UnreadSummaryControllerOptions,
+  UnreadSummarySnapshot,
+} from "./channel/channel-list-controller";
 
 // Names for user ids (useUserNames in both SDKs)
 export {

@@ -55,4 +55,10 @@ enum ProtocolLimits {
   /// Largest client frame, in UTF-8 bytes: the gateway's default `WS_MAX_PAYLOAD_BYTES`, past
   /// which it closes the socket before it reads the frame.
   static let frameMaxBytes = 65_536
+  /// Highest exact per-channel unread count returned before capping (`99+`).
+  static let channelUnreadCap = 99
+  /// Largest page `GET /channels` returns.
+  static let channelListPageMax = 50
+  /// Maximum preview participants carried in a channel list summary.
+  static let channelListMaxPreviewParticipants = 10
 }

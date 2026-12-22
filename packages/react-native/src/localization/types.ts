@@ -98,4 +98,10 @@ export interface ChatStringSet {
   LOAD_MORE: string;
   ONLINE_COUNT: (count: number) => string;
   PARTICIPANT_COUNT: (count: number) => string;
+  /** Shown when the signed-in user belongs to no channels. */
+  NO_CHANNELS: string;
+  /** Shown when the channel list fails to load. */
+  CHANNELS_UNAVAILABLE: string;
+  /** Accessible unread badge summary for a channel row. */
+  UNREAD_MESSAGES: (count: number, capped: boolean) => string;
 }

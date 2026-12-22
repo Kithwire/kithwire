@@ -124,7 +124,7 @@ public final class HttpClient {
     }
     let data: Data
     let response: URLResponse
-    do { (data, response) = try await session.data(for: request) } catch {
+    do { (data, response) = try await performDataRequest(request) } catch {
       // The network error of an ended identity's request tells its caller nothing.
       try await assertCurrent(identity)
       throw error
@@ -154,5 +154,104 @@ public final class HttpClient {
       throw KithwireError(5000, "Invalid JSON response", httpStatusCode: status)
     }
     return json
+  }
+
+  private func performDataRequest(_ request: URLRequest) async throws -> (Data, URLResponse) {
+    #if canImport(FoundationNetworking)
+      final class Box: @unchecked Sendable {
+        let lock = NSLock()
+        var continuation: CheckedContinuation<(Data, URLResponse), Error>?
+        var task: URLSessionDataTask?
+        var cancelled = false
+      }
+      let box = Box()
+      return try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { continuation in
+          let alreadyCancelled = box.lock.withLock { () -> Bool in
+            if box.cancelled { return true }
+            box.continuation = continuation
+            return false
+          }
+          if alreadyCancelled {
+            continuation.resume(throwing: CancellationError())
+            return
+          }
+          let dataTask = session.dataTask(with: request) { data, response, error in
+            let cont = box.lock.withLock { () -> CheckedContinuation<(Data, URLResponse), Error>? in
+              box.task = nil
+              let current = box.continuation
+              box.continuation = nil
+              return current
+            }
+            guard let cont else { return }
+            if let error {
+              cont.resume(throwing: error)
+            } else if let data, let response {
+              cont.resume(returning: (data, response))
+            } else {
+              cont.resume(throwing: URLError(.badServerResponse))
+            }
+          }
+          let shouldResume = box.lock.withLock { () -> Bool in
+            if box.cancelled { return false }
+            box.task = dataTask
+            return true
+          }
+          if shouldResume {
+            dataTask.resume()
+          } else {
+            dataTask.cancel()
+          }
+        }
+      } onCancel: {
+        let (cont, task) = box.lock.withLock {
+          () -> (CheckedContinuation<(Data, URLResponse), Error>?, URLSessionDataTask?) in
+          box.cancelled = true
+          let currentCont = box.continuation
+          let currentTask = box.task
+          box.continuation = nil
+          box.task = nil
+          return (currentCont, currentTask)
+        }
+        task?.cancel()
+        if let cont {
+          DispatchQueue.global().async { cont.resume(throwing: CancellationError()) }
+        }
+      }
+    #else
+      return try await session.data(for: request)
+    #endif
+  }
+  /// Lists channels visible to the signed-in user (`GET /chat/v1/channels`).
+  public func listChannels(_ params: ListChannelsParams = .init()) async throws -> ChannelListPage {
+    var query: [URLQueryItem] = []
+    if let cursor = params.cursor, !cursor.isEmpty {
+      query.append(URLQueryItem(name: "cursor", value: cursor))
+    }
+    if let limit = params.limit {
+      query.append(URLQueryItem(name: "limit", value: String(limit)))
+    }
+    if let status = params.status, !status.isEmpty {
+      query.append(URLQueryItem(name: "status", value: status))
+    }
+    if let type = params.type, !type.isEmpty {
+      query.append(URLQueryItem(name: "type", value: type))
+    }
+    return try ChannelListPage.decode(
+      try await request("GET", segments: ["channels"], query: query))
+  }
+  /// Returns aggregated unread counts across channels (`GET /chat/v1/channels/unread`).
+  public func getUnreadSummary(_ params: UnreadSummaryParams = .init()) async throws
+    -> UnreadSummary
+  {
+    var query: [URLQueryItem] = []
+    if let status = params.status, !status.isEmpty {
+      query.append(URLQueryItem(name: "status", value: status))
+    }
+    if let type = params.type, !type.isEmpty {
+      query.append(URLQueryItem(name: "type", value: type))
+    }
+    return try UnreadSummary.decode(
+      try await request("GET", segments: ["channels", "unread"], query: query))
   }
 }

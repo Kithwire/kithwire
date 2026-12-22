@@ -10,7 +10,11 @@ import type { ChatClient } from "./types";
 import type { Transport, ConnectionState } from "../transport/types";
 import type {
   Channel,
+  ChannelListPage,
   CreateChannelParams,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
   UpdateChannelParams,
   AddParticipantParams,
 } from "../types/channel";
@@ -419,6 +423,14 @@ export class ChatClientImpl extends ChatEventSource implements ChatClient {
     this.stored(() => clearKithwireStorage(this.storage));
   }
 
+  listChannels(params?: ListChannelsParams): Promise<ChannelListPage> {
+    return this.http.listChannels(params);
+  }
+
+  getUnreadSummary(params?: UnreadSummaryParams): Promise<UnreadSummary> {
+    return this.http.getUnreadSummary(params);
+  }
+
   getChannel(channelId: string): Promise<Channel> {
     return this.loaded(() => this.http.getChannel(channelId));
   }
@@ -452,7 +464,11 @@ export class ChatClientImpl extends ChatEventSource implements ChatClient {
   }
 
   async removeParticipant(channelId: string, userId: string): Promise<void> {
-    return this.http.removeParticipant(channelId, userId);
+    const epoch = this.identityEpoch;
+    await this.http.removeParticipant(channelId, userId);
+    if (epoch === this.identityEpoch && userId === this.userId) {
+      this.events.publish("participant.left", { channelId, userId });
+    }
   }
 
   sendMessage(channelId: string, params: SendMessageParams): PendingMessage {

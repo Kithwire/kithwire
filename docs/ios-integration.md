@@ -3,7 +3,7 @@
 The iOS SDK is native Swift for iOS 15+, and you install it with Swift Package Manager. It has no React Native bridge and no binary dependencies. The package contains two libraries:
 
 - **`KithwireChat`:** The core client, WebSocket transport, REST client, offline send queue, and `AsyncStream` events.
-- **`KithwireChatUI`:** A complete channel screen for UIKit (`KithwireChannelViewController`) and SwiftUI (`KithwireChannelView`).
+- **`KithwireChatUI`:** Complete channel (`KithwireChannelViewController`, `KithwireChannelView`) and channel list (`KithwireChannelListViewController`, `KithwireChannelListView`) screens for UIKit and SwiftUI.
 
 ## Installation
 
@@ -42,7 +42,7 @@ navigationController?.pushViewController(screen, animated: true)
 - Give each user a separate `FileCacheStorage` directory. `FileCacheStorage` hashes its keys, so a key can have any length.
 - On logout, call `disconnect()`, then `clearStoredSends(storage, gatewayUrl, applicationId, userId)`. If you do not clear these unsent messages, the client sends them the next time that user signs in.
 - When you no longer need a client, call `close()`.
-- Supply the channel IDs and register the APNs device token in your app. The SDK does neither.
+- Register the APNs device token in your app. For an inbox with live unread counts, present `KithwireChannelListViewController(client:onSelectChannel:)` (UIKit) or `KithwireChannelListView(client:onSelectChannel:)` (SwiftUI), or pass channel IDs directly to `KithwireChannelViewController`.
 
 ## Core API
 
@@ -56,7 +56,7 @@ for await messages in client.messages(channelId: channelId).updates() {
 }
 ```
 
-- **Operations:** The client manages channels and participants, reads and searches history, and edits and deletes messages. It also sends typing signals, read receipts, Streams, and Card Actions.
+- **Operations:** The client lists channels (`listChannels(_:)`), reads unread totals (`getUnreadSummary(_:)`), manages channels and participants, reads and searches history, and edits and deletes messages. It also sends typing signals, read receipts, Streams, and Card Actions. Use `KithwireChannelListStore` (`@MainActor ObservableObject`) to bind live channel lists and unread badges to custom UI.
 - **Observation:** `events()` returns an `AsyncStream<ChatEvent>`. `onEvent` returns an observer token, which you pass to `removeObserver` to stop. Message collections also support `MessageCollectionDelegate`.
 - **Errors and retries:** `KithwireError.code` contains the gateway error code. For example, `4001` means that WebSocket authentication failed. To send a failed message again, call `retry(message)`, which keeps the same idempotency key (`clientMsgId`).
 

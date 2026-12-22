@@ -445,6 +445,14 @@ import Foundation
       metadata: message.metadata, customType: message.customType, clientMsgId: message.clientMsgId,
       parentId: message.parentId)
   }
+  public func listChannels(_ params: ListChannelsParams = .init()) async throws -> ChannelListPage {
+    try await http.listChannels(params)
+  }
+  public func getUnreadSummary(_ params: UnreadSummaryParams = .init()) async throws
+    -> UnreadSummary
+  {
+    try await http.getUnreadSummary(params)
+  }
   public func getChannel(_ id: String) async throws -> Channel {
     try Channel.decode(try await http.request("GET", "channels/\(id)"))
   }
@@ -472,8 +480,18 @@ import Foundation
       ]))
   }
   public func removeParticipant(_ channelId: String, userId: String) async throws {
+    let epoch = identityEpoch
     _ = try await http.request(
       "DELETE", segments: ["channels", channelId, "participants", userId])
+    if epoch == identityEpoch && KithwireKeys.same(userId, currentUserId) {
+      emit(
+        "participant.left",
+        .object([
+          "type": .string("participant.left"),
+          "channel_id": .string(channelId),
+          "user_id": .string(userId),
+        ]))
+    }
   }
   public func getMessages(
     _ channelId: String, before: Int64? = nil, after: Int64? = nil, limit: Int = 50

@@ -2553,13 +2553,13 @@
     },
     {
       "name": "channel.capabilities/generated-1",
-      "raw": "{\"channel_id\":\"U \",\"capabilities\":[\"message.delete_any\"],\"type\":\"channel.capabilities\"}",
+      "raw": "{\"channel_id\":\"U \",\"capabilities\":[\"channel.create\"],\"type\":\"channel.capabilities\"}",
       "expect": "accept",
       "frameType": "channel.capabilities"
     },
     {
       "name": "channel.capabilities/generated-2",
-      "raw": "{\"channel_id\":\"c\",\"capabilities\":[\"member.remove\"],\"type\":\"channel.capabilities\"}",
+      "raw": "{\"channel_id\":\"c\",\"capabilities\":[\"message.update_own\"],\"type\":\"channel.capabilities\"}",
       "expect": "accept",
       "frameType": "channel.capabilities"
     },
@@ -2571,7 +2571,7 @@
     },
     {
       "name": "channel.capabilities/generated-4",
-      "raw": "{\"channel_id\":\"~\",\"capabilities\":[\"message.update_own\",\"member.add\"],\"type\":\"channel.capabilities\"}",
+      "raw": "{\"channel_id\":\"~\",\"capabilities\":[\"member.add\",\"channel.update\"],\"type\":\"channel.capabilities\"}",
       "expect": "accept",
       "frameType": "channel.capabilities"
     },

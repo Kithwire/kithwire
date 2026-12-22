@@ -4,13 +4,19 @@ import type { TokenSource } from "./session-tokens";
 import {
   normalizeChannel,
   normalizeChannelFull,
+  normalizeChannelListPage,
   normalizeMessage,
+  normalizeUnreadSummary,
   normalizeUploadUrlResponse,
   normalizeMessageId,
 } from "./normalize";
 import type {
   Channel,
+  ChannelListPage,
   CreateChannelParams,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
   UpdateChannelParams,
   AddParticipantParams,
 } from "../types/channel";
@@ -186,6 +192,39 @@ export class HttpClient {
         : await this.current(origin, () => res.json());
     this.assertCurrent(origin);
     return result as T;
+  }
+
+  async listChannels(
+    params: ListChannelsParams = {},
+    signal?: AbortSignal,
+  ): Promise<ChannelListPage> {
+    const qs = new URLSearchParams();
+    if (params.cursor) qs.set("cursor", params.cursor);
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    if (params.status) qs.set("status", params.status);
+    if (params.type) qs.set("type", params.type);
+    const query = qs.toString();
+    const suffix = query ? `?${query}` : "";
+    const raw = await this.req<Record<string, unknown>>(`/channels${suffix}`, {
+      signal,
+    });
+    return normalizeChannelListPage(raw);
+  }
+
+  async getUnreadSummary(
+    params: UnreadSummaryParams = {},
+    signal?: AbortSignal,
+  ): Promise<UnreadSummary> {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set("status", params.status);
+    if (params.type) qs.set("type", params.type);
+    const query = qs.toString();
+    const suffix = query ? `?${query}` : "";
+    const raw = await this.req<Record<string, unknown>>(
+      `/channels/unread${suffix}`,
+      { signal },
+    );
+    return normalizeUnreadSummary(raw);
   }
 
   async getChannel(channelId: string): Promise<Channel> {

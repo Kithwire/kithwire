@@ -166,7 +166,7 @@ examples/react-native/
     │   └── ReviewSummaryCard.tsx Handwritten `review.summary` renderer
     └── screens/
         ├── PickerScreen.tsx    Sign in as Alice / Bob
-        ├── ChannelListScreen.tsx   Seeded channel list
+        ├── ChannelListScreen.tsx   Live channel list (<KithwireChannelList> + useTotalUnreadCount)
         ├── ConnectedChatScreen.tsx  The conversation as one <KithwireChannel>
         ├── ChatScreen.tsx      Composes useMessages + useReadReceipts + useConnectionState
         └── chat/               The chat screen's parts: composer (typing, upload, pickers),

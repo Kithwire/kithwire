@@ -94,7 +94,13 @@ it.effect(
         "participant.joined:user-2",
         "participant.left:user-1",
       ]);
-      assert.deepEqual(f.removed!.frames, []);
+      assert.deepEqual(f.removed!.frames, [
+        {
+          type: "channel.capabilities",
+          channel_id: f.channel,
+          capabilities: [],
+        },
+      ]);
       assert.deepEqual(
         [f.peer, f.removed, f.joiner].flatMap((s) => s!.closes),
         [],

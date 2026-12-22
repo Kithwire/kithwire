@@ -23,6 +23,8 @@ export { MemoryCacheAdapter } from "@kithwire/chat-core";
 // Connected channel, and the Fragment / Module pattern under it
 export { KithwireChannel } from "./components/KithwireChannel";
 export type { KithwireChannelProps } from "./components/KithwireChannel";
+export { KithwireChannelList } from "./components/KithwireChannelList";
+export type { KithwireChannelListProps } from "./components/KithwireChannelList";
 export { createChatFragment } from "./fragment/createChatFragment";
 export type { ChatBehaviorProps, ChatFragmentProps } from "./fragment/types";
 export type {
@@ -67,6 +69,10 @@ export { LocalizationProvider, useLocalization } from "./localization/provider";
 export { useKithwireChat } from "./hooks/useKithwireChat";
 export { useConnectionState } from "./hooks/useConnectionState";
 export { useChannel } from "./hooks/useChannel";
+export { useChannels } from "./hooks/useChannels";
+export type { UseChannelsResult } from "./hooks/useChannels";
+export { useTotalUnreadCount } from "./hooks/useTotalUnreadCount";
+export type { UseTotalUnreadCountResult } from "./hooks/useTotalUnreadCount";
 export { useMessages } from "./hooks/useMessages";
 export { useChannelSender } from "./hooks/useChannelSender";
 export { useStreams, selectActiveStreams } from "./hooks/useStreams";
@@ -160,16 +166,26 @@ export { NativeModuleUnavailableError } from "./platform/native-module";
 // Re-exports from core
 export {
   calcMessageGrouping,
+  formatChannelUnreadBadge,
+  formatUnreadTotalBadge,
   getMessageType,
   getCardActions,
   newestReadableId,
   readByOthersUpTo,
+  resolveChannelTitle,
 } from "@kithwire/chat-core";
 export type {
   CardActionRecord,
   CardActionEvent,
   ChatClient,
   Channel,
+  ChannelSummary,
+  ChannelListPage,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
+  ChannelListControllerOptions,
+  UnreadSummaryControllerOptions,
   Message,
   Participant,
   ConnectionState,

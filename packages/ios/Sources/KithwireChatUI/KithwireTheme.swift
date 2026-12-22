@@ -82,8 +82,9 @@
       invalidLink = "This link is unavailable.", actionRequired = "Action required",
       unsupportedCard = "Card", answered = "Answered", noActions = "No actions available",
       conversation = "Conversation", dismiss = "Dismiss", working = "Working…",
-      uploading = "Uploading", channel = "Channel", collapsed = "Collapsed",
-      expanded = "Expanded", attachment = "Attachment",
+      uploading = "Uploading", channel = "Channel", channels = "Channels",
+      emptyChannels = "No channels yet", unread = "unread", you = "You",
+      collapsed = "Collapsed", expanded = "Expanded", attachment = "Attachment",
       deleted = "Message deleted", edited = "Edited", photos = "Photos", files = "Files"
     public init() {}
     var signature: [String] {
@@ -93,8 +94,8 @@
         reply, edit, delete, cancel, attach, newMessages, reasoning, activity, agent, retry,
         tryAgain, imagePreview, previewUnavailable, openFile, playVideo, link, openLink,
         invalidLink, actionRequired, unsupportedCard, answered, noActions, conversation, dismiss,
-        working, uploading, channel, collapsed, expanded, attachment, deleted, edited, photos,
-        files, activityComplete(1), activityComplete(2),
+        working, uploading, channel, channels, emptyChannels, unread, you, collapsed, expanded,
+        attachment, deleted, edited, photos, files, activityComplete(1), activityComplete(2),
       ]
     }
   }

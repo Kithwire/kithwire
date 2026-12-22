@@ -17,6 +17,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     api(project(":chat-ui"))
     api("androidx.compose.ui:ui:1.7.6")
+    api("androidx.compose.foundation:foundation:1.7.6")
 }
 mavenPublishing {
     configure(AndroidSingleVariantLibrary(variant = "release", sourcesJar = true, publishJavadocJar = true))

@@ -21,7 +21,10 @@ import {
   nextConnectionState,
 } from "../../packages/core/src/client/connection-state";
 import { nextMessageState } from "../../packages/core/src/client/message-state";
-import { normalizeMessage } from "../../packages/core/src/client/normalize";
+import {
+  normalizeChannelSummary,
+  normalizeMessage,
+} from "../../packages/core/src/client/normalize";
 import { calcMessageGrouping } from "../../packages/core/src/utils/message-grouping";
 import { getMessageType } from "../../packages/core/src/utils/message-type";
 import { applyVectorAction as messageReducer } from "../../packages/core/src/collection/vector-actions";
@@ -30,6 +33,12 @@ import {
   frameSchemas,
   validFrame,
 } from "../../packages/gateway/src/validation/schemas";
+import {
+  channelListReducer,
+  type ChannelListAction,
+  resolveChannelTitle,
+} from "../../packages/core/src/channel/channel-list-reducer";
+import type { ChannelSummary } from "../../packages/core/src/types/channel";
 import type { Message } from "../../packages/core/src/types/message";
 import type { MessageSendFrame } from "../../packages/core/src/protocol/frames";
 import {
@@ -609,6 +618,654 @@ const messageSendBodies = (() => {
       );
   return { cases };
 })();
+const channelListReducers = (() => {
+  const chA = "aaaaaaaa-0000-4000-8000-000000000001";
+  const chB = "bbbbbbbb-0000-4000-8000-000000000002";
+  const chC = "cccccccc-0000-4000-8000-000000000003";
+  const t1 = "2026-09-19T00:01:00.000Z";
+  const t2 = "2026-09-19T00:02:00.000Z";
+  const t3 = "2026-09-19T00:03:00.000Z";
+  const alice = {
+    userId: "alice",
+    role: "member",
+    metadata: {},
+    joinedAt: t1,
+    isOnline: false,
+    presenceKnown: false,
+    isAgent: false,
+  };
+  const bob = {
+    userId: "bob",
+    role: "member",
+    metadata: {},
+    joinedAt: t1,
+    isOnline: false,
+    presenceKnown: false,
+    isAgent: false,
+  };
+  const summary = (
+    id: string,
+    overrides: Partial<ChannelSummary> = {},
+  ): ChannelSummary => ({
+    id,
+    type: "direct",
+    status: "active",
+    participants: [bob, alice],
+    participantCount: 2,
+    metadata: {},
+    createdAt: t1,
+    updatedAt: t1,
+    lastActivityAt: t1,
+    unreadCount: 0,
+    unreadCountCapped: false,
+    myCapabilities: ["channel.read", "message.send"],
+    ...overrides,
+  });
+  const m10 = msg({
+    id: 10,
+    channelId: chA,
+    senderId: "bob",
+    createdAt: t2,
+    updatedAt: t2,
+  });
+  const m15A = msg({
+    id: 15,
+    channelId: chA,
+    senderId: "bob",
+    createdAt: t3,
+    updatedAt: t3,
+  });
+  const m20 = msg({
+    id: 20,
+    channelId: chB,
+    senderId: "bob",
+    createdAt: t3,
+    updatedAt: t3,
+  });
+  const listCases: Array<{
+    name: string;
+    initial: ChannelSummary[];
+    action: ChannelListAction;
+  }> = [
+    {
+      name: "replace_sorts_by_last_activity_desc",
+      initial: [],
+      action: {
+        type: "replace",
+        channels: [
+          summary(chA, { lastActivityAt: t1 }),
+          summary(chB, { lastActivityAt: t2 }),
+        ],
+      },
+    },
+    {
+      name: "append_page_keeps_newer_live_entry",
+      initial: [
+        summary(chA, { lastActivityAt: t3, lastMessage: m15A, unreadCount: 3 }),
+      ],
+      action: {
+        type: "append_page",
+        channels: [
+          summary(chA, { lastActivityAt: t1, unreadCount: 0 }),
+          summary(chC, { lastActivityAt: t2 }),
+        ],
+      },
+    },
+    {
+      name: "reconcile_page_applies_server_deletion_correction_with_monotonic_read",
+      initial: [
+        summary(chA, {
+          lastActivityAt: t3,
+          lastMessage: { ...m15A, isDeleted: true, content: "" },
+          lastReadMsgId: 10,
+          unreadCount: 2,
+        }),
+        summary(chC, { lastActivityAt: t1 }),
+      ],
+      action: {
+        type: "reconcile_page",
+        channels: [
+          summary(chA, {
+            lastActivityAt: t2,
+            lastMessage: m10,
+            lastReadMsgId: 8,
+            unreadCount: 1,
+          }),
+        ],
+      },
+    },
+    {
+      name: "message_new_bumps_channel_and_increments_unread",
+      initial: [
+        summary(chA, { lastActivityAt: t2 }),
+        summary(chB, { lastActivityAt: t1, unreadCount: 1 }),
+      ],
+      action: {
+        type: "message_new",
+        message: m20,
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_new_out_of_order_increments_unread_without_replacing_last",
+      initial: [
+        summary(chA, { lastActivityAt: t3, lastMessage: m15A, unreadCount: 1 }),
+      ],
+      action: {
+        type: "message_new",
+        message: m10,
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_new_hidden_by_visible_to_ignored",
+      initial: [summary(chA, { lastActivityAt: t1, unreadCount: 0 })],
+      action: {
+        type: "message_new",
+        message: msg({
+          id: 14,
+          channelId: chA,
+          senderId: "bob",
+          metadata: { visible_to: ["carol"] },
+          createdAt: t2,
+          updatedAt: t2,
+        }),
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_new_own_sender_does_not_increment_unread",
+      initial: [summary(chA, { lastActivityAt: t1, unreadCount: 2 })],
+      action: {
+        type: "message_new",
+        message: msg({
+          id: 15,
+          channelId: chA,
+          senderId: "alice",
+          createdAt: t2,
+          updatedAt: t2,
+        }),
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_new_caps_unread_at_99",
+      initial: [
+        summary(chA, {
+          lastActivityAt: t1,
+          unreadCount: 99,
+          unreadCountCapped: false,
+        }),
+      ],
+      action: {
+        type: "message_new",
+        message: m10,
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_new_system_does_not_increment_unread",
+      initial: [summary(chA, { lastActivityAt: t1, unreadCount: 0 })],
+      action: {
+        type: "message_new",
+        message: msg({
+          id: 12,
+          channelId: chA,
+          senderId: "bob",
+          type: "system",
+          createdAt: t2,
+          updatedAt: t2,
+        }),
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "read_updated_clears_unread_when_caught_up",
+      initial: [
+        summary(chA, {
+          lastActivityAt: t2,
+          lastMessage: m10,
+          unreadCount: 5,
+          unreadCountCapped: false,
+        }),
+      ],
+      action: {
+        type: "read_updated",
+        channelId: chA,
+        userId: "alice",
+        lastReadMsgId: 10,
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "read_updated_other_user_ignored",
+      initial: [
+        summary(chA, { lastActivityAt: t2, lastMessage: m10, unreadCount: 5 }),
+      ],
+      action: {
+        type: "read_updated",
+        channelId: chA,
+        userId: "bob",
+        lastReadMsgId: 10,
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "message_updated_edits_last_message",
+      initial: [summary(chA, { lastActivityAt: t2, lastMessage: m10 })],
+      action: {
+        type: "message_updated",
+        channelId: chA,
+        messageId: 10,
+        content: "edited",
+        metadata: { k: 1 },
+        updatedAt: t3,
+      },
+    },
+    {
+      name: "message_updated_older_timestamp_ignored",
+      initial: [
+        summary(chA, {
+          lastActivityAt: t3,
+          lastMessage: { ...m10, content: "newer", updatedAt: t3 },
+        }),
+      ],
+      action: {
+        type: "message_updated",
+        channelId: chA,
+        messageId: 10,
+        content: "stale",
+        metadata: {},
+        updatedAt: t1,
+      },
+    },
+    {
+      name: "message_deleted_marks_last_message_deleted",
+      initial: [summary(chA, { lastActivityAt: t2, lastMessage: m10 })],
+      action: {
+        type: "message_deleted",
+        channelId: chA,
+        messageId: 10,
+      },
+    },
+    {
+      name: "capabilities_without_read_removes_channel",
+      initial: [summary(chA), summary(chB)],
+      action: {
+        type: "capabilities",
+        channelId: chA,
+        capabilities: [],
+      },
+    },
+    {
+      name: "participant_joined_updates_existing_without_inflating_count",
+      initial: [summary(chA)],
+      action: {
+        type: "participant_joined",
+        channelId: chA,
+        participant: {
+          ...bob,
+          role: "admin",
+          metadata: { agent: true },
+          isAgent: true,
+        },
+      },
+    },
+    {
+      name: "participant_updated_refreshes_role_and_agent",
+      initial: [summary(chA)],
+      action: {
+        type: "participant_updated",
+        channelId: chA,
+        participant: {
+          ...bob,
+          role: "assistant",
+          metadata: { agent: true },
+          isAgent: true,
+        },
+      },
+    },
+    {
+      name: "participant_left_self_removes_channel",
+      initial: [summary(chA), summary(chB)],
+      action: {
+        type: "participant_left",
+        channelId: chA,
+        userId: "alice",
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "participant_left_other_decrements_count",
+      initial: [summary(chA)],
+      action: {
+        type: "participant_left",
+        channelId: chA,
+        userId: "bob",
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "participant_left_duplicate_is_idempotent",
+      initial: [summary(chA, { participants: [alice], participantCount: 1 })],
+      action: {
+        type: "participant_left",
+        channelId: chA,
+        userId: "bob",
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "upsert_and_remove",
+      initial: [summary(chA, { lastActivityAt: t1 })],
+      action: {
+        type: "upsert",
+        channel: summary(chB, { lastActivityAt: t3 }),
+      },
+    },
+    {
+      name: "remove_channel",
+      initial: [summary(chA), summary(chB)],
+      action: { type: "remove", channelId: chA },
+    },
+    {
+      name: "equal_instant_different_offsets_sorts_by_id_desc",
+      initial: [],
+      action: {
+        type: "replace",
+        channels: [
+          summary(chA, { lastActivityAt: "2026-09-19T00:02:00.000Z" }),
+          summary(chB, { lastActivityAt: "2026-09-19T02:02:00.000+02:00" }),
+        ],
+      },
+    },
+    {
+      name: "message_new_higher_id_earlier_timestamp_matches_sql",
+      initial: [
+        summary(chA, { lastActivityAt: t3, lastMessage: m10, unreadCount: 0 }),
+      ],
+      action: {
+        type: "message_new",
+        message: msg({
+          id: 11,
+          channelId: chA,
+          senderId: "bob",
+          createdAt: t2,
+          updatedAt: t2,
+        }),
+        currentUserId: "alice",
+      },
+    },
+    {
+      name: "reset_empties_list",
+      initial: [summary(chA), summary(chB)],
+      action: { type: "reset" },
+    },
+  ];
+  return listCases.map((c) => ({
+    ...c,
+    expected: channelListReducer(c.initial, c.action),
+  }));
+})();
+const channelTitles = (() => {
+  const mk = (userId: string, nickname?: string) => ({
+    userId,
+    role: "member",
+    metadata: {},
+    joinedAt: date,
+    isOnline: false,
+    presenceKnown: false,
+    isAgent: false,
+    ...(nickname ? { nickname } : {}),
+  });
+  const cases = [
+    {
+      name: "prefers_metadata_name",
+      metadata: { name: "  Support Desk  ", title: "Ignored" },
+      participants: [mk("alice", "Alice"), mk("bob", "Bob")],
+      participantCount: 2,
+      currentUserId: "alice",
+    },
+    {
+      name: "falls_back_to_metadata_title",
+      metadata: { name: "   ", title: "Billing" },
+      participants: [mk("alice", "Alice"), mk("bob", "Bob")],
+      participantCount: 2,
+      currentUserId: "alice",
+    },
+    {
+      name: "joins_multiple_peers_up_to_3_with_overflow",
+      metadata: {},
+      participants: [
+        mk("alice", "Alice"),
+        mk("bob", "Bob"),
+        mk("carol", "Carol"),
+        mk("dave", "Dave"),
+        mk("eve", "Eve"),
+      ],
+      participantCount: 5,
+      currentUserId: "alice",
+    },
+    {
+      name: "truncated_11_member_channel_omitting_self_shows_plus_7",
+      metadata: {},
+      participants: Array.from({ length: 10 }, (_, i) =>
+        mk(`peer-${i}`, `Peer ${i}`),
+      ),
+      participantCount: 11,
+      currentUserId: "alice",
+    },
+    {
+      name: "falls_back_when_only_self",
+      metadata: {},
+      participants: [mk("alice", "Alice")],
+      participantCount: 1,
+      currentUserId: "alice",
+    },
+  ];
+  return cases.map((c) => ({
+    ...c,
+    expected: resolveChannelTitle(
+      {
+        metadata: c.metadata,
+        participants: c.participants,
+        participantCount: c.participantCount,
+      },
+      c.currentUserId,
+    ),
+  }));
+})();
+const invalidChannelSummaries = (() => {
+  const validBase = {
+    id: channel,
+    type: "direct",
+    status: "active",
+    created_at: date,
+    updated_at: date,
+    participants: [
+      {
+        user_id: "bob",
+        role: "member",
+        metadata: {},
+        joined_at: date,
+      },
+    ],
+    last_message: {
+      id: 1,
+      channel_id: channel,
+      sender_id: "bob",
+      type: "text",
+      content: "hello",
+      metadata: {},
+      client_msg_id: uuid,
+      created_at: date,
+      updated_at: date,
+      is_deleted: false,
+      sender: { userId: "bob", nickname: "Bob" },
+      attachments: [],
+    },
+  };
+  const cases: Array<{ name: string; payload: Record<string, unknown> }> = [
+    {
+      name: "participant_left_at_number",
+      payload: {
+        ...validBase,
+        participants: [{ ...validBase.participants[0], left_at: 77 }],
+      },
+    },
+    {
+      name: "participant_missing_joined_at",
+      payload: {
+        ...validBase,
+        participants: [{ user_id: "bob", role: "member", metadata: {} }],
+      },
+    },
+    {
+      name: "participant_is_online_string",
+      payload: {
+        ...validBase,
+        participants: [{ ...validBase.participants[0], is_online: "yes" }],
+      },
+    },
+    {
+      name: "participant_nickname_number",
+      payload: {
+        ...validBase,
+        participants: [{ ...validBase.participants[0], nickname: 99 }],
+      },
+    },
+    {
+      name: "last_message_invalid_type",
+      payload: {
+        ...validBase,
+        last_message: { ...validBase.last_message, type: "bogus" },
+      },
+    },
+    {
+      name: "last_message_updated_at_number",
+      payload: {
+        ...validBase,
+        last_message: { ...validBase.last_message, updated_at: 77 },
+      },
+    },
+    {
+      name: "last_message_client_msg_id_number",
+      payload: {
+        ...validBase,
+        last_message: { ...validBase.last_message, client_msg_id: 5 },
+      },
+    },
+    {
+      name: "last_message_sender_number",
+      payload: {
+        ...validBase,
+        last_message: { ...validBase.last_message, sender: 42 },
+      },
+    },
+    {
+      name: "last_message_sender_missing_userId",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          sender: { nickname: "Bob" },
+        },
+      },
+    },
+    {
+      name: "last_message_sender_missing_nickname",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          sender: { userId: "bob" },
+        },
+      },
+    },
+    {
+      name: "last_message_sender_null_nickname",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          sender: { userId: "bob", nickname: null },
+        },
+      },
+    },
+    {
+      name: "last_message_conflicting_msg_type_invalid",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          type: "text",
+          msg_type: "invalid",
+        },
+      },
+    },
+    {
+      name: "last_message_conflicting_msg_type_alias",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          type: "text",
+          msg_type: "file",
+        },
+      },
+    },
+    {
+      name: "last_message_attachment_file_name_number",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          attachments: [
+            {
+              storage_key: "k",
+              file_name: 42,
+              mime_type: "text/plain",
+              file_size: 10,
+            },
+          ],
+        },
+      },
+    },
+    {
+      name: "last_message_attachment_missing_fields",
+      payload: {
+        ...validBase,
+        last_message: {
+          ...validBase.last_message,
+          attachments: [{ file_name: "a.txt" }],
+        },
+      },
+    },
+    {
+      name: "last_message_parent_id_invalid",
+      payload: {
+        ...validBase,
+        last_message: { ...validBase.last_message, parent_id: 0 },
+      },
+    },
+  ];
+  // Verify TypeScript rejects every single vector during fixture generation.
+  normalizeChannelSummary(validBase);
+  for (const c of cases) {
+    let rejected = false;
+    try {
+      normalizeChannelSummary(c.payload);
+    } catch {
+      rejected = true;
+    }
+    if (!rejected) {
+      throw new Error(
+        `TS normalizeChannelSummary unexpectedly accepted invalid vector: ${c.name}`,
+      );
+    }
+  }
+  return cases;
+})();
 const fixtures = {
   version: 1,
   connection: [
@@ -671,6 +1328,9 @@ const fixtures = {
   identityStorage,
   messageContent,
   messageSendBodies,
+  channelListReducers,
+  channelTitles,
+  invalidChannelSummaries,
 };
 /** Writes each generated file, or with --check fails when one is stale. */
 function emit(targets: string[], value: unknown, label: string) {

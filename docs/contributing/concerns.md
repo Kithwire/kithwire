@@ -60,8 +60,6 @@ This page records the limits, trade-offs, and deferred work in the Kithwire gate
 ## Out of Scope / Deferred Product Features
 
 - **Planned for future releases:** Kithwire plans these features but does not include them:
-  - End-user channel lists with unread counts. Today, a backend gives the SDK the channel IDs that a user can open.
   - Message reactions, `@mentions`, and threaded reply views.
   - Presence, rate limits, and Streams shared between gateways.
-  - Published npm and Maven packages.
 - **Out of scope by design:** Kithwire has no end-to-end encryption, voice or video calls, or built-in transactional email. The gateway and the database can read each message. `metadata.visible_to` is a hint for the UI, not access control.

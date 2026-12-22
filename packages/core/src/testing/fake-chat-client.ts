@@ -4,10 +4,12 @@ import type {
   AuthError,
   CardActionEvent,
   Channel,
+  ChannelListPage,
   ChatClient,
   ChatClientOptions,
   ConnectionState,
   GetMessagesParams,
+  ListChannelsParams,
   Message,
   MessagesRefresh,
   MessageUpdate,
@@ -21,6 +23,8 @@ import type {
   SendMessageParams,
   StreamEnd,
   StreamUpdate,
+  UnreadSummary,
+  UnreadSummaryParams,
   UploadUrlParams,
   UploadUrlResponse,
 } from "../index";
@@ -68,6 +72,8 @@ export type SentByClient =
       data: Record<string, unknown>;
     }
   | { type: "get.messages"; channelId: string; params: GetMessagesParams }
+  | { type: "list.channels"; params?: ListChannelsParams }
+  | { type: "get.unread.summary"; params?: UnreadSummaryParams }
   | { type: "get.channel"; channelId: string }
   | { type: "upload.request"; channelId: string; params: UploadUrlParams }
   | {
@@ -122,6 +128,19 @@ export class FakeChatClient implements ChatClient {
       ...local,
       sendingStatus: "sent",
     });
+  answerListChannels: (
+    params?: ListChannelsParams,
+  ) => Promise<ChannelListPage> = async () => ({
+    channels: [],
+    nextCursor: null,
+  });
+  answerUnreadSummary: (
+    params?: UnreadSummaryParams,
+  ) => Promise<UnreadSummary> = async () => ({
+    unreadChannels: 0,
+    unreadMessages: 0,
+    capped: false,
+  });
   answerGetChannel: (channelId: string) => Promise<Channel> =
     unanswered("getChannel");
   answerUploadUrl: (
@@ -207,6 +226,14 @@ export class FakeChatClient implements ChatClient {
   /** The channels answered so far, as a gateway knows what it stores. */
   private readonly channels = new Map<string, Channel>();
 
+  listChannels(params?: ListChannelsParams) {
+    this.sent.push({ type: "list.channels", params });
+    return this.answerListChannels(params);
+  }
+  getUnreadSummary(params?: UnreadSummaryParams) {
+    this.sent.push({ type: "get.unread.summary", params });
+    return this.answerUnreadSummary(params);
+  }
   async getChannel(channelId: string) {
     this.sent.push({ type: "get.channel", channelId });
     const epoch = this.identityEpoch;

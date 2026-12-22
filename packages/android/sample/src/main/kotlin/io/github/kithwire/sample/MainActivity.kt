@@ -105,6 +105,58 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        for (user in seed.array("users")) {
+            val button = Button(this)
+            button.isAllCaps = false
+            button.minHeight = (56 * resources.displayMetrics.density).toInt()
+            button.text = "${user.str("displayName")} · Channels"
+            root.addView(button)
+            button.setOnClickListener {
+                lifecycleScope.launch {
+                    status.text = ""
+                    try {
+                        KithwireChat.init(
+                            this@MainActivity,
+                            object : KithwireChatAdapter {
+                                override val baseUrl = seed.str("gatewayUrl")
+                                override val userId = user.str("id")
+
+                                override suspend fun tokenProvider() = user.str("token")
+                            },
+                        )
+                        KithwireChat.client.connect(user.str("id"))
+                        val cards = CardRegistry()
+                        val container = FrameLayout(this@MainActivity)
+                        container.id = 0x5016
+                        setContentView(container)
+                        val listFragment =
+                            KithwireChannelListFragment.Builder().build().apply {
+                                onSelectChannel = { selected ->
+                                    supportFragmentManager
+                                        .beginTransaction()
+                                        .replace(
+                                            container.id,
+                                            KithwireChannelFragment.Builder(selected.id)
+                                                .cards(cards)
+                                                .build(),
+                                        )
+                                        .addToBackStack("channel")
+                                        .commit()
+                                }
+                            }
+                        supportFragmentManager
+                            .beginTransaction()
+                            .replace(container.id, listFragment)
+                            .commit()
+                    } catch (e: Exception) {
+                        status.text =
+                            if (e is KithwireException && e.code == 4001)
+                                "This demo session is no longer valid. Refresh the demo credentials and sign in again."
+                            else e.message
+                    }
+                }
+            }
+        }
         root.addView(status)
     }
 }

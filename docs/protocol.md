@@ -142,12 +142,16 @@ The gateway multiplies every per-user limit by the rate-limit multiplier of the 
 
 ## REST
 
-- `POST /channels`, `GET/PATCH /channels/:id`
+- `GET /channels`, `POST /channels`, `GET /channels/unread`, `GET/PATCH /channels/:id`
 - `POST /channels/:id/participants`, `DELETE /channels/:id/participants/:userId`
 - `GET/POST /channels/:id/messages`, `PATCH/DELETE /channels/:id/messages/:messageId`
 - `GET /channels/:id/messages/search?q=...`
 - `GET/POST /channels/:id/read`
 - `POST /channels/:id/uploads`
+
+**End-user channel list and unread counts.** `GET /channels` lists the signed-in user's active memberships in their Application, ordered by most recent activity (`last_activity_at DESC, id DESC`, truncated to milliseconds and falling back to `created_at` when a channel has no messages). Query parameters are optional `cursor` (opaque keyset cursor), `limit` (1–50, default 25), `status`, and `type`. Each channel includes up to 10 preview participants (other members first, with profiles), exact `participant_count`, `my_capabilities`, `last_message` (latest non-deleted message with attachment metadata and no presigned URLs), `last_read_msg_id`, `unread_count` (`0..99`), and `unread_count_capped` (true when more than 99 unread messages exist). Unread counts exclude the user's own messages, `system` messages, soft-deleted messages, and messages sent before `joined_at`.
+
+`GET /channels/unread` returns `{unread_channels, unread_messages, capped}` across up to the 1,000 most recently active matching channels, capping each channel's unread count at 99 (`capped` is true when any channel has more than 99 unread messages or when the user has more than 1,000 matching channels). Both routes accept optional `status` and `type` filters, require the application-scoped `channel.list` policy action (evaluated against `member` policy rules, granted by default in both presets; deny `channel.list` in `deny.member` to disable client-side discovery), and include only channels where the user's role has `channel.read`.
 
 **Participants and profiles.** `POST /channels`, `GET /channels/:id`, and `PATCH /channels/:id` return each active participant with a user profile. One SQL statement reads both. The profile has two fields:
 
@@ -254,7 +258,7 @@ After a disconnect or an authorization change, delivery is best-effort, as for a
 
 Policy applies to every REST request, frame, sync, and channel delivery. Roles and metadata are for display only.
 
-The `GET` channel response includes `my_capabilities`. When the policy, the admin flag, or the channel status changes, `channel.capabilities {channel_id, capabilities}` updates the presentation. Every capability comes from the closed set `CLIENT_ACTIONS` in `packages/core/src/protocol/client-actions.ts`: `channel.read`, `message.send`, `message.update_own`, `message.delete_own`, `message.delete_any`, `channel.create`, `channel.update`, `member.add`, `member.remove`, and `member.leave`. The TypeScript client rejects any other value, over the socket and in REST `my_capabilities`.
+The `GET` channel response includes `my_capabilities`. When the policy, the admin flag, or the channel status changes—or when a user is removed from a channel—`channel.capabilities {channel_id, capabilities}` updates the presentation (sending `[]` to the removed user's open sockets). Every policy action comes from the closed set `CLIENT_ACTIONS` in `packages/core/src/protocol/client-actions.ts`: `channel.read`, `channel.list`, `message.send`, `message.update_own`, `message.delete_own`, `message.delete_any`, `channel.create`, `channel.update`, `member.add`, `member.remove`, and `member.leave`. `channel.list` is application-scoped (evaluated against the `member` role) and is omitted from per-channel `my_capabilities` and `channel.capabilities` frames so existing 0.2.0 clients remain compatible. The TypeScript client rejects any value outside `CLIENT_ACTIONS`, over the socket and in REST `my_capabilities`.
 
 When a user joins a channel, the open socket subscribes without a reconnect. A channel that is not active rejects writes. A mismatch between applications, or between a message and its channel, returns 404 or 4004.
 

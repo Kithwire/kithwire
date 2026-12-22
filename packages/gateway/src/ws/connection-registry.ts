@@ -156,12 +156,16 @@ export class ConnectionRegistry {
     user: UserIdentity,
     activation?: number,
     asOf?: number,
-  ): void {
+  ): Connection[] {
     const key = identityKey(user.applicationId, user.userId);
+    const removed: Connection[] = [];
     for (const entry of this.userEntries.get(key) ?? [])
-      if (reaches(entry, asOf) && leavesEntry(entry, channelId, activation))
+      if (reaches(entry, asOf) && leavesEntry(entry, channelId, activation)) {
         entry.channels.delete(channelId);
+        removed.push(entry.connection);
+      }
     this.leaveIfNoneRemain(channelId, key);
+    return removed;
   }
 
   isUserOnline(user: UserIdentity): boolean {

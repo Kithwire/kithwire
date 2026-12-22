@@ -1,3 +1,11 @@
+import {
+  type ChannelReadScope,
+  makeChannelInboxLookups,
+  type UserChannelFilter,
+  type UserChannelPage,
+  type UserUnreadSummary,
+} from "./channel-inbox";
+import type { TimePosition } from "./keyset-page";
 import { textArray, uuidArray } from "./pg-codecs";
 import { ReadDatabase } from "./postgres-client";
 import { PgClient } from "@effect/sql-pg";
@@ -246,6 +254,20 @@ export class ChannelRepository extends Context.Service<
       channelId: string,
       updates: ChannelUpdates,
     ): Effect.Effect<Option.Option<ChannelWithParticipants>>;
+    listForUser(
+      applicationId: string,
+      userId: string,
+      scope: ChannelReadScope,
+      filter: UserChannelFilter,
+      after: TimePosition | undefined,
+      limit: number,
+    ): Effect.Effect<UserChannelPage>;
+    unreadSummaryForUser(
+      applicationId: string,
+      userId: string,
+      scope: ChannelReadScope,
+      filter: UserChannelFilter,
+    ): Effect.Effect<UserUnreadSummary>;
   }
 >()("@kithwire/gateway/db/ChannelRepository") {
   static readonly layer = Layer.effect(
@@ -303,6 +325,7 @@ export class ChannelRepository extends Context.Service<
 
       return ChannelRepository.of({
         ...(yield* makeChannelLookups),
+        ...(yield* makeChannelInboxLookups),
         create,
         update,
       });

@@ -76,6 +76,10 @@ export type { StreamSnapshot } from "@kithwire/chat-core";
 export { useKithwireChat } from "./hooks/useKithwireChat";
 export { useConnectionState } from "./hooks/useConnectionState";
 export { useChannel } from "./hooks/useChannel";
+export { useChannels } from "./hooks/useChannels";
+export type { UseChannelsResult } from "./hooks/useChannels";
+export { useTotalUnreadCount } from "./hooks/useTotalUnreadCount";
+export type { UseTotalUnreadCountResult } from "./hooks/useTotalUnreadCount";
 export { useMessages } from "./hooks/useMessages";
 export { useChannelSender } from "./hooks/useChannelSender";
 export { useStreams } from "./hooks/useStreams";
@@ -91,6 +95,11 @@ export type {
   KithwireChannelComposerProps,
   KithwireChannelProps,
 } from "./components/KithwireChannel/index";
+export { KithwireChannelList } from "./components/channel-list";
+export type {
+  KithwireChannelListItemMeta,
+  KithwireChannelListProps,
+} from "./components/channel-list";
 export { ChatUI } from "./components/ChatUI/index";
 export type { ChatUIProps } from "./components/ChatUI/index";
 export { InfiniteList } from "./components/InfiniteList/index";
@@ -122,17 +131,32 @@ export type { WebTheme } from "./theme/types";
 
 // Re-exports from core
 export {
+  CHANNEL_LIST_PAGE_DEFAULT,
+  CHANNEL_LIST_PAGE_MAX,
+  CHANNEL_UNREAD_CAP,
   calcMessageGrouping,
+  formatChannelUnreadBadge,
+  formatUnreadTotalBadge,
   getMessageType,
   getCardActions,
   newestReadableId,
   readByOthersUpTo,
+  resolveChannelTitle,
 } from "@kithwire/chat-core";
 export type {
   CardActionRecord,
   CardActionEvent,
   ChatClient,
   Channel,
+  ChannelSummary,
+  ChannelListPage,
+  ChannelListSnapshot,
+  ChannelListControllerOptions,
+  ListChannelsParams,
+  UnreadSummary,
+  UnreadSummaryParams,
+  UnreadSummarySnapshot,
+  UnreadSummaryControllerOptions,
   Message,
   Participant,
   ConnectionState,

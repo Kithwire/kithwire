@@ -126,6 +126,7 @@ type WireRules = NonNullable<WirePolicy["allow"]>;
 const clientActions = array(
   literal(
     "channel.read",
+    "channel.list",
     "message.send",
     "message.update_own",
     "message.delete_own",

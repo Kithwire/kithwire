@@ -120,7 +120,7 @@ function CustomChat({ channelId }: { channelId: string }) {
 |------|---------|
 | Connection | `connect(userId)`, `disconnect()`, `connectionState`, `onConnectionStateChange(handler)` |
 | Identity | `userId`, `identityEpoch`, `onIdentityReset(handler)` |
-| Channels | `getChannel`, `createChannel`, `updateChannel`, `addParticipant`, `removeParticipant` |
+| Channels | `listChannels`, `getUnreadSummary`, `getChannel`, `createChannel`, `updateChannel`, `addParticipant`, `removeParticipant` |
 | Messages | `sendMessage(channelId, params)` → `{ localMessage, promise }`, `updateMessage`, `deleteMessage`, `getMessages`, `searchMessages` |
 | Real-time | `markAsRead(channelId, lastReadMsgId)`, `startTyping`, `stopTyping`, `streamMessage`, `endStream`, `sendCardAction` |
 | Files | `requestUpload(channelId, { fileName, mimeType, fileSize })`, `sendFileMessage(channelId, { attachments, content? })` |
@@ -135,6 +135,15 @@ const { client, connectionState, connectionError, currentUser } =
   useKithwireChat();
 const state = useConnectionState();
 // "disconnected" | "connecting" | "connected" | "reconnecting" | "unauthorized"
+
+const {
+  channels,
+  loading: channelsLoading,
+  hasMore: hasMoreChannels,
+  loadMore: loadMoreChannels,
+  refresh: refreshChannels,
+} = useChannels();
+const { unreadChannels, unreadMessages, capped } = useTotalUnreadCount();
 
 const {
   channel,
@@ -166,6 +175,8 @@ const nameOf = useUserNames(); // (userId) => string | undefined
 
 | Hook | Key behavior |
 |------|--------------|
+| `useChannels(options?)` | Loads the signed-in user's paginated channel list (`GET /chat/v1/channels`) with last-message previews and unread counts (`0..99`, `99+` when capped), updates live over WebSocket, and resets on identity switch. Manual `refresh()` reloads the first page (silent reconciliation preserves up to 5 loaded pages), and `retry()` retries the last failed operation. Use `<KithwireChannelList>` for the drop-in UI. |
+| `useTotalUnreadCount(options?)` | Loads `{ unreadChannels, unreadMessages, capped }` from `GET /chat/v1/channels/unread` and keeps it current across messages, reads, reconnects, and identity changes. |
 | `useChannel(channelId)` | Tracks participants, `lastMessage`, and `unreadCount`, and refreshes on reconnect. `unreadCount` counts messages from others after the highest message that the user read on any device. A 403 or 404 error clears `channel` and sets `error`. |
 | `useMessages(channelId)` | Returns the channel timeline: `confirmed` messages in ID order, then pending sends and Stream placeholders. `loadMore()` merges concurrent calls. It reports a failure in `error` and never rejects. |
 | `useStreams(channelId)` | Returns only the live Agent Stream placeholders. `useMessages` already includes them. |

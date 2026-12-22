@@ -95,4 +95,10 @@ export const EnglishStringSet: ChatStringSet = {
   LOAD_MORE: "Load more",
   ONLINE_COUNT: (count) => `${count} online`,
   PARTICIPANT_COUNT: (count) => `${count} participant${count === 1 ? "" : "s"}`,
+  NO_CHANNELS: "No conversations yet",
+  CHANNELS_UNAVAILABLE: "Conversations couldn't be loaded",
+  UNREAD_MESSAGES: (count, capped) =>
+    capped
+      ? `${count}+ unread messages`
+      : `${count} unread message${count === 1 ? "" : "s"}`,
 };

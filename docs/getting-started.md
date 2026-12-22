@@ -99,7 +99,7 @@ const { token } = await kithwire.users.sessions.issue("alice");
 
 Three rules apply to every integration:
 
-- **Clients do not discover channels.** Store the returned channel UUID (`channel.id`) in your own database and pass it to each participant's chat screen.
+- **Channel discovery is policy-controlled.** By default, clients list their authorized channels and unread counts through `GET /chat/v1/channels` and `GET /chat/v1/channels/unread`. Store channel UUIDs in your own database and deny `channel.list` in Application policy if you want strictly server-driven channel IDs.
 - **The SDK URL is an origin.** Pass the gateway origin (`http://localhost:3100`) as `url`, without `/channels` or `/ws`. Behind a path prefix, proxy the root paths `/channels/*`, `/session`, and `/ws` (with WebSocket upgrade), or give the gateway its own hostname.
 - **The server manages policy by default.** Clients cannot change channels or membership unless the policy permits it. Display roles give no authority.
 

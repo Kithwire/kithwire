@@ -1158,7 +1158,7 @@ export interface operations {
                         readonly metadata: {
                             readonly [key: string]: unknown;
                         } | null;
-                        readonly my_capabilities?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[];
+                        readonly my_capabilities?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[];
                         readonly participants: readonly {
                             readonly joined_at: string;
                             readonly left_at: string | null;
@@ -1320,7 +1320,7 @@ export interface operations {
                         readonly metadata: {
                             readonly [key: string]: unknown;
                         } | null;
-                        readonly my_capabilities?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[];
+                        readonly my_capabilities?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[];
                         readonly participants: readonly {
                             readonly joined_at: string;
                             readonly left_at: string | null;
@@ -1934,12 +1934,12 @@ export interface operations {
                 content: {
                     readonly "application/json": {
                         readonly allow?: {
-                            readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                            readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                         } | null;
                         readonly deny?: {
-                            readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                            readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                         } | null;
                         /** @enum {string} */
                         readonly preset: "server_managed" | "collaborative";
@@ -1997,12 +1997,12 @@ export interface operations {
             readonly content: {
                 readonly "application/json": {
                     readonly allow?: {
-                        readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                        readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                        readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                        readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                     } | null;
                     readonly deny?: {
-                        readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                        readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                        readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                        readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                     } | null;
                     /** @enum {string} */
                     readonly preset: "server_managed" | "collaborative";
@@ -2018,12 +2018,12 @@ export interface operations {
                 content: {
                     readonly "application/json": {
                         readonly allow?: {
-                            readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                            readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                         } | null;
                         readonly deny?: {
-                            readonly admin?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
-                            readonly member?: readonly ("channel.read" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly admin?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
+                            readonly member?: readonly ("channel.read" | "channel.list" | "message.send" | "message.update_own" | "message.delete_own" | "message.delete_any" | "channel.create" | "channel.update" | "member.add" | "member.remove" | "member.leave")[] | null;
                         } | null;
                         /** @enum {string} */
                         readonly preset: "server_managed" | "collaborative";

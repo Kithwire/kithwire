@@ -92,10 +92,16 @@ const membershipOf = (
       asOf?: number,
     ) =>
       Effect.sync(() => {
-        registry.removeChannelMember(channelId, user, activation, asOf);
+        const removed = registry.removeChannelMember(
+          channelId,
+          user,
+          activation,
+          asOf,
+        );
         generations.invalidate(user.applicationId, channelId);
         generations.prune(user.applicationId);
-      }).pipe(Effect.andThen(pruneRecovery)),
+        return removed;
+      }).pipe(Effect.tap(() => pruneRecovery)),
     channelsOf: (connection: Connection) =>
       Effect.sync(() => registry.channelsOf(connection)),
     affected: (revocation: Revocation) =>
@@ -176,13 +182,13 @@ export class Connections extends Context.Service<
       asOf?: number,
     ): Effect.Effect<void>;
     // The departure of the membership activated as `activation` (any, when
-    // unknown).
+    // unknown). Returns the connections removed from the channel.
     removeChannelMember(
       channelId: string,
       user: UserIdentity,
       activation?: number,
       asOf?: number,
-    ): Effect.Effect<void>;
+    ): Effect.Effect<ReadonlyArray<Connection>>;
     // How many membership decisions have reached the connection.
     membershipDecisions(connection: Connection): number;
     // Makes the connection's channels exactly what `read` found, in one

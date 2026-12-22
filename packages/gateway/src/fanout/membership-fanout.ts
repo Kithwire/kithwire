@@ -45,19 +45,31 @@ export const makeMembershipFanout = Effect.gen(function* () {
           asOf,
         );
         return yield* announce("participant.joined", change);
-      case "left":
-        yield* connections.removeChannelMember(
+      case "left": {
+        const removed = yield* connections.removeChannelMember(
           channel_id,
           user,
           change.activation,
           asOf,
         );
+        // Notify the departing user's removed sockets that their channel
+        // capabilities are now empty so inbox lists drop the channel live.
+        for (const connection of removed) {
+          yield* connection
+            .send({
+              type: "channel.capabilities",
+              channel_id,
+              capabilities: [],
+            })
+            .pipe(Effect.catchCause(() => Effect.void));
+        }
         yield* connections.broadcastToChannel(channel_id, {
           type: "participant.left",
           channel_id,
           user_id,
         });
         return;
+      }
       case "updated":
         return yield* announce("participant.updated", change);
     }

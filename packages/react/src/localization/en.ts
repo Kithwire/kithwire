@@ -97,4 +97,13 @@ export const EnglishStringSet: ChatStringSet = {
   PARTICIPANT_COUNT: (count) => `${count} participant${count === 1 ? "" : "s"}`,
   SCROLL_TO_LATEST: "Scroll to latest message",
   MESSAGE_LIST: "Messages",
+  CHANNEL_LIST: "Channels",
+  NO_CHANNELS: "No conversations yet",
+  CHANNELS_UNAVAILABLE: "Conversations couldn't be loaded",
+  PHOTO: "Photo",
+  VIDEO: "Video",
+  UNREAD_COUNT_LABEL: (count, capped) =>
+    capped
+      ? `More than ${count} unread messages`
+      : `${count} unread ${count === 1 ? "message" : "messages"}`,
 };

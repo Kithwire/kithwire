@@ -93,6 +93,26 @@ class HttpClient(
     /** Throws [RequestSupersededException] unless [identity] is still the signed-in identity's. */
     internal fun ensureCurrent(identity: Long) = assertCurrent(identity)
 
+    suspend fun listChannels(params: ListChannelsParams = ListChannelsParams()): ChannelListPage {
+        val query = buildMap {
+            params.cursor?.takeIf { it.isNotEmpty() }?.let { put("cursor", it) }
+            params.limit?.let { put("limit", it.toString()) }
+            params.status?.takeIf { it.isNotEmpty() }?.let { put("status", it) }
+            params.type?.takeIf { it.isNotEmpty() }?.let { put("type", it) }
+        }
+        return ChannelListPage.fromWire(request("GET", listOf("channels"), query = query))
+    }
+
+    suspend fun getUnreadSummary(
+        params: UnreadSummaryParams = UnreadSummaryParams()
+    ): UnreadSummary {
+        val query = buildMap {
+            params.status?.takeIf { it.isNotEmpty() }?.let { put("status", it) }
+            params.type?.takeIf { it.isNotEmpty() }?.let { put("type", it) }
+        }
+        return UnreadSummary.fromWire(request("GET", listOf("channels", "unread"), query = query))
+    }
+
     private suspend fun requestAttempt(
         method: String,
         segments: List<String>,

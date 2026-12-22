@@ -59,7 +59,7 @@ That is a complete chat screen. `<KithwireChannel>` supplies the header, message
 Your server owns users, channels, and sessions. Use [`@kithwire/server`](server-sdk.md) or call the Admin API directly. Never expose an API key to a browser.
 
 - **Users:** Upsert each user with `PUT /admin/v1/applications/:app/users/:userId`. Other members see the `nickname` that you store.
-- **Channels:** Create channels and manage their members on your server. The client cannot list channels, so your app must supply the `channelId`.
+- **Channels:** Create channels and manage their members on your server. Clients list their authorized channels and unread counts with `<KithwireChannelList>`, `useChannels()`, and `useTotalUnreadCount()`, or your app can pass specific channel IDs directly (and deny `channel.list` in Application policy to disable client-side discovery).
 - **Sessions:** Authenticate the user, then create a session token with `POST /admin/v1/applications/:app/users/:userId/session-tokens`. Your `getToken` function returns this token.
 
 ## Client and provider
