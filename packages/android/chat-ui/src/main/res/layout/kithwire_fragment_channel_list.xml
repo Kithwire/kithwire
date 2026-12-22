@@ -10,12 +10,13 @@
         android:id="@+id/kithwire_channel_list_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="56dp"
         android:background="?attr/kithwire_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/kithwire_space_lg"
         android:paddingTop="@dimen/kithwire_space_md"
-        android:paddingEnd="@dimen/kithwire_space_md"
+        android:paddingEnd="@dimen/kithwire_space_lg"
         android:paddingBottom="@dimen/kithwire_space_md">
 
         <TextView
@@ -34,7 +35,6 @@
             android:id="@+id/kithwire_channel_list_unread_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/kithwire_space_sm"
             android:gravity="center"
             android:minWidth="22dp"
             android:minHeight="22dp"
@@ -46,20 +46,6 @@
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
-
-        <Button
-            android:id="@+id/kithwire_channel_list_refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/kithwire_refresh"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
-            android:paddingStart="@dimen/kithwire_space_md"
-            android:paddingEnd="@dimen/kithwire_space_md"
-            android:text="@string/kithwire_refresh"
-            android:textAllCaps="false"
-            android:textColor="?attr/kithwire_primary"
-            android:textSize="14sp" />
     </LinearLayout>
 
     <View
@@ -73,11 +59,17 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/kithwire_channel_list_recycler"
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/kithwire_channel_list_swipe_refresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false" />
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/kithwire_channel_list_recycler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <ProgressBar
             android:id="@+id/kithwire_channel_list_loading"

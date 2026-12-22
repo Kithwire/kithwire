@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.github.kithwire.chat.ChannelListStoreOptions
 import io.github.kithwire.chat.ChannelSummary
 import io.github.kithwire.chat.ConnectionState
@@ -41,8 +42,8 @@ open class KithwireChannelListFragment : Fragment() {
     private lateinit var adapter: ChannelListAdapter
 
     private var recyclerView: RecyclerView? = null
+    private var swipeRefreshView: SwipeRefreshLayout? = null
     private var scrollListener: RecyclerView.OnScrollListener? = null
-    private var refreshButtonView: Button? = null
     private var retryButtonView: Button? = null
     private var inlineRetryButtonView: Button? = null
 
@@ -132,7 +133,8 @@ open class KithwireChannelListFragment : Fragment() {
         val header = root.findViewById<LinearLayout>(R.id.kithwire_channel_list_header)
         val divider = root.findViewById<View>(R.id.kithwire_channel_list_divider)
         val unreadBadge = root.findViewById<TextView>(R.id.kithwire_channel_list_unread_badge)
-        val refreshButton = root.findViewById<Button>(R.id.kithwire_channel_list_refresh)
+        val swipeRefresh =
+            root.findViewById<SwipeRefreshLayout>(R.id.kithwire_channel_list_swipe_refresh)
         val recycler = root.findViewById<RecyclerView>(R.id.kithwire_channel_list_recycler)
         val loadingView = root.findViewById<ProgressBar>(R.id.kithwire_channel_list_loading)
         val emptyView = root.findViewById<TextView>(R.id.kithwire_channel_list_empty)
@@ -148,7 +150,7 @@ open class KithwireChannelListFragment : Fragment() {
             root.findViewById<LinearLayout>(R.id.kithwire_channel_list_footer_loading)
 
         recyclerView = recycler
-        refreshButtonView = refreshButton
+        swipeRefreshView = swipeRefresh
         retryButtonView = retryButton
         inlineRetryButtonView = inlineRetryButton
 
@@ -160,13 +162,11 @@ open class KithwireChannelListFragment : Fragment() {
             ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE,
         )
 
-        refreshButton.stateListAnimator = null
-        refreshButton.background =
-            context.kithwireControl(
-                context.kithwireColor(R.attr.kithwire_bubbleIncoming),
-                context.dimenDp(R.dimen.kithwire_radius_control),
-            )
-        refreshButton.setOnClickListener { model.refresh() }
+        swipeRefresh.setColorSchemeColors(context.kithwireColor(R.attr.kithwire_primary))
+        swipeRefresh.setProgressBackgroundColorSchemeColor(
+            context.kithwireColor(R.attr.kithwire_surface)
+        )
+        swipeRefresh.setOnRefreshListener { model.refresh() }
 
         retryButton.stateListAnimator = null
         retryButton.background =
@@ -250,9 +250,13 @@ open class KithwireChannelListFragment : Fragment() {
 
             adapter.currentUserId = model.client.currentUserId
             adapter.submitList(if (unauthorized) emptyList() else listState.channels)
+            swipeRefresh.isEnabled = !unauthorized
+            swipeRefresh.isRefreshing =
+                !unauthorized && listState.loading && listState.channels.isNotEmpty()
 
             when {
                 unauthorized -> {
+                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     errorContainer.visibility = View.GONE
@@ -262,6 +266,7 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 listState.loading && listState.channels.isEmpty() -> {
+                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.VISIBLE
                     emptyView.visibility = View.GONE
@@ -270,6 +275,7 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 listState.error != null && listState.channels.isEmpty() -> {
+                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     emptyView.visibility = View.GONE
@@ -284,6 +290,7 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 listState.channels.isEmpty() -> {
+                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     errorContainer.visibility = View.GONE
@@ -293,6 +300,7 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 else -> {
+                    swipeRefresh.visibility = View.VISIBLE
                     recycler.visibility = View.VISIBLE
                     loadingView.visibility = View.GONE
                     emptyView.visibility = View.GONE
@@ -356,8 +364,8 @@ open class KithwireChannelListFragment : Fragment() {
         scrollListener = null
         recyclerView?.adapter = null
         recyclerView = null
-        refreshButtonView?.setOnClickListener(null)
-        refreshButtonView = null
+        swipeRefreshView?.setOnRefreshListener(null)
+        swipeRefreshView = null
         retryButtonView?.setOnClickListener(null)
         retryButtonView = null
         inlineRetryButtonView?.setOnClickListener(null)

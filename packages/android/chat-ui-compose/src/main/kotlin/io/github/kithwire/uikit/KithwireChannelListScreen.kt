@@ -151,8 +151,9 @@ fun KithwireChannelListScreen(
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
+                        .heightIn(min = 56.dp)
                         .background(surfaceColor)
-                        .padding(start = spaceLg, end = spaceMd, top = spaceMd, bottom = spaceMd),
+                        .padding(horizontal = spaceLg, vertical = spaceMd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
@@ -175,8 +176,7 @@ fun KithwireChannelListScreen(
                         )
                     Box(
                         modifier =
-                            Modifier.padding(end = spaceSm)
-                                .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                            Modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
                                 .clip(RoundedCornerShape(pillRadius))
                                 .background(badgeBgColor)
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -193,28 +193,6 @@ fun KithwireChannelListScreen(
                                 ),
                         )
                     }
-                }
-
-                val refreshLabel = stringResource(R.string.kithwire_refresh)
-                Box(
-                    modifier =
-                        Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                            .clip(RoundedCornerShape(controlRadius))
-                            .background(selectedBgColor)
-                            .border(1.dp, controlBorderColor, RoundedCornerShape(controlRadius))
-                            .clickable(role = Role.Button) { store.requestRefresh() }
-                            .padding(horizontal = spaceMd),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(
-                        text = refreshLabel,
-                        style =
-                            TextStyle(
-                                color = primaryColor,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
-                    )
                 }
             }
 
