@@ -13,9 +13,9 @@ Add the artifact you need from **Maven Central** (ensure `mavenCentral()` is in 
 ```kotlin
 dependencies {
     // Pick one:
-    implementation("io.github.kithwire:chat-ui:0.2.0")          // Android Views (includes chat-core)
-    // implementation("io.github.kithwire:chat-ui-compose:0.2.0") // Jetpack Compose (includes chat-ui)
-    // implementation("io.github.kithwire:chat-core:0.2.0")       // Headless Kotlin core client only
+    implementation("io.github.kithwire:chat-ui:0.3.0")          // Android Views (includes chat-core)
+    // implementation("io.github.kithwire:chat-ui-compose:0.3.0") // Jetpack Compose (includes chat-ui)
+    // implementation("io.github.kithwire:chat-core:0.3.0")       // Headless Kotlin core client only
 }
 ```
 

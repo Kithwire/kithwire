@@ -4,6 +4,8 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
 
 ## Unreleased
 
+## [0.3.0] - 2026-12-22
+
 ### Added
 
 - **End-user channel list and unread counts:**

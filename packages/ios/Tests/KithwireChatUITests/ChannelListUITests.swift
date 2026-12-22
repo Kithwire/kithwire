@@ -153,5 +153,104 @@
           theme: .standard(appearance: .system)
         ) { _ in })
     }
+
+    private actor OverlayTestTokenGate {
+      private var tokenContinuations: [CheckedContinuation<String, Error>] = []
+      private var readyContinuation: CheckedContinuation<Void, Never>?
+      private var failedError: Error?
+
+      func waitForToken() async throws -> String {
+        if let failedError { throw failedError }
+        return try await withCheckedThrowingContinuation { continuation in
+          self.tokenContinuations.append(continuation)
+          if let ready = self.readyContinuation {
+            self.readyContinuation = nil
+            ready.resume()
+          }
+        }
+      }
+
+      func waitUntilRequested() async {
+        if !tokenContinuations.isEmpty || failedError != nil { return }
+        await withCheckedContinuation { continuation in
+          self.readyContinuation = continuation
+        }
+      }
+
+      func fail(_ error: Error) {
+        failedError = error
+        let pending = tokenContinuations
+        tokenContinuations.removeAll()
+        for continuation in pending {
+          continuation.resume(throwing: error)
+        }
+      }
+    }
+
+    @MainActor func testChannelListViewControllerCentersOverlaysWhenTableIsHidden() async throws {
+      let gate = OverlayTestTokenGate()
+      let client = KithwireChatClient(baseURL: URL(string: "https://example.invalid")!) {
+        try await gate.waitForToken()
+      }
+      let store = KithwireChannelListStore(client: client, autoLoad: false)
+      defer { store.close() }
+
+      let controller = KithwireChannelListViewController(client: client, store: store)
+      controller.loadViewIfNeeded()
+      controller.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+      controller.view.setNeedsLayout()
+      controller.view.layoutIfNeeded()
+
+      // Empty state: table is hidden, empty label remains centered in the viewport.
+      XCTAssertTrue(controller.tableView.isHidden)
+      XCTAssertFalse(controller.emptyLabel.isHidden)
+      XCTAssertTrue(controller.loadingView.isHidden)
+      XCTAssertTrue(controller.errorStack.isHidden)
+      let emptyCenter = controller.view.convert(
+        controller.emptyLabel.center, from: controller.emptyLabel.superview)
+      XCTAssertEqual(emptyCenter.x, 195, accuracy: 2)
+      XCTAssertEqual(emptyCenter.y, 422, accuracy: 2)
+      XCTAssertGreaterThan(controller.emptyLabel.bounds.width, 0)
+      XCTAssertGreaterThan(controller.emptyLabel.bounds.height, 0)
+
+      // Loading state: table is hidden, loading overlay fills and centers in the viewport.
+      let loadTask = Task { @MainActor in
+        await store.refresh()
+      }
+      await gate.waitUntilRequested()
+      controller.view.setNeedsLayout()
+      controller.view.layoutIfNeeded()
+
+      XCTAssertTrue(controller.tableView.isHidden)
+      XCTAssertFalse(controller.loadingView.isHidden)
+      XCTAssertTrue(controller.emptyLabel.isHidden)
+      XCTAssertTrue(controller.errorStack.isHidden)
+      let loadingCenter = controller.view.convert(
+        controller.loadingView.center, from: controller.loadingView.superview)
+      XCTAssertEqual(loadingCenter.x, 195, accuracy: 2)
+      XCTAssertEqual(loadingCenter.y, 422, accuracy: 2)
+      XCTAssertEqual(controller.loadingView.bounds.width, 390, accuracy: 2)
+      XCTAssertEqual(controller.loadingView.bounds.height, 844, accuracy: 2)
+
+      // Error state: table is hidden, error stack remains centered in the viewport.
+      await gate.fail(
+        NSError(
+          domain: "ChannelListUITests", code: 500,
+          userInfo: [NSLocalizedDescriptionKey: "Temporary outage"]))
+      await loadTask.value
+      controller.view.setNeedsLayout()
+      controller.view.layoutIfNeeded()
+
+      XCTAssertTrue(controller.tableView.isHidden)
+      XCTAssertFalse(controller.errorStack.isHidden)
+      XCTAssertTrue(controller.loadingView.isHidden)
+      XCTAssertTrue(controller.emptyLabel.isHidden)
+      let errorCenter = controller.view.convert(
+        controller.errorStack.center, from: controller.errorStack.superview)
+      XCTAssertEqual(errorCenter.x, 195, accuracy: 2)
+      XCTAssertEqual(errorCenter.y, 422, accuracy: 2)
+      XCTAssertGreaterThan(controller.errorStack.bounds.width, 0)
+      XCTAssertGreaterThan(controller.errorStack.bounds.height, 0)
+    }
   }
 #endif

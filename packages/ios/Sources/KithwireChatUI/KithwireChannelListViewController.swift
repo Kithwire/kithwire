@@ -365,13 +365,14 @@
 
     private let refreshControl = UIRefreshControl()
     private let rootStack = UIStackView()
+    private let contentContainer = UIView()
     private let bannerStack = UIStackView()
     private let bannerLabel = UILabel()
     private let bannerButtons = UIStackView()
-    private let loadingView = UIView()
+    let loadingView = UIView()
     private let loadingIndicator = UIActivityIndicatorView(style: .medium)
-    private let emptyLabel = UILabel()
-    private let errorStack = UIStackView()
+    let emptyLabel = UILabel()
+    let errorStack = UIStackView()
     private let errorLabel = UILabel()
     private var errorRetryButton: UIButton?
     private let footerSpinnerContainer = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 56))
@@ -466,20 +467,23 @@
       rootStack.axis = .vertical
       rootStack.translatesAutoresizingMaskIntoConstraints = false
       rootStack.addArrangedSubview(bannerStack)
-      rootStack.addArrangedSubview(tableView)
+      rootStack.addArrangedSubview(contentContainer)
       view.addSubview(rootStack)
+
+      tableView.translatesAutoresizingMaskIntoConstraints = false
+      contentContainer.addSubview(tableView)
 
       loadingView.translatesAutoresizingMaskIntoConstraints = false
       loadingIndicator.translatesAutoresizingMaskIntoConstraints = false
       loadingView.addSubview(loadingIndicator)
-      view.addSubview(loadingView)
+      contentContainer.addSubview(loadingView)
 
       emptyLabel.translatesAutoresizingMaskIntoConstraints = false
       emptyLabel.textAlignment = .center
       emptyLabel.numberOfLines = 0
       emptyLabel.adjustsFontForContentSizeCategory = true
       emptyLabel.accessibilityIdentifier = "kithwire.channelList.empty"
-      view.addSubview(emptyLabel)
+      contentContainer.addSubview(emptyLabel)
 
       errorStack.axis = .vertical
       errorStack.alignment = .center
@@ -490,25 +494,31 @@
       errorLabel.adjustsFontForContentSizeCategory = true
       errorLabel.accessibilityIdentifier = "kithwire.channelList.error"
       errorStack.addArrangedSubview(errorLabel)
-      view.addSubview(errorStack)
+      contentContainer.addSubview(errorStack)
 
       NSLayoutConstraint.activate([
         rootStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
         rootStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
         rootStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
         rootStack.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        loadingView.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
-        loadingView.trailingAnchor.constraint(equalTo: tableView.trailingAnchor),
-        loadingView.topAnchor.constraint(equalTo: tableView.topAnchor),
-        loadingView.bottomAnchor.constraint(equalTo: tableView.bottomAnchor),
+        tableView.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+        tableView.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+        tableView.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+        tableView.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
+        loadingView.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+        loadingView.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+        loadingView.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+        loadingView.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
         loadingIndicator.centerXAnchor.constraint(equalTo: loadingView.centerXAnchor),
         loadingIndicator.centerYAnchor.constraint(equalTo: loadingView.centerYAnchor),
-        emptyLabel.centerXAnchor.constraint(equalTo: tableView.centerXAnchor),
-        emptyLabel.centerYAnchor.constraint(equalTo: tableView.centerYAnchor),
-        emptyLabel.widthAnchor.constraint(lessThanOrEqualTo: tableView.widthAnchor, constant: -48),
-        errorStack.centerXAnchor.constraint(equalTo: tableView.centerXAnchor),
-        errorStack.centerYAnchor.constraint(equalTo: tableView.centerYAnchor),
-        errorStack.widthAnchor.constraint(lessThanOrEqualTo: tableView.widthAnchor, constant: -48),
+        emptyLabel.centerXAnchor.constraint(equalTo: contentContainer.centerXAnchor),
+        emptyLabel.centerYAnchor.constraint(equalTo: contentContainer.centerYAnchor),
+        emptyLabel.widthAnchor.constraint(
+          lessThanOrEqualTo: contentContainer.widthAnchor, constant: -48),
+        errorStack.centerXAnchor.constraint(equalTo: contentContainer.centerXAnchor),
+        errorStack.centerYAnchor.constraint(equalTo: contentContainer.centerYAnchor),
+        errorStack.widthAnchor.constraint(
+          lessThanOrEqualTo: contentContainer.widthAnchor, constant: -48),
       ])
 
       changeObserver = store.onChange { [weak self] in
