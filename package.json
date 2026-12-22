@@ -1,0 +1,94 @@
+{
+  "name": "kithwire",
+  "private": true,
+  "description": "Self-hosted chat framework: one gateway process on Postgres, SDKs for React, React Native, iOS and Android, and a Console.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "postgres",
+    "chat-sdk",
+    "ai-agents"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "docs:build": "node docs/site/build.mjs",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:scripts": "node --test scripts/test/*.test.mjs scripts/native/*.test.mjs",
+    "lint": "biome check packages examples scripts",
+    "lint:root": "biome check scripts",
+    "typecheck": "turbo run typecheck",
+    "verify:fast": "pnpm version:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm design:check && pnpm docs:build && pnpm conformance:check && pnpm openapi:check",
+    "version:check": "node scripts/version.mjs check",
+    "version:bump": "node scripts/version.mjs bump",
+    "packages:verify": "node scripts/verify-npm-packages.mjs",
+    "clean": "turbo run clean",
+    "db:migrate": "pnpm --filter @kithwire/gateway db:migrate",
+    "db:gateway-role": "pnpm --filter @kithwire/gateway db:gateway-role",
+    "seed": "pnpm --filter @kithwire/example-scripts seed",
+    "example:services": "pnpm --filter @kithwire/example-scripts services",
+    "example:stream-demo": "pnpm --filter @kithwire/example-scripts stream-demo",
+    "example:webhook-receiver": "pnpm --filter @kithwire/example-scripts webhook-receiver",
+    "example:eve-harness": "pnpm --filter @kithwire/example-eve-channel harness",
+    "load:provision": "pnpm --filter @kithwire/load provision",
+    "load:run": "pnpm --filter @kithwire/load load",
+    "example:web": "pnpm --filter @kithwire/example-web dev",
+    "console:dev": "pnpm --filter @kithwire/console dev",
+    "console:build": "turbo run build --filter=@kithwire/console",
+    "example:rn": "pnpm --filter @kithwire/example-react-native start",
+    "example:rn:ios": "pnpm --filter @kithwire/example-react-native ios",
+    "rustfs:setup": "bash scripts/setup-rustfs.sh",
+    "effect:source": "bash scripts/effect-source.sh",
+    "dev:all": "bash scripts/dev-all.sh",
+    "conformance:generate": "turbo run build --filter=@kithwire/chat-core && node --import tsx scripts/native/conformance.ts",
+    "conformance:check": "turbo run build --filter=@kithwire/chat-core && node --import tsx scripts/native/conformance.ts --check",
+    "design:generate": "node scripts/design/generate-theme.mjs",
+    "design:check": "node scripts/design/generate-theme.mjs --check && node scripts/design/check-contrast.mjs --check docs/design/contrast-results.md",
+    "app:create": "pnpm --filter @kithwire/gateway app:create",
+    "apikey:create": "pnpm --filter @kithwire/gateway apikey:create",
+    "operator:reset-password": "pnpm --filter @kithwire/gateway operator:reset-password",
+    "webhooks:secrets": "pnpm --filter @kithwire/gateway webhooks:secrets",
+    "openapi:generate": "turbo run build --filter=@kithwire/chat-core && pnpm --filter @kithwire/gateway openapi && pnpm --filter @kithwire/server generate",
+    "openapi:check": "turbo run build --filter=@kithwire/chat-core && pnpm --filter @kithwire/gateway openapi --check && pnpm --filter @kithwire/server generate:check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.12",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "highlight.js": "11.13.0",
+    "markdown-it": "15.1.1",
+    "tsx": "^4.23.16",
+    "turbo": "^2.9.18",
+    "typescript": "^5.7.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.2.3",
+      "react-dom": "19.2.3",
+      "eve@0.58.1>undici": "8.14.1",
+      "next@15.5.29>postcss": "8.5.29",
+      "tsup@8.5.1>esbuild": "0.28.2",
+      "nitro@3.0.260903-beta>nf3": "0.4.5"
+    },
+    "patchedDependencies": {
+      "react-native@0.85.0": "patches/react-native@0.85.0.patch"
+    }
+  }
+}

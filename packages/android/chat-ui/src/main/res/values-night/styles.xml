@@ -1,0 +1,4 @@
+<!-- Generated from docs/design/theme-source.json; run pnpm design:generate. -->
+<resources>
+  <style name="Theme.Kithwire.DayNight" parent="Theme.Kithwire.Dark" />
+</resources>

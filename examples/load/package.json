@@ -1,0 +1,51 @@
+{
+  "name": "@kithwire/load",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Load and performance harness for the Kithwire gateway: fixture provisioning, scenarios S1-S9 and reports.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "load-testing",
+    "performance"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "examples/load"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/examples/load#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "provision": "tsx src/cli/provision.ts",
+    "load": "tsx src/cli/run.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run --exclude src/__tests__/postgres-probe.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@kithwire/chat-core": "workspace:*",
+    "effect": "catalog:",
+    "pg": "^8.13.0",
+    "tsx": "^4.23.16",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "@types/ws": "^8.18.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  }
+}

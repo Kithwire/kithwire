@@ -1,0 +1,51 @@
+<!-- Generated from docs/design/theme-source.json; run pnpm design:generate. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <style name="Theme.Kithwire.Light" parent="Theme.AppCompat.Light.NoActionBar" tools:targetApi="27">
+    <item name="android:statusBarColor">#FFFFFF</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">#FFFFFF</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:colorAccent">#4935B0</item>
+    <item name="kithwire_primary">#4935B0</item>
+    <item name="kithwire_background">#FFFFFF</item>
+    <item name="kithwire_surface">#FFFFFF</item>
+    <item name="kithwire_text">#18181D</item>
+    <item name="kithwire_textMuted">#595969</item>
+    <item name="kithwire_border">#E4E4EC</item>
+    <item name="kithwire_controlBorder">#777786</item>
+    <item name="kithwire_bubbleIncoming">#F1F1F2</item>
+    <item name="kithwire_bubbleOutgoing">#6955E5</item>
+    <item name="kithwire_bubbleOutgoingText">#FFFFFF</item>
+    <item name="kithwire_action">#18181D</item>
+    <item name="kithwire_actionText">#FFFFFF</item>
+    <item name="kithwire_error">#BF2545</item>
+    <item name="kithwire_success">#086A50</item>
+    <item name="kithwire_warning">#914900</item>
+    <item name="kithwire_focus">#6446CC</item>
+  </style>
+  <style name="Theme.Kithwire.Dark" parent="Theme.AppCompat.NoActionBar" tools:targetApi="27">
+    <item name="android:statusBarColor">#1B1B22</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:navigationBarColor">#1B1B22</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:colorAccent">#BCAFFF</item>
+    <item name="kithwire_primary">#BCAFFF</item>
+    <item name="kithwire_background">#1B1B22</item>
+    <item name="kithwire_surface">#1B1B22</item>
+    <item name="kithwire_text">#F6F5FB</item>
+    <item name="kithwire_textMuted">#B4B3C3</item>
+    <item name="kithwire_border">#33333D</item>
+    <item name="kithwire_controlBorder">#8F8E9F</item>
+    <item name="kithwire_bubbleIncoming">#28282F</item>
+    <item name="kithwire_bubbleOutgoing">#A595FF</item>
+    <item name="kithwire_bubbleOutgoingText">#1C123D</item>
+    <item name="kithwire_action">#F6F5FB</item>
+    <item name="kithwire_actionText">#1B1B22</item>
+    <item name="kithwire_error">#FF98AC</item>
+    <item name="kithwire_success">#58DCB6</item>
+    <item name="kithwire_warning">#F7BD66</item>
+    <item name="kithwire_focus">#B4A5FF</item>
+  </style>
+  <!-- Follows the system: values-night/styles.xml points it at Theme.Kithwire.Dark. -->
+  <style name="Theme.Kithwire.DayNight" parent="Theme.Kithwire.Light" />
+</resources>

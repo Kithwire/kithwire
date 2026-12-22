@@ -1,0 +1,94 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "cache": true
+    },
+    "@kithwire/example-web#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "cache": true
+    },
+    "@kithwire/console#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["out/**", ".next/**", "!.next/cache/**"],
+      "env": ["NEXT_PUBLIC_KITHWIRE_API_ORIGIN"],
+      "cache": true
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "env": ["FUZZ_NIGHTLY", "FUZZ_RUNS", "FUZZ_SEED"],
+      "cache": true
+    },
+    "test:unit": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "env": ["FUZZ_RUNS", "FUZZ_SEED"],
+      "cache": true
+    },
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/biome.json"],
+      "outputs": [],
+      "cache": true
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": true
+    },
+    "@kithwire/server#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/server-sdk.md",
+        "$TURBO_ROOT$/docs/getting-started.md"
+      ],
+      "outputs": [],
+      "cache": true
+    },
+    "clean": {
+      "cache": false
+    },
+    "@kithwire/load#test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["TEST_DATABASE_URL", "FUZZ_NIGHTLY", "FUZZ_RUNS", "FUZZ_SEED"]
+    },
+    "@kithwire/gateway#test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": [
+        "TEST_DATABASE_URL",
+        "TEST_S3_ENDPOINT",
+        "TEST_S3_ACCESS_KEY",
+        "TEST_S3_SECRET_KEY",
+        "TEST_S3_BUCKET",
+        "FUZZ_NIGHTLY",
+        "FUZZ_RUNS",
+        "FUZZ_SEED"
+      ]
+    },
+    "@kithwire/server#test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": [
+        "TEST_DATABASE_URL",
+        "TEST_S3_ENDPOINT",
+        "TEST_S3_ACCESS_KEY",
+        "TEST_S3_SECRET_KEY",
+        "TEST_S3_BUCKET",
+        "FUZZ_NIGHTLY",
+        "FUZZ_RUNS",
+        "FUZZ_SEED"
+      ]
+    }
+  }
+}

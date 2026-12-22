@@ -1,0 +1,54 @@
+{
+  "name": "@kithwire/example-scripts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development seed, local demo session backend and Stream demo for the Kithwire examples.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "example",
+    "seed"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "examples/scripts"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/examples/scripts#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "seed": "turbo run build --filter=@kithwire/server && tsx src/dev-seed.ts",
+    "stream-demo": "tsx src/stream-demo.ts",
+    "webhook-receiver": "tsx src/webhook-receiver.ts",
+    "services": "concurrently -k -n gateway,sessions \"pnpm --filter @kithwire/gateway dev\" \"pnpm token-backend\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "token-backend": "turbo run build --filter=@kithwire/server && tsx src/token-backend.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@kithwire/chat-core": "workspace:*",
+    "@kithwire/example-shared": "workspace:*",
+    "@kithwire/server": "workspace:*",
+    "dotenv": "^17.4.1",
+    "effect": "catalog:",
+    "fastify": "^5.12.9",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "concurrently": "^9.2.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,12 @@
+# Screenshots and recordings are evidence, not text. `binary` expands to
+# `-text -diff -merge`: no EOL conversion, no textual diffs, no merges.
+*.png binary
+*.mp4 binary
+
+# Only the current visual baseline is versioned; test captures are ignored.
+
+# The generated themes depend on this file; keep its bytes identical on every OS.
+docs/design/theme-source.json text eol=lf
+
+# pnpm includes patch contents in the lockfile hash.
+patches/*.patch text eol=lf

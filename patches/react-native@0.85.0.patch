@@ -1,0 +1,30 @@
+diff --git a/scripts/cocoapods/rncore.rb b/scripts/cocoapods/rncore.rb
+--- a/scripts/cocoapods/rncore.rb
++++ b/scripts/cocoapods/rncore.rb
+@@ -161,5 +161,5 @@
+         rncore_log("  #{Pathname.new(destinationRelease).relative_path_from(Pathname.pwd).to_s}")
+
+-        return {:http => URI::File.build(path: destinationDebug).to_s }
++        return {:http => stable_tarball_url(@@react_native_version, :debug) }
+     end
+
+diff --git a/scripts/cocoapods/rndependencies.rb b/scripts/cocoapods/rndependencies.rb
+--- a/scripts/cocoapods/rndependencies.rb
++++ b/scripts/cocoapods/rndependencies.rb
+@@ -162,5 +162,5 @@
+         download_stable_rndeps(@@react_native_path, @@react_native_version, :release)
+
+-        return {:http => URI::File.build(path: destinationDebug).to_s }
++        return {:http => url }
+     end
+
+diff --git a/sdks/hermes-engine/hermes-engine.podspec b/sdks/hermes-engine/hermes-engine.podspec
+--- a/sdks/hermes-engine/hermes-engine.podspec
++++ b/sdks/hermes-engine/hermes-engine.podspec
+@@ -94,5 +94,5 @@
+
+       spec.user_target_xcconfig = {
+-        'HERMES_CLI_PATH' => "#{hermes_compiler_path}/hermesc/osx-bin/hermesc"
++        'HERMES_CLI_PATH' => "$(PODS_ROOT)/#{Pathname.new(hermes_compiler_path).relative_path_from(Pod::Config.instance.sandbox_root)}/hermesc/osx-bin/hermesc"
+       }
+     end

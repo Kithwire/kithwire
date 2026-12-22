@@ -1,0 +1,97 @@
+{
+  "name": "@kithwire/chat-core",
+  "version": "0.2.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Kithwire protocol contract, chat client and framework-free conversation logic shared by the Kithwire SDKs.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "chat-sdk",
+    "protocol",
+    "typescript"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./dist/testing/index.d.mts",
+        "default": "./dist/testing/index.mjs"
+      },
+      "require": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      }
+    },
+    "./testing/arbitraries": {
+      "import": {
+        "types": "./dist/testing/arbitraries.d.mts",
+        "default": "./dist/testing/arbitraries.mjs"
+      },
+      "require": {
+        "types": "./dist/testing/arbitraries.d.ts",
+        "default": "./dist/testing/arbitraries.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "clean": "rm -rf dist",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "fast-check": "4.10.2",
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  },
+  "peerDependencies": {
+    "fast-check": "4.10.2"
+  },
+  "peerDependenciesMeta": {
+    "fast-check": {
+      "optional": true
+    }
+  }
+}

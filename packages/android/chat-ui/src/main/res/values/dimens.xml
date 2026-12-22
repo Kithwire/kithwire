@@ -1,0 +1,17 @@
+<!-- Generated from docs/design/theme-source.json; run pnpm design:generate. -->
+<resources>
+  <dimen name="kithwire_space_xs">4dp</dimen>
+  <dimen name="kithwire_space_sm">8dp</dimen>
+  <dimen name="kithwire_space_md">12dp</dimen>
+  <dimen name="kithwire_space_card">16dp</dimen>
+  <dimen name="kithwire_space_lg">16dp</dimen>
+  <dimen name="kithwire_space_xl">24dp</dimen>
+  <dimen name="kithwire_space_group_in">4dp</dimen>
+  <dimen name="kithwire_space_group_between">16dp</dimen>
+  <dimen name="kithwire_radius_sm">6dp</dimen>
+  <dimen name="kithwire_radius_md">8dp</dimen>
+  <dimen name="kithwire_radius_control">12dp</dimen>
+  <dimen name="kithwire_radius_card">24dp</dimen>
+  <dimen name="kithwire_radius_bubble">24dp</dimen>
+  <dimen name="kithwire_radius_pill">24dp</dimen>
+</resources>

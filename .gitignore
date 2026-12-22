@@ -1,0 +1,91 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+*.log
+.DS_Store
+.claude/memory/session-log.md
+*.tsbuildinfo
+
+# Next.js trace + Playwright MCP output at repo root
+.next/
+.playwright-mcp/
+
+# Example apps
+examples/seed-output.json
+examples/seed-public.json
+examples/backend-api-key.json
+examples/*/.next/
+packages/console/out/
+examples/*/ios/Pods/
+examples/*/ios/build/
+examples/*/android/build/
+examples/*/android/.gradle/
+examples/*/android/app/build/
+
+# Effect source fetched by scripts/effect-source.sh
+repos/
+
+# Claude Code worktrees + local settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# Native SDK build output and local sample credentials
+.build/
+.swiftpm/
+packages/android/.gradle/
+packages/android/.kotlin/
+packages/android/**/build/
+packages/android/local.properties
+packages/android/sample/src/main/assets/seed.json
+packages/ios/Tests/KithwireChatTests/Resources/seed.json
+examples/ios/seed.json
+examples/ios/build/
+*.xcuserstate
+xcuserdata/
+
+# Cloned native SDK architecture references
+.references/
+
+# Local browser validation artifacts
+.playwright-cli/
+output/playwright/
+
+# Generated visual test evidence belongs in local output, never in commits.
+# The single reviewed baseline is explicitly tracked via Git LFS.
+output/visual/
+**/screenshots/
+**/test-results/
+**/playwright-report/
+**/blob-report/
+docs/design/recordings/
+docs/design/conversation-study.png
+
+# Local service registry files from development scripts
+.kithwire-services.json
+schemathesis-report/
+packages/gateway/scripts/schemathesis/run.toml
+.schemathesis/
+
+# Python bytecode (Schemathesis hooks)
+__pycache__/
+
+# Credentials: an env file holds secrets wherever it is and whatever it is
+# called. The tracked ones named here hold none.
+.env
+.env.*
+*.env
+!.env.example
+!packages/console/.env.development
+!scripts/rustfs-versions.env
+!examples/react-native/ios/.xcode.env
+
+# A deployment's backups (its credentials, a database dump, the bucket) are
+# written outside the checkout: docs/operations.md. Ignored here and in
+# .dockerignore as well, in case one lands inside it.
+backup/
+backups/
+*.dump
+*.sql.gz
+*.tgz
+*.tar.gz

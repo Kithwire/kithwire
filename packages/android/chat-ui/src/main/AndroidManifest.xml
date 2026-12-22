@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.INTERNET"/><application><activity android:name=".KithwireChannelActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/><activity android:name=".KithwireAttachmentActivity" android:exported="false"/>
+<provider android:name="io.github.kithwire.uikit.KithwireFileProvider" android:authorities="${applicationId}.kithwire.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/kithwire_file_paths"/></provider>
+</application></manifest>

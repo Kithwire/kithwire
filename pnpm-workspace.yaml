@@ -1,0 +1,11 @@
+packages:
+  - "packages/*"
+  - "examples/*"
+
+# One version for every Effect package; bump them together (#65 D1, D2).
+catalog:
+  effect: 4.0.0
+  "@effect/platform-node": 4.0.0
+  "@effect/sql-pg": 4.0.0
+  "@effect/vitest": 4.0.0
+  "@effect/language-service": 0.87.3

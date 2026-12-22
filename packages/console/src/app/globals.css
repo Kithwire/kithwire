@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-error: var(--error);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-info-border: var(--status-info-border);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-success-fg: var(--status-success-fg);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-warning-fg: var(--status-warning-fg);
+  --color-status-destructive-bg: var(--status-destructive-bg);
+  --color-status-destructive-border: var(--status-destructive-border);
+  --color-status-destructive-fg: var(--status-destructive-fg);
+  --font-sans: "Inter Variable", var(--kithwire-font-sans);
+  --font-mono: "JetBrains Mono Variable", var(--kithwire-font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Separate the canvas, interactive surfaces and floating layers in both themes. */
+@theme {
+  --shadow-panel:
+    0 1px 2px rgb(20 20 25 / 4%), 0 4px 10px -6px rgb(20 20 25 / 7%);
+  --shadow-raised:
+    0 2px 4px rgb(9 18 45 / 6%), 0 12px 28px -8px rgb(9 18 45 / 16%);
+  --shadow-overlay:
+    0 8px 16px -8px rgb(9 18 45 / 16%), 0 28px 64px -16px rgb(9 18 45 / 30%);
+  --shadow-action:
+    inset 0 1px 0 rgb(255 255 255 / 20%), 0 1px 2px rgb(9 18 45 / 12%),
+    0 3px 8px -3px color-mix(in srgb, var(--primary) 50%, transparent);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  .dark {
+    --shadow-panel:
+      inset 0 1px rgb(255 255 255 / 4%), 0 2px 6px rgb(0 0 0 / 12%);
+    --shadow-raised:
+      inset 0 1px rgb(255 255 255 / 5%), 0 8px 24px rgb(0 0 0 / 28%);
+    --shadow-overlay: 0 24px 64px rgb(0 0 0 / 48%);
+    --shadow-action:
+      inset 0 1px rgb(255 255 255 / 35%), 0 3px 8px rgb(0 0 0 / 24%);
+  }
+
+  [hidden] {
+    display: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .interactive-panel {
+    @apply relative min-w-0 rounded-xl border bg-card shadow-panel transition-[box-shadow,border-color] hover:border-primary/50 hover:shadow-raised focus-within:border-primary;
+  }
+
+  .auth-backdrop {
+    background:
+      radial-gradient(
+        ellipse at 75% 25%,
+        color-mix(in srgb, var(--ring) 10%, transparent),
+        transparent 54%
+      ),
+      radial-gradient(
+        ellipse at 20% 70%,
+        color-mix(in srgb, var(--primary) 13%, transparent),
+        transparent 52%
+      ),
+      var(--background);
+  }
+}
+
+/* Keep the table headers available to assistive technology. Show the same
+   translated column names beside the values when the panel gets narrow. */
+@container (width < 52rem) {
+  .responsive-table,
+  .responsive-table tbody {
+    display: block;
+  }
+
+  .responsive-table thead {
+    @apply sr-only;
+  }
+
+  .responsive-table tbody tr {
+    @apply grid grid-cols-1 gap-2 p-4;
+  }
+
+  @container (width >= 36rem) {
+    .responsive-table tbody tr {
+      @apply grid-cols-2 gap-x-6;
+    }
+  }
+
+  .responsive-table td {
+    @apply grid max-w-none grid-cols-[30%_minmax(0,1fr)] items-center gap-x-3 gap-y-1 overflow-visible p-0 text-start whitespace-normal;
+    overflow-wrap: anywhere;
+  }
+
+  .responsive-table .mobile-column {
+    @apply block font-sans text-xs font-medium text-muted-foreground;
+  }
+
+  .responsive-table td > :not(.mobile-column) {
+    @apply col-start-2 min-w-0 justify-self-start;
+  }
+
+  /* Each permission already includes its role inside the checkbox label.
+     Give it the full cell and keep the action above all four choices. */
+  .policy-matrix tbody tr {
+    padding: min(4vw, 1rem);
+  }
+
+  .policy-matrix td {
+    display: block;
+  }
+
+  .policy-matrix td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+}

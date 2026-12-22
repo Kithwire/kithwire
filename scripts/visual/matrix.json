@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "chat": [
+    "web-hooks",
+    "web-connected",
+    "ios-hooks",
+    "ios-connected",
+    "android-hooks",
+    "android-connected",
+    "uikit",
+    "swiftui",
+    "views",
+    "compose"
+  ],
+  "chatChecks": {
+    "entry": "Open and reopen mixed history. Confirm names, header, status, timestamps and newest row.",
+    "theme": "Inspect the actual conversation in light and dark, including bubbles, controls and text.",
+    "resize": "Inspect a narrow layout and enlarged type with long content. Check reflow, truncation and reachability.",
+    "input": "With focus, enter wrapped text, send, type again and repeat. Verify geometry, focus and the last message.",
+    "history": "Scroll away, confirm two settled frames, receive two messages, return, check read and automatic follow.",
+    "rich": "Inspect and activate a card and an attachment in context. Check wrap, state feedback and return.",
+    "feedback": "Exercise progress, error and recovery states, including a retry or reconnection.",
+    "access": "Check hit bounds, names, focus or traversal order and state announcements for core actions."
+  },
+  "reviews": {
+    "web-components": [
+      "text",
+      "cards",
+      "files",
+      "agent",
+      "input",
+      "overlay",
+      "contrast",
+      "motion"
+    ],
+    "ios-components": ["text", "cards", "files", "agent", "input"],
+    "android-components": ["text", "cards", "files", "agent", "input"],
+    "console": [
+      "sign-in",
+      "set-password",
+      "applications",
+      "application",
+      "api-keys",
+      "channels",
+      "conversation",
+      "users",
+      "webhooks",
+      "operators",
+      "audit",
+      "deployment-audit",
+      "404",
+      "navigation",
+      "overlay",
+      "feedback",
+      "access"
+    ],
+    "docs": [
+      "navigation",
+      "search",
+      "code",
+      "links",
+      "reflow",
+      "appearance",
+      "access"
+    ]
+  },
+  "profiles": {
+    "web": "320, 390, 768, 1440 CSS px. Light and dark where offered, 200% text, reduced motion and keyboard.",
+    "native": "Standard phone, both appearances, keyboard closed and open. Include a compact width and enlarged type via supported fixtures. Record OS, scale, viewport, orientation and system insets."
+  }
+}

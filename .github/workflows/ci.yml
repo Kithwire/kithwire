@@ -1,0 +1,233 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && '["merge"]' || '["head", "merge"]') || '["head"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+      - name: Record and verify tested revision
+        env:
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          ACTUAL_SHA=$(git rev-parse HEAD)
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "Testing $REVISION revision $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify generated container version pins
+        run: |
+          node scripts/rustfs-container-pins.mjs --check
+          node scripts/gateway-image-pin.mjs --check
+          node scripts/version.mjs check
+      - run: pnpm install --frozen-lockfile
+      - name: Verify storage and native startup regressions
+        run: node --test scripts/test/*.test.mjs
+      - run: node --test scripts/native/*.test.mjs
+      - run: pnpm conformance:check
+      - run: pnpm openapi:check
+      - run: pnpm design:check
+      - run: pnpm docs:build
+      - run: pnpm lint
+      - run: pnpm turbo run build --filter=!@kithwire/example-web
+      - run: pnpm packages:verify
+      - run: pnpm typecheck
+      - name: Run package, server, and gateway unit tests
+        run: |
+          pnpm turbo run test --filter=!@kithwire/gateway --filter=!@kithwire/server
+          pnpm --filter @kithwire/server test:unit
+          pnpm --filter @kithwire/gateway test:unit
+
+  gateway-integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && '["merge"]' || '["head", "merge"]') || '["head"]') }}
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kithwire
+          POSTGRES_PASSWORD: kithwire
+          POSTGRES_DB: kithwire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kithwire -d kithwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://kithwire:kithwire@localhost:5432/kithwire
+      # The seeded gateway stays alive; its dispatcher must not drain test rows.
+      TEST_DATABASE_URL: postgres://kithwire:kithwire@localhost:5432/kithwire_test
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_ACCESS_KEY: rustfsadmin
+      S3_SECRET_KEY: rustfsadmin
+      S3_BUCKET: kithwire-uploads
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+      - name: Record and verify tested revision
+        env:
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          ACTUAL_SHA=$(git rev-parse HEAD)
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "Testing $REVISION revision $ACTUAL_SHA (shard ${{ matrix.shard }}/4)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Read immutable object storage versions
+        id: storage-versions
+        run: |
+          source scripts/rustfs-versions.env
+          echo "source-version=$RUSTFS_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: rustfs-binary
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          # Caches are immutable: restore the newest compatible generation and
+          # save a validated binary under this job's fresh key.
+          key: kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.revision }}-${{ matrix.shard }}
+          restore-keys: |
+            kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-
+      - name: Verify cached object storage binary
+        id: rustfs-cache-validation
+        run: |
+          if node scripts/rustfs-binary.mjs --check "$RUNNER_TEMP/kithwire-tools/rustfs"; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/ci-credentials.mjs
+      - name: Start object storage
+        run: bash scripts/ci-rustfs.sh
+      - name: Save verified object storage binary under a fresh cache key
+        if: steps.rustfs-cache-validation.outputs.valid != 'true' && matrix.shard == 1
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          key: ${{ steps.rustfs-binary.outputs.cache-primary-key }}
+      - run: pnpm --filter @kithwire/chat-core build
+      - name: Generate Kithwire-issued CI sessions
+        if: matrix.shard == 1
+        run: bash scripts/ci-seed.sh
+      - name: Verify database-backed seeded client readiness
+        if: matrix.shard == 1
+        run: node scripts/ci-services.mjs
+      - name: Build seeded web example
+        if: matrix.shard == 1
+        run: pnpm --filter @kithwire/example-web... build
+      - name: Prepare isolated gateway test database
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE kithwire_test'
+          DATABASE_URL="$TEST_DATABASE_URL" pnpm db:migrate
+      - name: Run server integration tests
+        if: matrix.shard == 1
+        run: pnpm --filter @kithwire/server test:integration
+      - name: Run gateway integration tests (shard ${{ matrix.shard }}/4)
+        run: pnpm --filter @kithwire/gateway exec vitest run --project integration --shard=${{ matrix.shard }}/4 --passWithNoTests
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: object-storage-startup-${{ matrix.revision }}-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/kithwire-rustfs.log
+
+  containers:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && '["merge"]' || '["head", "merge"]') || '["head"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+      - name: Record and verify tested revision
+        env:
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          ACTUAL_SHA=$(git rev-parse HEAD)
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "Testing $REVISION revision $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Read immutable object storage versions
+        id: storage-versions
+        run: |
+          source scripts/rustfs-versions.env
+          echo "source-version=$RUSTFS_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: rustfs-binary
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          key: kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.revision }}
+          restore-keys: |
+            kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-
+      - name: Verify cached object storage binary
+        id: rustfs-cache-validation
+        run: |
+          if node scripts/rustfs-binary.mjs --check "$RUNNER_TEMP/kithwire-tools/rustfs"; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download pinned object storage binary on cache miss
+        if: steps.rustfs-cache-validation.outputs.valid != 'true'
+        run: bash scripts/ci-rustfs.sh --install-only
+      - name: Save verified object storage binary under a fresh cache key
+        if: steps.rustfs-cache-validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          key: ${{ steps.rustfs-binary.outputs.cache-primary-key }}
+      - name: Build gateway container
+        run: docker build -f packages/gateway/Dockerfile -t kithwire-gateway:ci .
+      - name: Verify container-only bucket setup
+        run: |
+          KITHWIRE_CONTAINER_RUNTIME=docker KITHWIRE_RUSTFS_BINARY="$RUNNER_TEMP/kithwire-tools/rustfs" bash scripts/test/rustfs-container.sh
+          KITHWIRE_CONTAINER_RUNTIME=docker KITHWIRE_RUSTFS_BINARY="$RUNNER_TEMP/kithwire-tools/rustfs" bash scripts/test/rustfs-network.sh

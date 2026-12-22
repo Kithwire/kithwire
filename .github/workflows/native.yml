@@ -1,0 +1,254 @@
+name: Native SDKs
+on:
+  push:
+    branches: [master]
+    # Everything the native jobs build, start or read. Every entry must match
+    # a tracked file (scripts/native/workflow-paths.test.mjs).
+    paths: &native-inputs
+      - 'packages/ios/**'
+      - 'packages/android/**'
+      - 'packages/core/**'
+      - 'packages/gateway/**'
+      - 'examples/ios/**'
+      - 'examples/react-native/ios/**'
+      - 'examples/react-native/package.json'
+      - 'patches/**'
+      # The seed script and the session backend, and the packages they import.
+      - 'examples/scripts/**'
+      - 'examples/shared/**'
+      - 'packages/server/**'
+      - 'scripts/native/**'
+      - 'scripts/ci-*'
+      - 'scripts/gateway-auth.mjs'
+      - 'scripts/rustfs-*'
+      - 'scripts/Rustfs.Dockerfile'
+      - 'scripts/service-readiness.mjs'
+      - 'scripts/setup-rustfs*'
+      - 'Package.swift'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - '.npmrc'
+      - '.nvmrc'
+      - '.github/workflows/native*'
+  pull_request:
+    paths: *native-inputs
+  workflow_dispatch:
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && '["head", "merge"]' || '["head"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kithwire
+          POSTGRES_PASSWORD: kithwire
+          POSTGRES_DB: kithwire
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U kithwire -d kithwire" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      KITHWIRE_TEST_SEED: ${{ github.workspace }}/examples/seed-output.json
+      KITHWIRE_GATEWAY_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgres://kithwire:kithwire@127.0.0.1:5432/kithwire
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_ACCESS_KEY: rustfsadmin
+      S3_SECRET_KEY: rustfsadmin
+      S3_BUCKET: kithwire-uploads
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+      - name: Record and verify tested revision
+        env:
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          ACTUAL_SHA=$(git rev-parse HEAD)
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "Testing $REVISION revision $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Verify generated container version pins
+        run: node scripts/rustfs-container-pins.mjs --check
+      - name: Read immutable object storage versions
+        id: storage-versions
+        run: |
+          source scripts/rustfs-versions.env
+          echo "source-version=$RUSTFS_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: rustfs-binary
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          # Caches are immutable: restore the newest compatible generation and
+          # save a validated binary under this job's fresh key.
+          key: kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.revision }}
+          restore-keys: |
+            kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-
+      - name: Verify cached object storage binary
+        id: rustfs-cache-validation
+        run: |
+          if node scripts/rustfs-binary.mjs --check "$RUNNER_TEMP/kithwire-tools/rustfs"; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/ci-credentials.mjs
+      - run: pnpm conformance:check
+      - run: bash scripts/native/check-format.sh kotlin
+      - run: pnpm --filter @kithwire/chat-core build
+      - run: bash scripts/ci-rustfs.sh
+      - name: Save verified object storage binary under a fresh cache key
+        if: steps.rustfs-cache-validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          key: ${{ steps.rustfs-binary.outputs.cache-primary-key }}
+      - run: bash scripts/ci-seed.sh
+      - run: node scripts/native/prepare-samples.mjs
+      - name: Start gateway and verify native client readiness
+        run: node scripts/ci-services.mjs
+      - run: packages/android/gradlew -p packages/android :chat-core:test :chat-ui:testDebugUnitTest :chat-ui-compose:assembleDebug :sample:assembleDebug :chat-core:publishToMavenLocal :chat-ui:publishToMavenLocal :chat-ui-compose:publishToMavenLocal
+      - run: node scripts/verify-maven-local.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-native-tests-${{ matrix.revision }}
+          path: |
+            packages/android/**/build/reports/tests/
+            ${{ runner.temp }}/kithwire-services.log
+            ${{ runner.temp }}/kithwire-profiles.log
+            ${{ runner.temp }}/kithwire-rustfs.log
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && '["head", "merge"]' || '["head"]') }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      KITHWIRE_TEST_SEED: ${{ github.workspace }}/examples/seed-output.json
+      KITHWIRE_GATEWAY_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgres://kithwire:kithwire@127.0.0.1:5432/kithwire
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_ACCESS_KEY: rustfsadmin
+      S3_SECRET_KEY: rustfsadmin
+      S3_BUCKET: kithwire-uploads
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+      - name: Record and verify tested revision
+        env:
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && (github.event.pull_request.head.sha || github.sha) || github.sha }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          ACTUAL_SHA=$(git rev-parse HEAD)
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "Testing $REVISION revision $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify generated container version pins
+        run: node scripts/rustfs-container-pins.mjs --check
+      - name: Read immutable object storage versions
+        id: storage-versions
+        run: |
+          source scripts/rustfs-versions.env
+          echo "source-version=$RUSTFS_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: rustfs-binary
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          # Caches are immutable: restore the newest compatible generation and
+          # save a validated binary under this job's fresh key.
+          key: kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.revision }}
+          restore-keys: |
+            kithwire-rustfs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.storage-versions.outputs.source-version }}-
+      - name: Verify cached object storage binary
+        id: rustfs-cache-validation
+        run: |
+          if node scripts/rustfs-binary.mjs --check "$RUNNER_TEMP/kithwire-tools/rustfs"; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/ci-credentials.mjs
+      - run: pnpm conformance:check
+      - run: bash scripts/native/check-format.sh swift
+      - name: Verify the React Native iOS lockfile
+        working-directory: examples/react-native/ios
+        run: pod install --deployment
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+          key: native-tools-${{ runner.os }}-${{ runner.arch }}-pg16-v1
+      - name: Boot iPhone simulator before starting test services
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$DEVICE" -b
+          echo "SIMULATOR_UDID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Start native Postgres
+        run: |
+          brew list postgresql@16 >/dev/null 2>&1 || brew install postgresql@16
+          PG_BIN="$(brew --prefix postgresql@16)/bin"
+          "$PG_BIN/initdb" -D "$RUNNER_TEMP/kithwire-pg" -U kithwire -A trust
+          "$PG_BIN/pg_ctl" -D "$RUNNER_TEMP/kithwire-pg" -l "$RUNNER_TEMP/kithwire-pg.log" start
+          "$PG_BIN/createdb" -U kithwire kithwire
+      - run: bash scripts/ci-rustfs.sh
+      - name: Save verified object storage binary under a fresh cache key
+        if: steps.rustfs-cache-validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/kithwire-tools
+          key: ${{ steps.rustfs-binary.outputs.cache-primary-key }}
+      - run: pnpm --filter @kithwire/chat-core build
+      - run: bash scripts/ci-seed.sh
+      - run: node scripts/native/prepare-samples.mjs
+      - name: Start gateway and verify native client readiness
+        run: node scripts/ci-services.mjs
+      - name: Test SDK and build sample on iPhone simulator
+        run: |
+          DEVICE="$SIMULATOR_UDID"
+          xcodebuild -scheme Kithwire-Package -destination "platform=iOS Simulator,id=$DEVICE" -resultBundlePath "$RUNNER_TEMP/Kithwire.xcresult" -parallel-testing-enabled NO -jobs 2 test
+          xcodebuild -project examples/ios/KithwireSample.xcodeproj -scheme KithwireSample -destination "platform=iOS Simulator,id=$DEVICE" -jobs 2 build
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-native-tests-${{ matrix.revision }}
+          path: |
+            ${{ runner.temp }}/Kithwire.xcresult
+            ${{ runner.temp }}/kithwire-pg.log
+            ${{ runner.temp }}/kithwire-services.log
+            ${{ runner.temp }}/kithwire-profiles.log
+            ${{ runner.temp }}/kithwire-rustfs.log

@@ -1,0 +1,19 @@
+<!-- Generated from docs/design/theme-source.json; run pnpm design:generate. -->
+<resources>
+<attr name="kithwire_primary" format="color"/>
+<attr name="kithwire_background" format="color"/>
+<attr name="kithwire_surface" format="color"/>
+<attr name="kithwire_text" format="color"/>
+<attr name="kithwire_textMuted" format="color"/>
+<attr name="kithwire_border" format="color"/>
+<attr name="kithwire_controlBorder" format="color"/>
+<attr name="kithwire_bubbleIncoming" format="color"/>
+<attr name="kithwire_bubbleOutgoing" format="color"/>
+<attr name="kithwire_bubbleOutgoingText" format="color"/>
+<attr name="kithwire_action" format="color"/>
+<attr name="kithwire_actionText" format="color"/>
+<attr name="kithwire_error" format="color"/>
+<attr name="kithwire_success" format="color"/>
+<attr name="kithwire_warning" format="color"/>
+<attr name="kithwire_focus" format="color"/>
+</resources>

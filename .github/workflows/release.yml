@@ -1,0 +1,174 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "SemVer tag to release (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      release-tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Resolve release tag
+        id: tag
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify SemVer tag matches manifests and CHANGELOG
+        run: node scripts/version.mjs check --tag "${{ steps.tag.outputs.tag }}"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm conformance:check
+      - run: pnpm openapi:check
+      - run: pnpm design:check
+      - run: pnpm turbo run build --filter=!@kithwire/example-web
+      - run: pnpm packages:verify
+      - run: pnpm typecheck
+
+  verify-spm:
+    needs: verify-release
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-release.outputs.release-tag }}
+      - run: swift package dump-package
+      - run: swift test
+
+  verify-android:
+    needs: verify-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-release.outputs.release-tag }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v5
+      - run: packages/android/gradlew -p packages/android :chat-core:test :chat-ui:testDebugUnitTest :chat-ui-compose:assembleRelease :chat-core:publishToMavenLocal :chat-ui:publishToMavenLocal :chat-ui-compose:publishToMavenLocal
+      - run: node scripts/verify-maven-local.mjs
+
+  publish-npm:
+    needs: [verify-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-release.outputs.release-tag }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@kithwire/chat-core --filter=@kithwire/chat-react --filter=@kithwire/chat-react-native --filter=@kithwire/server
+      - run: pnpm packages:verify
+      - name: Publish @kithwire/* packages to npmjs.com
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_OIDC_ENABLED: ${{ vars.NPM_OIDC_ENABLED }}
+        run: node scripts/publish-npm.mjs --tag "${{ needs.verify-release.outputs.release-tag }}"
+
+  publish-maven-central:
+    needs: [verify-release, verify-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-release.outputs.release-tag }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Publish io.github.kithwire:* artifacts to Maven Central
+        env:
+          RELEASE_TAG: ${{ needs.verify-release.outputs.release-tag }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+        run: |
+          if [ -z "${ORG_GRADLE_PROJECT_mavenCentralUsername:-}" ] || [ -z "${ORG_GRADLE_PROJECT_mavenCentralPassword:-}" ] || [ -z "${ORG_GRADLE_PROJECT_signingInMemoryKey:-}" ]; then
+            echo "Skipping Maven Central publish: MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, or SIGNING_KEY not configured in the release environment."
+            exit 0
+          fi
+          if [ -z "${ORG_GRADLE_PROJECT_signingInMemoryKeyId:-}" ]; then
+            unset ORG_GRADLE_PROJECT_signingInMemoryKeyId
+          fi
+          VERSION="${RELEASE_TAG#v}"
+          if curl -sfI "https://repo1.maven.org/maven2/io/github/kithwire/chat-ui-compose/${VERSION}/chat-ui-compose-${VERSION}.pom" >/dev/null 2>&1; then
+            echo "io.github.kithwire:*:${VERSION} is already live on Maven Central; skipping."
+            exit 0
+          fi
+          packages/android/gradlew -p packages/android \
+            :chat-core:publishAndReleaseToMavenCentral \
+            :chat-ui:publishAndReleaseToMavenCentral \
+            :chat-ui-compose:publishAndReleaseToMavenCentral \
+            --no-configuration-cache --stacktrace
+
+  github-release:
+    needs: [verify-release, verify-spm, verify-android, publish-npm, publish-maven-central]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-release.outputs.release-tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Extract release notes from CHANGELOG.md
+        run: node scripts/version.mjs notes "${{ needs.verify-release.outputs.release-tag }}" > release-notes.md
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.verify-release.outputs.release-tag }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --notes-file release-notes.md $PRERELEASE_FLAG
+          else
+            gh release create "$RELEASE_TAG" --title "Kithwire $RELEASE_TAG" --notes-file release-notes.md $PRERELEASE_FLAG
+          fi

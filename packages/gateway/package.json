@@ -1,0 +1,81 @@
+{
+  "name": "@kithwire/gateway",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kithwire gateway: REST, WebSocket and Admin API in one Node process on Postgres LISTEN/NOTIFY with a durable outbox.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "postgres",
+    "listen-notify",
+    "effect",
+    "gateway"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "packages/gateway"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/packages/gateway#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "clean": "rm -rf dist",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:gateway-role": "tsx scripts/gateway-role.ts",
+    "lint": "biome check .",
+    "app:create": "tsx scripts/app-create.ts",
+    "apikey:create": "tsx scripts/apikey-create.ts",
+    "operator:reset-password": "tsx scripts/operator-reset-password.ts",
+    "webhooks:secrets": "tsx scripts/webhook-secrets.ts",
+    "test:fuzz": "FUZZ_NIGHTLY=1 vitest run test/fuzz",
+    "openapi": "tsx scripts/openapi.ts",
+    "schemathesis": "tsx scripts/schemathesis/run.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1029.0",
+    "@aws-sdk/s3-request-presigner": "^3.1029.0",
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "@kithwire/chat-core": "workspace:*",
+    "ajv": "^8.17.1",
+    "better-auth": "~1.7.7",
+    "dotenv": "^17.4.1",
+    "effect": "catalog:",
+    "jsonwebtoken": "^9.0.0",
+    "pg": "^8.13.0",
+    "prom-client": "^15.1.3",
+    "uuid": "^11.1.1",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@effect/language-service": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "@types/ws": "^8.18.0",
+    "esbuild": "0.28.2",
+    "fast-check": "4.10.2",
+    "tsup": "^8.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  }
+}

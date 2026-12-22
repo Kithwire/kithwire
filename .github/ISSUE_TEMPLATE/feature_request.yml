@@ -1,0 +1,51 @@
+name: Feature request
+description: Propose a capability Kithwire does not have.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kithwire is a generic framework: it knows about channels, messages, participants and files, and leaves business meaning to the product built on it. Proposals that fit that boundary are the ones that can be accepted.
+        The README's "Not there yet" section lists what is deliberately absent today.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you building, and what can you not do with Kithwire as it is? Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The behavior you want. If it touches the wire protocol, REST or Admin API, the database or a public SDK export, sketch the shape.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you can do today instead
+      description: Workarounds you tried, for example custom message types, `metadata`, your own backend, and why they fall short.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Gateway (REST, WebSocket, Admin API)
+        - Console
+        - Web and React Native SDKs
+        - Native SDKs (iOS, Android)
+        - Agents (Streams, Card Actions)
+        - Operations and deployment
+        - Documentation and examples
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request for this.

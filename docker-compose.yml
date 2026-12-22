@@ -1,0 +1,63 @@
+# Development infrastructure only: Postgres and RustFS for a checkout on this
+# machine (`pnpm dev`, the example apps, the test suites). It needs no .env.
+#
+# The credentials here are the well-known development ones (kithwire/kithwire,
+# rustfsadmin/rustfsadmin), which is why every port is published on loopback
+# only: do not widen a binding. To run Kithwire for anyone else, use
+# deploy/docker-compose.yml, which has no default secret and publishes
+# neither Postgres nor the RustFS console (docs/operations.md).
+services:
+  postgres:
+    image: postgres:16
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: kithwire
+      POSTGRES_USER: kithwire
+      POSTGRES_PASSWORD: kithwire
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kithwire -d kithwire"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  rustfs:
+    build:
+      context: .
+      dockerfile: scripts/Rustfs.Dockerfile
+      target: server
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-${RUSTFS_ACCESS_KEY:-${RUSTFS_ROOT_USER:-rustfsadmin}}}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-${RUSTFS_SECRET_KEY:-${RUSTFS_ROOT_PASSWORD:-rustfsadmin}}}
+      RUSTFS_CONSOLE_ENABLE: "true"
+      # Browsers upload straight to RustFS with a presigned URL, so it allows
+      # the origins the gateway allows: the example web app's by default.
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    volumes:
+      - rustfsdata:/data
+    # OCI images built by Podman may omit Dockerfile HEALTHCHECK metadata.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 2s
+      timeout: 3s
+      start_period: 10s
+      retries: 30
+  rustfs-init:
+    image: ${KITHWIRE_RUSTFS_INIT_IMAGE:-kithwire-rustfs-init:local}
+    build:
+      context: .
+      dockerfile: scripts/Rustfs.Dockerfile
+      target: initializer
+    environment:
+      S3_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-${RUSTFS_ACCESS_KEY:-${RUSTFS_ROOT_USER:-rustfsadmin}}}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-${RUSTFS_SECRET_KEY:-${RUSTFS_ROOT_PASSWORD:-rustfsadmin}}}
+      S3_BUCKET: ${S3_BUCKET:-kithwire-uploads}
+    depends_on:
+      rustfs:
+        condition: service_healthy
+volumes:
+  pgdata:
+  rustfsdata:

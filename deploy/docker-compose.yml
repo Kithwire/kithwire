@@ -1,0 +1,145 @@
+# One gateway with its Postgres and object storage, for a deployment on one
+# host. Read docs/operations.md first: it says what this topology supports.
+#
+#   (umask 077; set -C; cat deploy/.env.example > deploy/.env)    # then fill in every empty value
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# Compose reads deploy/.env (this file's directory), never the checkout's
+# development .env. Nothing here has a default secret: a required setting
+# that is unset or empty stops Compose with the message beside it.
+#
+# What is reachable from outside the Compose network:
+#   - the gateway, on GATEWAY_BIND (loopback unless you change it);
+#   - the RustFS S3 API, on RUSTFS_BIND (loopback unless you change it), because
+#     clients upload and download with presigned URLs.
+# Postgres and the RustFS console are not published at all. Put a TLS proxy in
+# front of both published ports before changing either binding.
+#
+# Two Postgres roles: `kithwire` owns the schema and is used only by `migrate`;
+# the running gateway connects as `kithwire_gateway`, which reads and writes rows
+# and cannot change the schema (docs/operations.md "Database roles").
+name: kithwire-deployment
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kithwire
+      POSTGRES_USER: kithwire
+      # Read once, when the volume is first initialized.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env (letters and digits only, for example `openssl rand -hex 24`)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kithwire -d kithwire"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  rustfs:
+    build:
+      context: ..
+      dockerfile: scripts/Rustfs.Dockerfile
+      target: server
+    restart: unless-stopped
+    ports: ["${RUSTFS_BIND:-127.0.0.1:9000}:9000"]
+    # The console is switched off and its port is unpublished.
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ROOT_USER:?Set RUSTFS_ROOT_USER in deploy/.env (RustFS's administrator; the gateway never uses it)}
+      RUSTFS_SECRET_KEY: ${RUSTFS_ROOT_PASSWORD:?Set RUSTFS_ROOT_PASSWORD in deploy/.env (at least 8 characters, for example `openssl rand -hex 24`)}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      # Browsers upload straight to RustFS with a presigned URL, so it allows
+      # exactly the origins the gateway allows.
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in deploy/.env to the comma-separated origins of your browser apps}
+    volumes:
+      - rustfsdata:/data
+    # OCI images built by Podman may omit Dockerfile HEALTHCHECK metadata.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 30
+  # Creates the bucket, then the gateway's own RustFS user, which may read and
+  # write objects in that bucket and nothing else. Run it again after changing
+  # S3_SECRET_KEY to rotate the gateway's credential.
+  rustfs-init:
+    image: ${KITHWIRE_RUSTFS_INIT_IMAGE:-kithwire-rustfs-init:local}
+    build:
+      context: ..
+      dockerfile: scripts/Rustfs.Dockerfile
+      target: initializer
+    environment:
+      S3_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY: ${RUSTFS_ROOT_USER:?Set RUSTFS_ROOT_USER in deploy/.env (RustFS's administrator; the gateway never uses it)}
+      S3_SECRET_KEY: ${RUSTFS_ROOT_PASSWORD:?Set RUSTFS_ROOT_PASSWORD in deploy/.env (at least 8 characters, for example `openssl rand -hex 24`)}
+      S3_BUCKET: ${S3_BUCKET:-kithwire-uploads}
+      RUSTFS_GATEWAY_ACCESS_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY in deploy/.env (the gateway's own storage user, 3 to 20 characters, not the RustFS root user)}
+      RUSTFS_GATEWAY_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY in deploy/.env (8 to 40 characters, for example `openssl rand -hex 16`)}
+    depends_on:
+      rustfs:
+        condition: service_healthy
+  # Before any gateway starts, as the role that owns the schema: applies
+  # pending migrations, then creates the gateway's role or sets its password
+  # and grants again. Run it again after changing GATEWAY_DB_PASSWORD.
+  migrate:
+    image: ${KITHWIRE_GATEWAY_IMAGE:-kithwire-gateway:local}
+    build:
+      context: ..
+      dockerfile: packages/gateway/Dockerfile
+    command: ["sh", "-c", "kithwire db:migrate && kithwire db:gateway-role"]
+    environment:
+      DATABASE_URL: postgres://kithwire:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env (letters and digits only, for example `openssl rand -hex 24`)}@postgres:5432/kithwire
+      GATEWAY_DATABASE_URL: postgres://kithwire_gateway:${GATEWAY_DB_PASSWORD:?Set GATEWAY_DB_PASSWORD in deploy/.env (the gateway's own Postgres role; letters and digits only, for example `openssl rand -hex 24`)}@postgres:5432/kithwire
+    depends_on:
+      postgres:
+        condition: service_healthy
+  gateway:
+    image: ${KITHWIRE_GATEWAY_IMAGE:-kithwire-gateway:local}
+    build:
+      context: ..
+      dockerfile: packages/gateway/Dockerfile
+    restart: unless-stopped
+    ports: ["${GATEWAY_BIND:-127.0.0.1:3100}:3100"]
+    # Match the gateway accept backlog; these apply to its network namespace.
+    sysctls:
+      net.core.somaxconn: "4096"
+      net.ipv4.tcp_max_syn_backlog: "4096"
+    environment:
+      NODE_ENV: production
+      HTTP_LISTEN_BACKLOG: ${HTTP_LISTEN_BACKLOG:-4096}
+      # The gateway's own role, never the schema owner's.
+      DATABASE_URL: postgres://kithwire_gateway:${GATEWAY_DB_PASSWORD:?Set GATEWAY_DB_PASSWORD in deploy/.env (the gateway's own Postgres role; letters and digits only, for example `openssl rand -hex 24`)}@postgres:5432/kithwire
+      SESSION_SIGNING_KEYS: ${SESSION_SIGNING_KEYS:?Set SESSION_SIGNING_KEYS in deploy/.env (JSON; see deploy/.env.example)}
+      # The Console at /console (docs/console.md). The gateway refuses to
+      # start without its secret unless CONSOLE_ENABLED=false.
+      CONSOLE_ENABLED: ${CONSOLE_ENABLED:-true}
+      CONSOLE_AUTH_SECRET: ${CONSOLE_AUTH_SECRET:-}
+      KITHWIRE_OWNER_EMAIL: ${KITHWIRE_OWNER_EMAIL:-}
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-}
+      CONSOLE_TRUSTED_ORIGINS: ${CONSOLE_TRUSTED_ORIGINS:-}
+      CONSOLE_TRUSTED_PROXIES: ${CONSOLE_TRUSTED_PROXIES:-}
+      METRICS_BEARER_TOKEN: ${METRICS_BEARER_TOKEN:-}
+      # Webhook delivery (docs/webhooks.md). Leave private networks refused
+      # unless your receivers are inside your own network.
+      WEBHOOK_ALLOW_PRIVATE_NETWORKS: ${WEBHOOK_ALLOW_PRIVATE_NETWORKS:-false}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS:-12}
+      WEBHOOK_TIMEOUT_MS: ${WEBHOOK_TIMEOUT_MS:-10000}
+      WEBHOOK_CONCURRENCY: ${WEBHOOK_CONCURRENCY:-16}
+      WEBHOOK_RETENTION_DAYS: ${WEBHOOK_RETENTION_DAYS:-7}
+      # Presigned URLs are signed for the origin clients reach storage at;
+      # S3_ENDPOINT is where the gateway itself reaches it.
+      S3_ENDPOINT: http://rustfs:9000
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?Set S3_PUBLIC_ENDPOINT in deploy/.env to the URL your clients reach object storage at (for example https://files.example.com)}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY in deploy/.env (the gateway's own storage user, 3 to 20 characters, not the RustFS root user)}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY in deploy/.env (8 to 40 characters, for example `openssl rand -hex 16`)}
+      S3_BUCKET: ${S3_BUCKET:-kithwire-uploads}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in deploy/.env to the comma-separated origins of your browser apps}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rustfs-init:
+        condition: service_completed_successfully
+volumes:
+  pgdata:
+  rustfsdata:

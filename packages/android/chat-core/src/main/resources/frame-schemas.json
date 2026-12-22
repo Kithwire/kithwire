@@ -1,0 +1,452 @@
+{
+  "message.send": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "content": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "custom_type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "client_msg_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          }
+        ]
+      },
+      "attachments": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "storage_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "file_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "mime_type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "file_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "storage_key",
+            "file_name",
+            "mime_type",
+            "file_size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "msg_type": {
+        "enum": [
+          "text",
+          "file",
+          "custom"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "ref",
+      "channel_id",
+      "client_msg_id"
+    ],
+    "additionalProperties": false
+  },
+  "message.update": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "content": {
+        "type": "string",
+        "maxLength": 5000
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "message_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          }
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "ref",
+      "channel_id",
+      "message_id"
+    ],
+    "additionalProperties": false
+  },
+  "message.delete": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "message_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          }
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "ref",
+      "channel_id",
+      "message_id"
+    ],
+    "additionalProperties": false
+  },
+  "typing.start": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "required": [
+      "type",
+      "channel_id"
+    ],
+    "additionalProperties": false
+  },
+  "typing.stop": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "required": [
+      "type",
+      "channel_id"
+    ],
+    "additionalProperties": false
+  },
+  "stream.update": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "stream_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "kind": {
+        "enum": [
+          "text",
+          "reasoning",
+          "activity"
+        ]
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 8000
+      }
+    },
+    "required": [
+      "type",
+      "channel_id",
+      "stream_id",
+      "kind",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "stream.end": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "stream_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "status": {
+        "enum": [
+          "cancelled",
+          "failed"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "channel_id",
+      "stream_id",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "card.action": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "message_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          }
+        ]
+      },
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "type",
+      "ref",
+      "channel_id",
+      "message_id",
+      "action",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "read.update": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "last_read_msg_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          }
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "channel_id",
+      "last_read_msg_id"
+    ],
+    "additionalProperties": false
+  },
+  "sync.request": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channels": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "channel_id": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "last_msg_id": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,14})$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "channel_id",
+            "last_msg_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "type",
+      "channels"
+    ],
+    "additionalProperties": false
+  }
+}

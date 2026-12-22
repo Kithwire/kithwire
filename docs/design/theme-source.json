@@ -1,0 +1,135 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "Kithwire Standard theme: the default palette and geometry tokens of every Kithwire UI surface (web, React Native, UIKit/SwiftUI, Android Views/Compose, and Kithwire Console). Hand-authored for Kithwire; it derives from no company's brand, and SDK hosts override its tokens with their own. scripts/design/generate-theme.mjs turns it into every target's token files; scripts/design/check-contrast.mjs proves every declared pair meets WCAG 2.2 AA.",
+  "color": {
+    "light": {
+      "console-canvas": { "$value": "#F7F7FA", "$type": "color" },
+      "console-secondary": { "$value": "#EEEEF5", "$type": "color" },
+      "console-primary": { "$value": "#5441C9", "$type": "color" },
+      "canvas": { "$value": "#FFFFFF", "$type": "color", "$description": "Conversation background." },
+      "surface": { "$value": "#FFFFFF", "$type": "color", "$description": "Cards, header, composer, menus, dialogs." },
+      "sidebar": { "$value": "#F9F9FC", "$type": "color", "$description": "Console navigation rail background." },
+      "accent": { "$value": "#EEECFF", "$type": "color", "$description": "Hover and active item surface." },
+      "incoming": { "$value": "#F1F1F2", "$type": "color", "$description": "Other people's bubbles, filled fields, secondary and inactive buttons." },
+      "text": { "$value": "#18181D", "$type": "color", "$description": "Body text." },
+      "muted": { "$value": "#595969", "$type": "color", "$description": "Secondary text: timestamps, receipts, captions, Agent badge, pending and inactive actions." },
+      "border": { "$value": "#E4E4EC", "$type": "color", "$description": "Decorative dividers and card outlines; never the only boundary of a control." },
+      "control-border": { "$value": "#777786", "$type": "color", "$description": "Boundary of every control whose edge is needed to perceive it (3:1)." },
+      "success": { "$value": "#086A50", "$type": "color", "$description": "Success text and completed states." },
+      "warning": { "$value": "#914900", "$type": "color", "$description": "Attention text: the reconnecting/offline connection banner." },
+      "error": { "$value": "#BF2545", "$type": "color", "$description": "Error text." },
+      "destructive": { "$value": "#BC2042", "$type": "color", "$description": "Filled destructive actions." },
+      "on-destructive": { "$value": "#FFFFFF", "$type": "color", "$description": "Text and icons on destructive actions." },
+      "focus": { "$value": "#6446CC", "$type": "color", "$description": "Accent: keyboard focus ring, drawn outside the control." },
+      "primary": { "$value": "#4935B0", "$type": "color", "$description": "Links and interactive text and icons." },
+      "outgoing": { "$value": "#6955E5", "$type": "color", "$description": "Own bubbles and send control." },
+      "on-outgoing": { "$value": "#FFFFFF", "$type": "color", "$description": "Text, links and icons on outgoing bubbles and send controls." },
+      "brand": { "$value": "#6955E5", "$type": "color", "$description": "Decorative anchor for hosts; never text." },
+      "status-info-bg": { "$value": "#F1EFFF", "$type": "color", "$description": "Info alert and badge surface." },
+      "status-info-border": { "$value": "#DAD5FF", "$type": "color", "$description": "Info alert and badge border." },
+      "status-info-fg": { "$value": "#4935B0", "$type": "color", "$description": "Info alert and badge text." },
+      "status-success-bg": { "$value": "#E4F8F1", "$type": "color", "$description": "Success alert and badge surface." },
+      "status-success-border": { "$value": "#ACE7D4", "$type": "color", "$description": "Success alert and badge border." },
+      "status-success-fg": { "$value": "#086349", "$type": "color", "$description": "Success alert and badge text." },
+      "status-warning-bg": { "$value": "#FFF3DF", "$type": "color", "$description": "Warning alert and badge surface." },
+      "status-warning-border": { "$value": "#F6D59B", "$type": "color", "$description": "Warning alert and badge border." },
+      "status-warning-fg": { "$value": "#854309", "$type": "color", "$description": "Warning alert and badge text." },
+      "status-destructive-bg": { "$value": "#FFECEF", "$type": "color", "$description": "Destructive alert and badge surface." },
+      "status-destructive-border": { "$value": "#F6C2CF", "$type": "color", "$description": "Destructive alert and badge border." },
+      "status-destructive-fg": { "$value": "#AB1B40", "$type": "color", "$description": "Destructive alert and badge text." }
+    },
+    "dark": {
+      "console-canvas": { "$value": "#141419", "$type": "color" },
+      "console-secondary": { "$value": "#282832", "$type": "color" },
+      "console-primary": { "$value": "#C1B7FF", "$type": "color" },
+      "canvas": { "$value": "#1B1B22", "$type": "color" },
+      "surface": { "$value": "#1B1B22", "$type": "color" },
+      "sidebar": { "$value": "#18181F", "$type": "color" },
+      "accent": { "$value": "#2B2742", "$type": "color" },
+      "incoming": { "$value": "#28282F", "$type": "color" },
+      "text": { "$value": "#F6F5FB", "$type": "color" },
+      "muted": { "$value": "#B4B3C3", "$type": "color" },
+      "border": { "$value": "#33333D", "$type": "color" },
+      "control-border": { "$value": "#8F8E9F", "$type": "color" },
+      "success": { "$value": "#58DCB6", "$type": "color" },
+      "warning": { "$value": "#F7BD66", "$type": "color" },
+      "error": { "$value": "#FF98AC", "$type": "color" },
+      "destructive": { "$value": "#FF90A8", "$type": "color" },
+      "on-destructive": { "$value": "#250816", "$type": "color" },
+      "focus": { "$value": "#B4A5FF", "$type": "color" },
+      "primary": { "$value": "#BCAFFF", "$type": "color" },
+      "outgoing": { "$value": "#A595FF", "$type": "color", "$description": "Tonal fill with dark ink." },
+      "on-outgoing": { "$value": "#1C123D", "$type": "color" },
+      "brand": { "$value": "#A595FF", "$type": "color" },
+      "status-info-bg": { "$value": "#29263E", "$type": "color" },
+      "status-info-border": { "$value": "#49436B", "$type": "color" },
+      "status-info-fg": { "$value": "#C9BFFF", "$type": "color" },
+      "status-success-bg": { "$value": "#10382F", "$type": "color" },
+      "status-success-border": { "$value": "#216350", "$type": "color" },
+      "status-success-fg": { "$value": "#78E7BF", "$type": "color" },
+      "status-warning-bg": { "$value": "#382C1B", "$type": "color" },
+      "status-warning-border": { "$value": "#70502D", "$type": "color" },
+      "status-warning-fg": { "$value": "#FFCD89", "$type": "color" },
+      "status-destructive-bg": { "$value": "#411E32", "$type": "color" },
+      "status-destructive-border": { "$value": "#7A344E", "$type": "color" },
+      "status-destructive-fg": { "$value": "#FFADC1", "$type": "color" }
+    }
+  },
+  "typography": {
+    "family": {
+      "ui": {
+        "$value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+        "$type": "fontFamily",
+        "$description": "Platform UI face, the same one the native SDKs use."
+      },
+      "mono": {
+        "$value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+        "$type": "fontFamily",
+        "$description": "Monospace face for identifiers, keys, timestamps, and JSON."
+      }
+    },
+    "scale": {
+      "small": { "$value": { "value": 12, "unit": "px" }, "$type": "dimension" },
+      "medium": { "$value": { "value": 14, "unit": "px" }, "$type": "dimension" },
+      "body": { "$value": { "value": 16, "unit": "px" }, "$type": "dimension" },
+      "title": { "$value": { "value": 18, "unit": "px" }, "$type": "dimension" }
+    },
+    "line-height": {
+      "small": { "$value": { "value": 16, "unit": "px" }, "$type": "dimension" },
+      "medium": { "$value": { "value": 20, "unit": "px" }, "$type": "dimension" },
+      "body": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" },
+      "title": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" }
+    },
+    "weight": {
+      "regular": { "$value": 400, "$type": "fontWeight" },
+      "medium": { "$value": 500, "$type": "fontWeight", "$description": "Control text." },
+      "semibold": { "$value": 600, "$type": "fontWeight", "$description": "Titles and headings." }
+    }
+  },
+  "spacing": {
+    "xs": { "$value": { "value": 4, "unit": "px" }, "$type": "dimension" },
+    "sm": { "$value": { "value": 8, "unit": "px" }, "$type": "dimension" },
+    "md": { "$value": { "value": 12, "unit": "px" }, "$type": "dimension" },
+    "card": { "$value": { "value": 16, "unit": "px" }, "$type": "dimension" },
+    "lg": { "$value": { "value": 16, "unit": "px" }, "$type": "dimension" },
+    "xl": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" },
+    "group-in": { "$value": { "value": 4, "unit": "px" }, "$type": "dimension", "$description": "Spacing between grouped messages from the same sender." },
+    "group-between": { "$value": { "value": 16, "unit": "px" }, "$type": "dimension", "$description": "Spacing between distinct message groups." }
+  },
+  "radius": {
+    "sm": { "$value": { "value": 6, "unit": "px" }, "$type": "dimension" },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$type": "dimension" },
+    "console": { "$value": { "value": 10, "unit": "px" }, "$type": "dimension", "$description": "Base radius for Kithwire Console surfaces and controls." },
+    "control": { "$value": { "value": 12, "unit": "px" }, "$type": "dimension" },
+    "card": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" },
+    "bubble": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" },
+    "pill": { "$value": { "value": 24, "unit": "px" }, "$type": "dimension" }
+  },
+  "z-index": {
+    "sticky": { "$value": 10, "$type": "number" },
+    "dropdown": { "$value": 50, "$type": "number" },
+    "popover": { "$value": 60, "$type": "number" },
+    "modal": { "$value": 100, "$type": "number" },
+    "toast": { "$value": 120, "$type": "number" }
+  }
+}

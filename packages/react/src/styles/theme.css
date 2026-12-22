@@ -1,0 +1,102 @@
+/* Generated from docs/design/theme-source.json; run pnpm design:generate. */
+@import "./components.css";
+
+:root {
+  --font-kithwire-ui:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-kithwire-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --font-size-kithwire-small: 12px;
+  --font-size-kithwire-medium: 14px;
+  --font-size-kithwire-body: 16px;
+  --font-size-kithwire-title: 18px;
+  --line-height-kithwire-small: 1.3333333333333333;
+  --line-height-kithwire-medium: 1.4285714285714286;
+  --line-height-kithwire-body: 1.5;
+  --line-height-kithwire-title: 1.3333333333333333;
+  --font-weight-kithwire-regular: 400;
+  --font-weight-kithwire-medium: 500;
+  --font-weight-kithwire-semibold: 600;
+  --space-kithwire-xs: 4px;
+  --space-kithwire-sm: 8px;
+  --space-kithwire-md: 12px;
+  --space-kithwire-card: 16px;
+  --space-kithwire-lg: 16px;
+  --space-kithwire-xl: 24px;
+  --space-kithwire-group-in: 4px;
+  --space-kithwire-group-between: 16px;
+  --radius-kithwire-sm: 6px;
+  --radius-kithwire-md: 8px;
+  --radius-kithwire-control: 12px;
+  --radius-kithwire-card: 24px;
+  --radius-kithwire-bubble: 24px;
+  --radius-kithwire-pill: 24px;
+  --z-kithwire-sticky: 10;
+  --z-kithwire-dropdown: 50;
+  --z-kithwire-popover: 60;
+  --z-kithwire-modal: 100;
+  --z-kithwire-toast: 120;
+}
+:root,
+[data-kithwire-appearance="light"],
+[data-kithwire-appearance="system"] {
+  --color-kithwire-bg: #ffffff;
+  --color-kithwire-surface: #ffffff;
+  --color-kithwire-bubble-incoming: #f1f1f2;
+  --color-kithwire-text: #18181d;
+  --color-kithwire-text-muted: #595969;
+  --color-kithwire-border: #e4e4ec;
+  --color-kithwire-control-border: #777786;
+  --color-kithwire-success: #086a50;
+  --color-kithwire-warning: #914900;
+  --color-kithwire-error: #bf2545;
+  --color-kithwire-focus: #6446cc;
+  --color-kithwire-primary: #4935b0;
+  --color-kithwire-bubble-outgoing: #6955e5;
+  --color-kithwire-bubble-outgoing-text: #ffffff;
+  --color-kithwire-action: #18181d;
+  --color-kithwire-action-text: #ffffff;
+  --color-kithwire-brand: #6955e5;
+}
+@media (prefers-color-scheme: dark) {
+  [data-kithwire-appearance="system"] {
+    --color-kithwire-bg: #1b1b22;
+    --color-kithwire-surface: #1b1b22;
+    --color-kithwire-bubble-incoming: #28282f;
+    --color-kithwire-text: #f6f5fb;
+    --color-kithwire-text-muted: #b4b3c3;
+    --color-kithwire-border: #33333d;
+    --color-kithwire-control-border: #8f8e9f;
+    --color-kithwire-success: #58dcb6;
+    --color-kithwire-warning: #f7bd66;
+    --color-kithwire-error: #ff98ac;
+    --color-kithwire-focus: #b4a5ff;
+    --color-kithwire-primary: #bcafff;
+    --color-kithwire-bubble-outgoing: #a595ff;
+    --color-kithwire-bubble-outgoing-text: #1c123d;
+    --color-kithwire-action: #f6f5fb;
+    --color-kithwire-action-text: #1b1b22;
+    --color-kithwire-brand: #a595ff;
+  }
+}
+[data-kithwire-appearance="dark"] {
+  --color-kithwire-bg: #1b1b22;
+  --color-kithwire-surface: #1b1b22;
+  --color-kithwire-bubble-incoming: #28282f;
+  --color-kithwire-text: #f6f5fb;
+  --color-kithwire-text-muted: #b4b3c3;
+  --color-kithwire-border: #33333d;
+  --color-kithwire-control-border: #8f8e9f;
+  --color-kithwire-success: #58dcb6;
+  --color-kithwire-warning: #f7bd66;
+  --color-kithwire-error: #ff98ac;
+  --color-kithwire-focus: #b4a5ff;
+  --color-kithwire-primary: #bcafff;
+  --color-kithwire-bubble-outgoing: #a595ff;
+  --color-kithwire-bubble-outgoing-text: #1c123d;
+  --color-kithwire-action: #f6f5fb;
+  --color-kithwire-action-text: #1b1b22;
+  --color-kithwire-brand: #a595ff;
+}

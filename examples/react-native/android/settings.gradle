@@ -1,0 +1,8 @@
+// This workspace uses pnpm node-linker=hoisted. In a standalone copy, change
+// ../../../node_modules to ../node_modules for the app-local installation.
+pluginManagement { includeBuild("../../../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'ExampleApp'
+include ':app'
+includeBuild('../../../node_modules/@react-native/gradle-plugin')

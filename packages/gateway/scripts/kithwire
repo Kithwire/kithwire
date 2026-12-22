@@ -1,0 +1,41 @@
+#!/bin/sh
+# The operator commands of the gateway image, named as the workspace's pnpm
+# scripts name them, so a deployment without Node or the source can run them:
+#
+#   docker compose exec gateway kithwire operator:reset-password you@example.com
+#   docker run --rm --log-driver none -e DATABASE_URL=... <image> kithwire db:migrate
+#
+# Each reads the gateway's own environment (DATABASE_URL, and for links
+# CONSOLE_PUBLIC_URL or PORT) and prints a secret it creates once, to this
+# terminal only: `exec` output is not part of the container's log.
+set -eu
+
+usage() {
+  cat >&2 <<'TEXT'
+Usage: kithwire <command> [arguments]
+
+  db:migrate                               Apply pending migrations
+  db:gateway-role                          Create the gateway's own Postgres role, or set its
+                                           password and grants again (GATEWAY_DATABASE_URL)
+  app:create <application-id> <name>       Create an Application
+  apikey:create <application-id> <name> --grants a,b,c [--expires-at <ISO 8601>] [--roll]
+                                           Create or roll an API key; prints its secret once
+  operator:reset-password <email>          Print a single-use set-password link (24 hours)
+  webhooks:secrets [--reseal]              Report (and with --reseal move) webhook secrets still
+                                           sealed under a session signing key other than the active one
+TEXT
+  exit 64
+}
+
+case "${1:-}" in
+  db:migrate) script=migrate ;;
+  db:gateway-role) script=gateway-role ;;
+  app:create) script=app-create ;;
+  apikey:create) script=apikey-create ;;
+  operator:reset-password) script=operator-reset-password ;;
+  webhooks:secrets) script=webhook-secrets ;;
+  *) usage ;;
+esac
+shift
+# Where the image keeps the bundled commands (packages/gateway/Dockerfile).
+exec node "/app/scripts/$script.js" "$@"

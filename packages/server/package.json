@@ -1,0 +1,85 @@
+{
+  "name": "@kithwire/server",
+  "version": "0.2.0",
+  "description": "Typed server-side client for the Kithwire Admin API (users, sessions, channels, participants, messages, audit log, API keys and webhooks) and webhook signature verification.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "self-hosted",
+    "admin-api",
+    "webhooks",
+    "server-sdk",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/packages/server#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./webhooks": {
+      "import": {
+        "types": "./dist/webhooks.d.mts",
+        "default": "./dist/webhooks.mjs"
+      },
+      "require": {
+        "types": "./dist/webhooks.d.ts",
+        "default": "./dist/webhooks.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && node scripts/check-docs.mjs",
+    "clean": "rm -rf dist",
+    "lint": "biome check .",
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check"
+  },
+  "devDependencies": {
+    "@kithwire/gateway": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "openapi-typescript": "7.13.0",
+    "pg": "^8.13.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  }
+}

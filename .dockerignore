@@ -1,0 +1,44 @@
+.git
+.claude
+.codex
+.agents
+**/node_modules
+**/dist
+**/.turbo
+**/.next
+packages/console/out
+**/coverage
+**/*.log
+**/*.tsbuildinfo
+**/.env*
+# A deployment's credentials and backups are written outside the checkout
+# (docs/operations.md). Whatever they are called, none enters a build context:
+# both stages of the gateway image copy all of it.
+**/*.env
+!scripts/rustfs-versions.env
+**/backup
+**/backups
+**/*.dump
+**/*.sql.gz
+**/*.tgz
+**/*.tar.gz
+examples/load/fixture.json
+examples/load/results
+examples/*/ios
+examples/*/android
+.playwright-mcp
+
+# Private development credentials and native test bundles never enter build layers.
+# (.env files are excluded above; seed-public.json is public by design.)
+examples/seed-output.json
+examples/backend-api-key.json
+# Service credentials of the removed V4 signing scheme that an older checkout may still hold.
+.kithwire-services.json
+**/local.properties
+**/seed.json
+**/.gradle
+**/.build
+**/build
+repos
+output
+.playwright-cli

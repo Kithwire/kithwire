@@ -1,0 +1,79 @@
+/* Generated from docs/design/theme-source.json; run pnpm design:generate. */
+:root {
+  --background: #f7f7fa;
+  --foreground: #18181d;
+  --card: #ffffff;
+  --card-foreground: #18181d;
+  --popover: #ffffff;
+  --popover-foreground: #18181d;
+  --primary: #5441c9;
+  --primary-foreground: #ffffff;
+  --secondary: #eeeef5;
+  --secondary-foreground: #18181d;
+  --muted: #eeeef5;
+  --muted-foreground: #595969;
+  --accent: #eeecff;
+  --accent-foreground: #18181d;
+  --destructive: #bc2042;
+  --destructive-foreground: #ffffff;
+  --error: #bf2545;
+  --border: #e4e4ec;
+  --input: #777786;
+  --ring: #6446cc;
+  --sidebar: #f9f9fc;
+  --status-info-bg: #f1efff;
+  --status-info-border: #dad5ff;
+  --status-info-fg: #4935b0;
+  --status-success-bg: #e4f8f1;
+  --status-success-border: #ace7d4;
+  --status-success-fg: #086349;
+  --status-warning-bg: #fff3df;
+  --status-warning-border: #f6d59b;
+  --status-warning-fg: #854309;
+  --status-destructive-bg: #ffecef;
+  --status-destructive-border: #f6c2cf;
+  --status-destructive-fg: #ab1b40;
+  --radius: 10px;
+  --kithwire-font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --kithwire-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+.dark {
+  --background: #141419;
+  --foreground: #f6f5fb;
+  --card: #1b1b22;
+  --card-foreground: #f6f5fb;
+  --popover: #1b1b22;
+  --popover-foreground: #f6f5fb;
+  --primary: #c1b7ff;
+  --primary-foreground: #1c123d;
+  --secondary: #282832;
+  --secondary-foreground: #f6f5fb;
+  --muted: #282832;
+  --muted-foreground: #b4b3c3;
+  --accent: #2b2742;
+  --accent-foreground: #f6f5fb;
+  --destructive: #ff90a8;
+  --destructive-foreground: #250816;
+  --error: #ff98ac;
+  --border: #33333d;
+  --input: #8f8e9f;
+  --ring: #b4a5ff;
+  --sidebar: #18181f;
+  --status-info-bg: #29263e;
+  --status-info-border: #49436b;
+  --status-info-fg: #c9bfff;
+  --status-success-bg: #10382f;
+  --status-success-border: #216350;
+  --status-success-fg: #78e7bf;
+  --status-warning-bg: #382c1b;
+  --status-warning-border: #70502d;
+  --status-warning-fg: #ffcd89;
+  --status-destructive-bg: #411e32;
+  --status-destructive-border: #7a344e;
+  --status-destructive-fg: #ffadc1;
+}

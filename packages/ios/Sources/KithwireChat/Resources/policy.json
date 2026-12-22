@@ -1,0 +1,25 @@
+{
+  "uploadExtensions": [
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "heic",
+    "pdf",
+    "doc",
+    "docx",
+    "xls",
+    "xlsx",
+    "mp4",
+    "mov"
+  ],
+  "fileBytes": 26214400,
+  "videoBytes": 104857600,
+  "messageRateLimit": 30,
+  "messageRateWindowMs": 60000,
+  "streamRateLimit": 10,
+  "streamRateWindowMs": 1000,
+  "streamTextMax": 5000,
+  "streamReasoningMax": 8000
+}

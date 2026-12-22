@@ -1,0 +1,49 @@
+{
+  "name": "@kithwire/example-eve-channel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Example adapter that runs an Eve agent session as an Agent participant in a Kithwire channel.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "example",
+    "ai-agents",
+    "eve"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "examples/eve-channel"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/examples/eve-channel#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "harness": "tsx src/harness.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@kithwire/chat-core": "workspace:*",
+    "@kithwire/example-shared": "workspace:*",
+    "@kithwire/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "ai": "^7.0.105",
+    "eve": "0.58.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  }
+}

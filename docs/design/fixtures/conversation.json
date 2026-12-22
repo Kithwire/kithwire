@@ -1,0 +1,102 @@
+[
+  {
+    "sender": "Alice",
+    "minute": "10:41",
+    "text": "Morning! I’ve pulled together the plan for Friday."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:41",
+    "text": "A short walk, lunch, then time to catch up."
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:42",
+    "text": "Sounds good. Where are we meeting?"
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:42",
+    "text": "At the north entrance. Here’s the view from the trail."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:42",
+    "type": "image"
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:43",
+    "text": "That looks lovely."
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:43",
+    "text": "I’ll bring the camera."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:44",
+    "type": "file"
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:44",
+    "text": "The route and meeting details are in the PDF."
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:44",
+    "text": "Thanks — I’ll share it with the others."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:45",
+    "type": "link"
+  },
+  {
+    "sender": "Eve",
+    "minute": "10:46",
+    "text": "I’ve checked the plan. Allow 90 minutes for the walk, with a break at the lookout."
+  },
+  {
+    "sender": "Eve",
+    "minute": "10:46",
+    "type": "agent"
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:47",
+    "type": "completed"
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:48",
+    "text": "10:30 works for me."
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:48",
+    "text": "I’ll arrive a few minutes early."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:49",
+    "text": "Perfect. We can grab coffee nearby."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:49",
+    "type": "pending"
+  },
+  {
+    "sender": "Bob",
+    "minute": "10:50",
+    "text": "Let’s keep lunch flexible in case we take the longer route."
+  },
+  {
+    "sender": "Alice",
+    "minute": "10:51",
+    "text": "Agreed. See you Friday!"
+  }
+]

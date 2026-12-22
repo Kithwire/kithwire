@@ -1,0 +1,1184 @@
+/* Decorative elevation only. Each control keeps its opaque edge or fill. */
+:where(:root) {
+  --shadow-kithwire-edge: 0 1px 2px #101c4214;
+  --shadow-kithwire-panel: 0 2px 4px #101c420c, 0 8px 24px -8px #101c4226;
+}
+
+:where(
+  .kithwire-modal-2,
+  .kithwire-scroll-to-bottom-button-1,
+  .kithwire-unread-count-1
+) {
+  box-shadow: var(--shadow-kithwire-panel);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    .kithwire-message-input-3:enabled,
+    .kithwire-composer-send:enabled,
+    .kithwire-cards-action-card-5:enabled
+  ) {
+    transition: transform 120ms ease-out;
+  }
+  :where(
+    .kithwire-message-input-3:enabled:active,
+    .kithwire-composer-send:enabled:active,
+    .kithwire-cards-action-card-5:enabled:active
+  ) {
+    transform: scale(0.97);
+  }
+}
+
+:where([data-testid="kithwire-chat-root"]) {
+  display: contents;
+}
+
+:where(.kithwire-agent-badge-1) {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius-kithwire-sm);
+  border: 1px solid transparent;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  text-transform: uppercase;
+  color: var(--color-kithwire-text-muted);
+  background: var(--color-kithwire-bubble-incoming);
+  font-weight: var(--font-weight-kithwire-semibold);
+  letter-spacing: 0.04em;
+}
+
+:where(.kithwire-avatar-1, .kithwire-avatar-2) {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-primary);
+  font-weight: var(--font-weight-kithwire-semibold);
+}
+
+:where(.kithwire-avatar-2[data-agent="true"]) {
+  background: var(--color-kithwire-text);
+  color: var(--color-kithwire-surface);
+}
+
+:where(.kithwire-avatar-group) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-kithwire-xs);
+}
+
+:where(.kithwire-context-menu-1) {
+  z-index: var(--z-kithwire-dropdown);
+}
+:where(.kithwire-context-menu-2) {
+  box-sizing: border-box;
+  max-height: var(--available-height);
+  overflow: auto;
+  min-width: 200px;
+  max-width: calc(100vw - var(--space-kithwire-lg));
+  padding: 6px;
+  display: grid;
+  border-radius: var(--radius-kithwire-control);
+  border: 1px solid var(--color-kithwire-border);
+  box-shadow: 0 8px 30px #0002;
+  background: var(--color-kithwire-surface);
+  font-family: var(--font-kithwire-ui);
+}
+
+:where(.kithwire-context-menu-3) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-kithwire-md);
+  font: inherit;
+  color: var(--color-kithwire-text);
+  cursor: pointer;
+}
+
+:where(.kithwire-context-menu-3[data-highlighted]) {
+  background: var(--color-kithwire-bubble-incoming);
+}
+
+:where(.kithwire-date-separator-1) {
+  text-align: center;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  padding: var(--space-kithwire-md) var(--space-kithwire-lg);
+  color: var(--color-kithwire-text-muted);
+  font-weight: var(--font-weight-kithwire-medium);
+}
+
+:where(.kithwire-file-viewer-1) {
+  display: grid;
+  gap: var(--space-kithwire-lg);
+  color: var(--color-kithwire-text);
+}
+
+:where(.kithwire-file-viewer-2) {
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-file-viewer-3, .kithwire-file-viewer-4) {
+  width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+}
+
+:where(.kithwire-file-viewer-5) {
+  width: 100%;
+  height: 65dvh;
+  border: 0;
+}
+
+:where(.kithwire-file-viewer-6) {
+  min-height: 44px;
+  color: var(--color-kithwire-primary);
+  text-decoration: underline;
+}
+
+:where(.kithwire-file-viewer-7) {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px var(--space-kithwire-lg);
+  border: 1px solid var(--color-kithwire-control-border);
+  border-radius: var(--radius-kithwire-control);
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.kithwire-modal-1) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-kithwire-modal);
+  background: #0009;
+  display: grid;
+  place-items: center;
+  padding: var(--space-kithwire-lg);
+  font-family: var(--font-kithwire-ui);
+}
+
+:where(.kithwire-modal-2) {
+  box-sizing: border-box;
+  width: min(900px, 100%);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 20px;
+  border-radius: var(--radius-kithwire-card);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+}
+
+:where(.kithwire-modal-3) {
+  display: block;
+  margin-inline-start: auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin-bottom: var(--space-kithwire-sm);
+  border: 1px solid var(--color-kithwire-control-border);
+  border-radius: var(--radius-kithwire-control);
+  cursor: pointer;
+  color: var(--color-kithwire-text);
+  background: var(--color-kithwire-bubble-incoming);
+}
+
+:where(.kithwire-place-holder-1, .kithwire-place-holder-2) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 160px;
+  padding: var(--space-kithwire-xl);
+  color: var(--color-kithwire-text-muted);
+  font-size: var(--font-size-kithwire-medium);
+  line-height: var(--line-height-kithwire-medium);
+}
+
+:where(.kithwire-scroll-to-bottom-button-1, .kithwire-unread-count-1) {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px var(--space-kithwire-lg);
+  border-radius: var(--radius-kithwire-pill);
+  border: 1px solid var(--color-kithwire-control-border);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.kithwire-typing-indicator-bubble-1) {
+  padding: var(--space-kithwire-sm) var(--space-kithwire-lg);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-chat-header-1) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-kithwire-md);
+  padding: var(--space-kithwire-md) var(--space-kithwire-lg);
+  border-bottom: 1px solid var(--color-kithwire-border);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+  font-family: var(--font-kithwire-ui);
+  position: relative;
+}
+
+:where(
+  .kithwire-chat-header-1 .kithwire-avatar-1,
+  .kithwire-chat-header-1 .kithwire-avatar-2
+) {
+  width: 36px;
+  height: 36px;
+}
+
+:where(.kithwire-chat-header-1 .kithwire-avatar-2) {
+  background: var(--color-kithwire-bubble-outgoing);
+  color: var(--color-kithwire-bubble-outgoing-text);
+  font-size: var(--font-size-kithwire-medium);
+}
+
+:where(.kithwire-chat-header-2, .kithwire-chat-header-4) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: var(--radius-kithwire-control);
+  background: transparent;
+  color: var(--color-kithwire-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.kithwire-chat-header-2:hover, .kithwire-chat-header-4:hover) {
+  background: var(--color-kithwire-bubble-incoming);
+}
+
+:where(.kithwire-chat-header-3) {
+  font-size: var(--font-size-kithwire-title);
+  line-height: var(--line-height-kithwire-title);
+  letter-spacing: -0.03em;
+  font-weight: var(--font-weight-kithwire-semibold);
+}
+
+:where(.kithwire-header-identity) {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+:where(.kithwire-header-identity strong) {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-header-identity > span) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-chat-ui-chat-uiview-1) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-kithwire-bg);
+  color: var(--color-kithwire-text);
+  font-family: var(--font-kithwire-ui);
+  font-size: var(--font-size-kithwire-body);
+  line-height: var(--line-height-kithwire-body);
+}
+
+:where(.kithwire-chat-ui-chat-uiview-2) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:where(.kithwire-chat-ui-1) {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--kithwire-chat-ui-1-align-items);
+  position: relative;
+  margin: var(--space-kithwire-group-in) auto;
+  width: calc(100% - 32px);
+  max-width: 688px;
+  box-sizing: border-box;
+}
+
+:where(.kithwire-chat-ui-1[data-group-start="true"]) {
+  margin-top: var(--space-kithwire-group-between);
+}
+
+:where(.kithwire-chat-ui-2) {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+  margin-bottom: var(--space-kithwire-xs);
+  font-weight: var(--font-weight-kithwire-semibold);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+:where(.kithwire-chat-ui-1[data-incoming="true"] .kithwire-chat-ui-2),
+:where(.kithwire-chat-ui-1[data-incoming="true"] .kithwire-row-meta) {
+  padding-inline-start: 40px;
+}
+
+:where(.kithwire-row-body) {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-kithwire-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+:where(.kithwire-avatar-slot) {
+  width: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+:where(.kithwire-group-avatar) {
+  width: 32px;
+  height: 32px;
+  font-size: var(--font-size-kithwire-small);
+}
+
+:where(.kithwire-chat-ui-3) {
+  max-width: 84%;
+  min-width: 0;
+}
+
+:where(.kithwire-system-row-content) {
+  max-width: 100%;
+}
+
+:where(.kithwire-chat-ui-4) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-kithwire-xs);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+  margin-top: var(--space-kithwire-xs);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.kithwire-row-meta[data-failed="true"]) {
+  color: var(--color-kithwire-error);
+  font-weight: var(--font-weight-kithwire-medium);
+}
+
+:where(.kithwire-chat-ui-retry) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin-inline-start: var(--space-kithwire-xs);
+  padding: 0 var(--space-kithwire-sm);
+  border: 0;
+  border-radius: var(--radius-kithwire-sm);
+  background: none;
+  font: inherit;
+  font-weight: var(--font-weight-kithwire-semibold);
+  color: var(--color-kithwire-primary);
+  cursor: pointer;
+}
+
+:where(.kithwire-place-holder-1 .kithwire-chat-ui-retry) {
+  margin: var(--space-kithwire-sm) 0 0;
+  padding: 0 var(--space-kithwire-lg);
+}
+
+:where(.kithwire-chat-ui-retry:focus-visible) {
+  outline: 3px solid var(--color-kithwire-focus);
+  outline-offset: 3px;
+}
+
+:where(.kithwire-reply-quote) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--space-kithwire-xs);
+  padding: var(--space-kithwire-sm) var(--space-kithwire-md);
+  border-inline-start: 3px solid var(--color-kithwire-primary);
+  border-radius: var(--radius-kithwire-control);
+  background: var(--color-kithwire-surface);
+  border-top: 1px solid var(--color-kithwire-border);
+  border-bottom: 1px solid var(--color-kithwire-border);
+  border-inline-end: 1px solid var(--color-kithwire-border);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+}
+
+:where(.kithwire-reply-quote-author) {
+  font-weight: var(--font-weight-kithwire-semibold);
+  color: var(--color-kithwire-primary);
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-reply-quote-text) {
+  color: var(--color-kithwire-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 280px;
+}
+
+:where(.kithwire-custom-card-fallback, .kithwire-unknown-message) {
+  padding: var(--space-kithwire-sm) var(--space-kithwire-md);
+  border-radius: var(--radius-kithwire-control);
+  border: 1px solid var(--color-kithwire-border);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text-muted);
+  font-size: var(--font-size-kithwire-medium);
+  line-height: var(--line-height-kithwire-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-channel-notice) {
+  padding: var(--space-kithwire-sm) var(--space-kithwire-lg);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-error);
+  background: var(--color-kithwire-surface);
+}
+
+:where(.kithwire-connection-status-1) {
+  padding: 10px var(--space-kithwire-lg);
+  text-align: center;
+  font-size: var(--font-size-kithwire-medium);
+  line-height: var(--line-height-kithwire-medium);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text-muted);
+  border-bottom: 1px solid var(--color-kithwire-border);
+}
+
+:where(
+  .kithwire-connection-status-1[data-state="reconnecting"],
+  .kithwire-connection-status-1[data-state="disconnected"]
+) {
+  color: var(--color-kithwire-warning);
+}
+
+:where(.kithwire-connection-status-1[data-state="unauthorized"]) {
+  color: var(--color-kithwire-error);
+}
+
+:where(.kithwire-infinite-list-wrap) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+:where(.kithwire-infinite-list-1) {
+  overflow-y: auto;
+  /* useScrollPosition compensates for prepended history. A second browser
+     adjustment would move the reader toward the newest messages. */
+  overflow-anchor: none;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Keep the focus ring inside the scroll pane when the host clips overflow. */
+:where(.kithwire-infinite-list-1:focus-visible) {
+  outline: 3px solid var(--color-kithwire-focus);
+  outline-offset: -3px;
+}
+
+:where(.kithwire-scroll-jump) {
+  position: absolute;
+  inset-block-end: var(--space-kithwire-md);
+  inset-inline-end: var(--space-kithwire-lg);
+  z-index: var(--z-kithwire-sticky);
+}
+
+:where(.kithwire-message-content-activity-list-1) {
+  list-style: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-kithwire-xs) 0;
+  margin: 0;
+  font-size: var(--font-size-kithwire-medium);
+  line-height: var(--line-height-kithwire-medium);
+}
+
+:where(.kithwire-message-content-activity-list-2) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-kithwire-sm);
+  padding: var(--space-kithwire-xs) 0;
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-message-content-activity-list-2[data-status="running"]) {
+  color: var(--color-kithwire-primary);
+}
+
+:where(.kithwire-message-content-activity-list-2[data-status="done"]) {
+  color: var(--color-kithwire-success);
+}
+
+:where(.kithwire-message-content-activity-list-2[data-status="error"]) {
+  color: var(--color-kithwire-error);
+}
+
+:where(.kithwire-activity-status) {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+:where(.kithwire-activity-disclosure) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-activity-disclosure summary) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+:where(.kithwire-activity-disclosure summary)::-webkit-details-marker {
+  display: none;
+}
+
+:where(.kithwire-activity-disclosure-icon) {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s ease;
+}
+
+:where(.kithwire-activity-disclosure[open] .kithwire-activity-disclosure-icon) {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.kithwire-activity-disclosure-icon) {
+    transition: none;
+  }
+}
+
+:where(.kithwire-message-content-attachment-message-1) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+  width: 320px;
+  max-width: 100%;
+}
+
+:where(.kithwire-message-content-attachment-message-2) {
+  box-sizing: border-box;
+  width: 320px;
+  max-width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-kithwire-card);
+  border: 1px solid var(--color-kithwire-border);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-message-content-attachment-message-5) {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-kithwire-control);
+  border: 1px solid var(--color-kithwire-control-border);
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.kithwire-message-content-attachment-message-10) {
+  color: var(--color-kithwire-error);
+}
+
+:where(.kithwire-attachment) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-kithwire-xs);
+  max-width: 100%;
+}
+
+:where(.kithwire-attachment button[aria-busy="true"]) {
+  cursor: progress;
+}
+
+:where(.kithwire-attachment-row) {
+  box-sizing: border-box;
+  width: 320px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-kithwire-border);
+  border-radius: var(--radius-kithwire-card);
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+:where(.kithwire-attachment-icon) {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-primary);
+}
+
+:where(.kithwire-attachment-action) {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-kithwire-pill);
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-text);
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+:where(.kithwire-attachment-info) {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+:where(.kithwire-attachment-info strong) {
+  font-size: var(--font-size-kithwire-medium);
+  font-weight: var(--font-weight-kithwire-semibold);
+  letter-spacing: -0.014em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+:where(.kithwire-attachment-info > span) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: 1.3;
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-attachment-media) {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  width: 288px;
+  max-width: 100%;
+  min-height: 180px;
+  border-radius: var(--radius-kithwire-card);
+  overflow: hidden;
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-text-muted);
+  cursor: pointer;
+}
+
+:where(.kithwire-attachment-media img) {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+:where(.kithwire-attachment-placeholder) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-kithwire-md);
+  font-size: var(--font-size-kithwire-small);
+}
+
+:where(.kithwire-message-content-reasoning-panel-1) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-kithwire-xs) 0;
+  margin: 0;
+  color: var(--color-kithwire-text);
+  font-size: var(--font-size-kithwire-medium);
+  line-height: var(--line-height-kithwire-medium);
+}
+
+:where(.kithwire-message-content-reasoning-panel-2) {
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-message-content-reasoning-panel-3) {
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: var(--line-height-kithwire-body);
+  margin: 0;
+}
+
+:where(.kithwire-message-content-system-message-1) {
+  text-align: center;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  padding: var(--space-kithwire-md) var(--space-kithwire-lg);
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-message-content-text-message-1) {
+  padding: 10px var(--space-kithwire-md);
+  border-radius: var(--radius-kithwire-bubble);
+  font-family: var(--font-kithwire-ui);
+  font-size: var(--font-size-kithwire-body);
+  line-height: var(--line-height-kithwire-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.009em;
+  background: var(--kithwire-message-content-text-message-1-background);
+  color: var(--kithwire-message-content-text-message-1-color);
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+:where(.kithwire-message-content-text-message-1[data-own="true"]) {
+  margin-inline-start: auto;
+}
+
+/* Links in bubbles are underlined: the bubble's own ink in own bubbles,
+   primary in other people's. Selection inverts to an opaque checked pair. */
+:where(.kithwire-message-content-text-message-1 a) {
+  color: var(--color-kithwire-primary);
+  text-decoration: underline;
+}
+
+:where(.kithwire-message-content-text-message-1[data-own="true"] a) {
+  color: inherit;
+}
+
+:where(
+  .kithwire-message-content-text-message-1,
+  .kithwire-message-content-text-message-1 *
+)::selection {
+  background: var(--color-kithwire-bubble-outgoing);
+  color: var(--color-kithwire-bubble-outgoing-text);
+}
+
+:where(
+  .kithwire-message-content-text-message-1[data-own="true"],
+  .kithwire-message-content-text-message-1[data-own="true"] *
+)::selection {
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+}
+
+/* Shared composer primitives for ChatUI and hook-based host screens. */
+:where(.kithwire-composer-wrap) {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-kithwire-border);
+  background: var(--color-kithwire-surface);
+}
+
+:where(.kithwire-composer-banner) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-kithwire-sm);
+  margin: var(--space-kithwire-sm) var(--space-kithwire-md) 0;
+  padding-inline-start: var(--space-kithwire-md);
+  border-radius: var(--radius-kithwire-control);
+  background: var(--color-kithwire-bubble-incoming);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+}
+
+:where(.kithwire-composer-banner-text) {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.kithwire-composer-banner-cancel) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-kithwire-control);
+  background: transparent;
+  color: var(--color-kithwire-text-muted);
+  cursor: pointer;
+}
+
+:where(.kithwire-composer-banner-cancel:hover) {
+  background: var(--color-kithwire-surface);
+  color: var(--color-kithwire-text);
+}
+
+:where(.kithwire-message-input-1, .kithwire-composer) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: var(--space-kithwire-sm);
+  padding: var(--space-kithwire-md) var(--space-kithwire-lg);
+  background: var(--color-kithwire-surface);
+}
+
+:where(.kithwire-message-input-2, .kithwire-composer-input) {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: max(132px, calc(3lh + 24px));
+  field-sizing: content;
+  padding: 11px var(--space-kithwire-lg);
+  resize: none;
+  border-radius: var(--radius-kithwire-pill);
+  border: 1px solid var(--color-kithwire-control-border);
+  font:
+    var(--font-weight-kithwire-regular) var(--font-size-kithwire-body) /
+    var(--line-height-kithwire-body) var(--font-kithwire-ui);
+  color: var(--color-kithwire-text);
+  background: var(--color-kithwire-bg);
+}
+
+/* On very narrow embeds give the prompt its own line above the actions.
+   Keep the input between Attach and Send in the keyboard tab order. */
+@container (width < 16rem) {
+  :where(.kithwire-message-input-1) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-inline: var(--space-kithwire-sm);
+  }
+  :where(.kithwire-message-input-2) {
+    order: -1;
+    flex-basis: 100%;
+    padding-inline: var(--space-kithwire-sm);
+    border-radius: var(--radius-kithwire-control);
+  }
+  :where(.kithwire-message-input-3) {
+    margin-inline-start: auto;
+  }
+  @supports not (field-sizing: content) {
+    :where(.kithwire-message-input-2:placeholder-shown) {
+      min-height: calc(2lh + 24px);
+    }
+  }
+}
+
+:where(.kithwire-message-input-2, .kithwire-composer-input)::placeholder {
+  color: var(--color-kithwire-text-muted);
+  opacity: 1;
+}
+
+:where(
+  .kithwire-message-input-3,
+  .kithwire-composer-send,
+  .kithwire-composer-attach
+) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: var(--space-kithwire-md);
+  border: 0;
+  border-radius: 50%;
+  font-family: var(--font-kithwire-ui);
+  cursor: pointer;
+  background: var(--color-kithwire-bubble-outgoing);
+  color: var(--color-kithwire-bubble-outgoing-text);
+}
+
+:where(.kithwire-composer-attach) {
+  background: transparent;
+  color: var(--color-kithwire-text);
+}
+
+:where(.kithwire-message-input-3:disabled, .kithwire-composer-send:disabled) {
+  background: var(--color-kithwire-bubble-incoming);
+  color: var(--color-kithwire-text-muted);
+  opacity: 1;
+  cursor: default;
+}
+
+:where(.kithwire-composer-attach:disabled) {
+  color: var(--color-kithwire-text-muted);
+  cursor: default;
+}
+
+:where(
+  .kithwire-message-input-2:focus-visible,
+  .kithwire-composer-input:focus-visible,
+  .kithwire-message-input-3:focus-visible,
+  .kithwire-composer-send:focus-visible,
+  .kithwire-composer-attach:focus-visible,
+  .kithwire-composer-banner-cancel:focus-visible
+) {
+  outline: 3px solid var(--color-kithwire-focus);
+  outline-offset: 3px;
+}
+
+:where(.kithwire-cards-action-card-1) {
+  border: 1px solid var(--color-kithwire-border);
+  border-radius: var(--radius-kithwire-card);
+  padding: var(--space-kithwire-card);
+  width: 360px;
+  font-family: var(--font-kithwire-ui);
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background-color: var(--color-kithwire-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-kithwire-md);
+}
+
+:where(.kithwire-cards-action-card-2) {
+  font-weight: var(--font-weight-kithwire-semibold);
+  font-size: var(--font-size-kithwire-title);
+  line-height: var(--line-height-kithwire-title);
+  color: var(--color-kithwire-text);
+  letter-spacing: -0.025em;
+}
+
+:where(.kithwire-cards-action-card-3) {
+  font-size: var(--font-size-kithwire-body);
+  color: var(--color-kithwire-text);
+  line-height: var(--line-height-kithwire-body);
+}
+
+:where(.kithwire-cards-action-card-4) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-kithwire-sm);
+  margin-top: var(--space-kithwire-xs);
+}
+
+:where(.kithwire-cards-action-card-5) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-kithwire-md) var(--space-kithwire-lg);
+  min-height: 48px;
+  border-radius: var(--radius-kithwire-pill);
+  border: 1px solid transparent;
+  background: var(--color-kithwire-bubble-incoming);
+  font:
+    var(--font-weight-kithwire-medium) var(--font-size-kithwire-body) /
+    var(--line-height-kithwire-body) var(--font-kithwire-ui);
+  color: var(--color-kithwire-text);
+  letter-spacing: -0.012em;
+  cursor: pointer;
+}
+
+:where(.kithwire-cards-action-card-5[data-primary="true"]) {
+  background: var(--color-kithwire-action);
+  color: var(--color-kithwire-action-text);
+  font-weight: var(--font-weight-kithwire-semibold);
+}
+
+/* Pending ("Sending…") and inactive actions stay opaque: muted text on the
+   incoming fill, with the control boundary. */
+:where(
+  .kithwire-cards-action-card-5:disabled,
+  .kithwire-cards-action-card-5[data-primary="true"]:disabled
+) {
+  background: var(--color-kithwire-bubble-incoming);
+  border-color: var(--color-kithwire-control-border);
+  color: var(--color-kithwire-text-muted);
+  cursor: default;
+}
+
+:where(.kithwire-cards-action-card-5[aria-busy="true"]) {
+  cursor: progress;
+}
+
+:where(.kithwire-cards-action-card-6) {
+  padding-top: var(--space-kithwire-xs);
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-success);
+}
+
+:where(.kithwire-cards-action-card-7) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-error);
+}
+
+:where(.kithwire-cards-link-preview-card-1) {
+  display: flex;
+  flex-direction: row;
+  border: 1px solid var(--color-kithwire-control-border);
+  border-radius: var(--radius-kithwire-card);
+  overflow: hidden;
+  width: 360px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background-color: var(--color-kithwire-surface);
+  text-decoration: none;
+}
+
+:where(.kithwire-cards-link-preview-card-2) {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+:where(.kithwire-cards-link-preview-card-3) {
+  padding: var(--space-kithwire-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-kithwire-xs);
+  min-width: 0;
+}
+
+:where(.kithwire-cards-link-preview-card-4) {
+  font-weight: var(--font-weight-kithwire-semibold);
+  font-size: var(--font-size-kithwire-body);
+  line-height: var(--line-height-kithwire-body);
+  color: var(--color-kithwire-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+:where(.kithwire-cards-link-preview-card-5) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+:where(.kithwire-cards-link-preview-card-6) {
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
+  color: var(--color-kithwire-primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+:where(.kithwire-stream-cursor) {
+  animation: kithwire-cursor 1s ease-in-out infinite;
+}
+
+@keyframes kithwire-cursor {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.kithwire-stream-cursor) {
+    animation: none;
+  }
+}
+
+/* Every interactive SDK control shows the focus ring for keyboard focus. */
+:where(
+  .kithwire-chat-header-2:focus-visible,
+  .kithwire-chat-header-4:focus-visible,
+  .kithwire-attachment button:focus-visible,
+  .kithwire-cards-link-preview-card-1:focus-visible,
+  .kithwire-cards-action-card-5:focus-visible,
+  .kithwire-scroll-to-bottom-button-1:focus-visible,
+  .kithwire-unread-count-1:focus-visible,
+  .kithwire-modal-3:focus-visible,
+  .kithwire-context-menu-3:focus-visible,
+  .kithwire-activity-disclosure summary:focus-visible,
+  .kithwire-message-content-reasoning-panel-2:focus-visible,
+  .kithwire-message-content-attachment-message-5:focus-visible,
+  .kithwire-file-viewer-6:focus-visible,
+  .kithwire-file-viewer-7:focus-visible
+) {
+  outline: 3px solid var(--color-kithwire-focus);
+  outline-offset: 3px;
+}
+
+/* Menu items sit flush inside the menu: draw the ring inside it. */
+:where(.kithwire-context-menu-3:focus-visible) {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  :where(.kithwire-composer-attach:enabled:hover) {
+    background: var(--color-kithwire-bubble-incoming);
+  }
+  :where(
+    .kithwire-cards-link-preview-card-1:hover,
+    .kithwire-cards-action-card-5:enabled:hover,
+    .kithwire-attachment-row:hover
+  ) {
+    border-color: var(--color-kithwire-primary);
+  }
+  :where(.kithwire-attachment-row:hover .kithwire-attachment-action) {
+    background: var(--color-kithwire-action);
+    color: var(--color-kithwire-action-text);
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "@kithwire/example-react-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bare React Native reference app for @kithwire/chat-react-native.",
+  "keywords": [
+    "chat",
+    "messaging",
+    "realtime",
+    "websocket",
+    "self-hosted",
+    "example",
+    "react-native"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kithwire/kithwire.git",
+    "directory": "examples/react-native"
+  },
+  "homepage": "https://github.com/Kithwire/kithwire/tree/master/examples/react-native#readme",
+  "bugs": {
+    "url": "https://github.com/Kithwire/kithwire/issues"
+  },
+  "scripts": {
+    "start": "react-native start",
+    "ios": "react-native run-ios",
+    "android": "react-native run-android",
+    "pods": "cd ios && pod install",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@kithwire/chat-core": "workspace:*",
+    "@kithwire/chat-react-native": "workspace:*",
+    "@kithwire/example-shared": "workspace:*",
+    "@react-native-async-storage/async-storage": "^2.1.0",
+    "@react-native-documents/picker": "^12.0.1",
+    "@react-native/new-app-screen": "0.85.0",
+    "@react-navigation/native": "^7.0.0",
+    "@react-navigation/native-stack": "^7.0.0",
+    "react": "19.2.3",
+    "react-native": "0.85.0",
+    "react-native-get-random-values": "^2.0.0",
+    "react-native-image-picker": "^8.2.1",
+    "react-native-safe-area-context": "^5.5.2",
+    "react-native-screens": "^4.24.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.19",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "20.1.3",
+    "@react-native-community/cli-platform-android": "20.1.3",
+    "@react-native-community/cli-platform-ios": "20.1.3",
+    "@react-native/babel-preset": "0.85.0",
+    "@react-native/metro-config": "0.85.0",
+    "@react-native/typescript-config": "0.85.0",
+    "@types/react": "^19.2.0",
+    "react-test-renderer": "^19.2.3",
+    "typescript": "^5.7.0",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  }
+}
