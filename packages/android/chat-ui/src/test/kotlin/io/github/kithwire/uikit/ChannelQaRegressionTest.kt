@@ -55,6 +55,10 @@ class ChannelQaRegressionTest {
     private var server: MockWebServer? = null
     private val sockets = CopyOnWriteArrayList<WebSocket>()
     @Volatile private var rejectWebSocket = false
+    /** What the scripted gateway answers a history read with, and the sends it received. */
+    private var history: List<Any> = emptyList()
+    private val sent = CopyOnWriteArrayList<String>()
+    private var bobMetadata = obj()
 
     class Host : AppCompatActivity() {
         override fun onCreate(state: Bundle?) {
@@ -126,6 +130,7 @@ class ChannelQaRegressionTest {
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
                     val frame = kithwireJson.parseToJsonElement(text)
+                    if (frame.str("type") == "message.send") sent.add(frame.str("content"))
                     if (frame.str("type") == "message.send" && frame.str("content").isNotBlank()) {
                         webSocket.send(
                             obj(
@@ -157,7 +162,7 @@ class ChannelQaRegressionTest {
                                 path.endsWith("/messages") ->
                                     MockResponse()
                                         .setBody(
-                                            obj("messages" to emptyList<Any>(), "has_more" to false)
+                                            obj("messages" to history, "has_more" to false)
                                                 .toString()
                                         )
                                 path.endsWith("/uploads") ->
@@ -181,6 +186,7 @@ class ChannelQaRegressionTest {
                                                                 "user_id" to "bob",
                                                                 "role" to "member",
                                                                 "nickname" to "Bob",
+                                                                "metadata" to bobMetadata,
                                                             ),
                                                         ),
                                                 )
@@ -218,6 +224,62 @@ class ChannelQaRegressionTest {
         until { !model.loading.value }
         settle()
         return fragment
+    }
+
+    private fun offerReplies() {
+        bobMetadata = obj("agent" to true)
+        history =
+            listOf(
+                obj(
+                    "id" to 7,
+                    "channel_id" to channel,
+                    "sender_id" to "bob",
+                    "type" to "text",
+                    "content" to "Shall I book it?",
+                    "metadata" to obj("suggested_replies" to listOf("Yes", "No")),
+                    "client_msg_id" to "aaaaaaaa-0000-4000-8000-000000000007",
+                    "created_at" to "2026-12-17T10:00:00Z",
+                )
+            )
+    }
+
+    private fun suggested(fragment: KithwireChannelFragment) =
+        views(fragment.requireView()).filterIsInstance<SuggestedRepliesView>().flatMap { group ->
+            views(group).filterIsInstance<Button>()
+        }
+
+    @Test
+    fun choosingASuggestedReplySendsItAndKeepsTheDraft() {
+        offerReplies()
+        val fragment = mountWithGateway()
+        val draft = views(fragment.requireView()).filterIsInstance<EditText>().single()
+        draft.setText("A longer question")
+        until { suggested(fragment).size == 2 }
+        suggested(fragment).first().performClick()
+        until { sent.isNotEmpty() && suggested(fragment).isEmpty() }
+        assertEquals(listOf("Yes"), sent.toList())
+        assertEquals("A longer question", draft.text.toString())
+    }
+
+    @Test
+    fun aHostCanHoldSendsWithoutLosingTheDraft() {
+        offerReplies()
+        val fragment = mountWithGateway()
+        val model = ViewModelProvider(fragment)[ChannelViewModel::class.java]
+        val draft = views(fragment.requireView()).filterIsInstance<EditText>().single()
+        val send = fragment.requireView().findViewWithTag<Button>("kithwire.send")
+        draft.setText("Next question")
+        until { suggested(fragment).size == 2 && send.isEnabled }
+        model.sendsHeld.value = true
+        until { !send.isEnabled }
+        suggested(fragment).first().performClick()
+        settle()
+        assertEquals("Next question", draft.text.toString())
+        model.sendsHeld.value = false
+        until { send.isEnabled }
+        send.performClick()
+        until { sent.isNotEmpty() }
+        assertEquals(listOf("Next question"), sent.toList())
     }
 
     // KW-AND-HIST-001: Earlier-page prepend across a same-day boundary rebinds boundary rows,

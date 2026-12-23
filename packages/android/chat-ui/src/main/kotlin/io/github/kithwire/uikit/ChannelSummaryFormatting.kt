@@ -44,7 +44,10 @@ fun channelLastMessagePreview(
     val last = channel.lastMessage ?: return context.getString(R.string.kithwire_empty)
     if (!isVisibleTo(last, currentUserId)) return ""
     if (last.isDeleted) return context.getString(R.string.kithwire_deleted)
-    val text = last.content.replace('\n', ' ').trim()
+    val fromAgent = channel.participants.any { it.userId == last.senderId && it.isAgent }
+    val written =
+        if (fromAgent) AgentMarkdown.render(context, last.content) {}.toString() else last.content
+    val text = written.replace(lineBreaks, " ").trim()
     if (text.isNotEmpty()) return text
     if (last.attachments.isNotEmpty()) {
         return last.attachments.first().fileName.ifBlank {
@@ -54,6 +57,8 @@ fun channelLastMessagePreview(
     if (last.type == "custom") return context.getString(R.string.kithwire_card)
     return ""
 }
+
+private val lineBreaks = Regex("\\n+")
 
 /** Formats a per-channel unread counter for badges: null for 0, `1..99`, or `99+` when capped. */
 fun formatUnreadBadge(unreadCount: Int, capped: Boolean): String? =

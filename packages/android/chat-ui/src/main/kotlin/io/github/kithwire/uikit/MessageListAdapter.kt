@@ -7,11 +7,14 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
+import android.text.Spanned
+import android.text.style.ClickableSpan
 import android.util.TypedValue
 import android.view.*
 import android.widget.*
 import androidx.annotation.DimenRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import io.github.kithwire.chat.*
@@ -162,6 +165,9 @@ open class MessageViewHolder(val stack: LinearLayout) : RecyclerView.ViewHolder(
      */
     var message: Message? = null
         internal set
+
+    /** The accessibility actions of the row's links, replaced on every bind. */
+    internal val linkActions = mutableListOf<Int>()
 }
 
 class TextMessageViewHolder(stack: LinearLayout) : MessageViewHolder(stack)
@@ -204,6 +210,8 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
     }
     var onOpenLink: (String) -> Unit = {}
     var onAction: (Message, String, JsonObject) -> Unit = { _, _, _ -> }
+    /** A reply the newest Agent message offers ([SuggestedReplies]) was chosen. */
+    var onSuggestedReply: (String) -> Unit = {}
     /** Keys of completed activity lists the user expanded; survives rebinds. */
     private val expandedActivity = mutableSetOf<String>()
     private var parentById: Map<Long, Message> = emptyMap()
@@ -245,6 +253,7 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
         val showEditedInline: Boolean,
         val showAvatar: Boolean,
         val parentSummary: ParentSummary?,
+        val suggestedReplies: List<String>,
     )
 
     private fun computeGrouping(
@@ -255,6 +264,7 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
         if (list.isEmpty()) return emptyList()
         val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
         val days = list.map { localDay(it.createdAt) }
+        val replies = SuggestedReplies.of(list, agentIds)
         return List(list.size) { index ->
             val m = list[index]
             val prev = list.getOrNull(index - 1)
@@ -281,6 +291,7 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
                 showEditedInline = !system && !groupEnd && edited,
                 showAvatar = !own && !system && groupEnd,
                 parentSummary = parentSummary(m, parents),
+                suggestedReplies = if (index == list.lastIndex) replies else emptyList(),
             )
         }
     }
@@ -342,6 +353,7 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
         if (agentIds == next) return
         val changed = (agentIds - next) + (next - agentIds)
         agentIds = next
+        rowGrouping = computeGrouping(messages, parentById, userId)
         messages.forEachIndexed { index, message ->
             if (message.senderId in changed) notifyItemChanged(index)
         }
@@ -434,6 +446,18 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
             notifyItemRangeChanged(0, newList.size)
     }
 
+    /**
+     * The text shown for [message]'s content: an Agent's as Markdown, a person's as they typed it.
+     */
+    open fun renderContent(
+        context: Context,
+        message: Message,
+        senderIsAgent: Boolean,
+    ): CharSequence =
+        if (senderIsAgent && message.type != "system")
+            AgentMarkdown.render(context, message.content) { onOpenLink(it) }
+        else message.content
+
     override fun getItemCount() = messages.size
 
     override fun getItemViewType(position: Int) =
@@ -466,6 +490,8 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
         val context = stack.context
         val m = messages[position]
         holder.message = m
+        holder.linkActions.forEach { ViewCompat.removeAccessibilityAction(stack, it) }
+        holder.linkActions.clear()
         val grouping =
             rowGrouping.getOrNull(position)
                 ?: computeGrouping(messages, parentById, userId)[position]
@@ -499,7 +525,7 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
                     containerWidth - stack.paddingLeft - stack.paddingRight,
                 )
                 .coerceAtLeast(context.dp(120))
-        fun label(text: String, small: Boolean = false): TextView =
+        fun label(text: CharSequence, small: Boolean = false): TextView =
             TextView(context).apply {
                 this.text = text
                 textSize = if (small) 12f else 16f
@@ -635,13 +661,36 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
                 val bodyText =
                     when {
                         m.isDeleted -> context.getString(R.string.kithwire_deleted)
-                        m.content.isNotEmpty() -> m.content
+                        m.content.isNotEmpty() -> renderContent(context, m, senderIsAgent)
                         agentExtras?.streaming == true ->
                             context.getString(R.string.kithwire_working)
                         else -> context.getString(R.string.kithwire_unknownMessage)
                     }
-                bodyA11ySummary = bodyText
+                bodyA11ySummary = bodyText.toString()
                 label(bodyText, system).apply {
+                    val links =
+                        (bodyText as? Spanned)
+                            ?.getSpans(0, bodyText.length, ClickableSpan::class.java)
+                            .orEmpty()
+                    if (links.isNotEmpty()) {
+                        movementMethod = AgentMarkdown.LinkTaps
+                        // The body takes the touches now; a long press still opens the row's menu.
+                        setOnLongClickListener { stack.performLongClick() }
+                    }
+                    // The row speaks for its labels, so it offers their links as well.
+                    links.forEach { link ->
+                        val spanned = bodyText as Spanned
+                        val name =
+                            spanned.substring(spanned.getSpanStart(link), spanned.getSpanEnd(link))
+                        holder.linkActions +=
+                            ViewCompat.addAccessibilityAction(
+                                stack,
+                                "${context.getString(R.string.kithwire_openLink)}: $name",
+                            ) { view, _ ->
+                                link.onClick(view)
+                                true
+                            }
+                    }
                     background = if (system) null else context.messageBubble(own)
                     setPadding(padH, context.dp(10), padH, context.dp(10))
                     setLineSpacing(context.dp(2).toFloat(), 1f)
@@ -789,6 +838,13 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
                     }
                 }
         if (grouping.showEditedInline) label(context.getString(R.string.kithwire_edited), true)
+        if (grouping.suggestedReplies.isNotEmpty())
+            stack.addView(
+                SuggestedRepliesView(context, grouping.suggestedReplies) { onSuggestedReply(it) },
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = context.dimenPx(R.dimen.kithwire_space_sm)
+                },
+            )
         stack.overlay.clear()
         holder.showsAvatar = grouping.showAvatar
         if (holder.showsAvatar) {
@@ -815,7 +871,11 @@ open class MessageListAdapter(var userId: String, val cards: CardRegistry) :
                         var bottom = stack.height - stack.paddingBottom
                         for (index in stack.childCount - 1 downTo 0) {
                             val child = stack.getChildAt(index)
-                            if (child.visibility != View.GONE && child.tag != FOOTER_TAG) {
+                            if (
+                                child.visibility != View.GONE &&
+                                    child.tag != FOOTER_TAG &&
+                                    child !is SuggestedRepliesView
+                            ) {
                                 bottom = child.bottom
                                 break
                             }

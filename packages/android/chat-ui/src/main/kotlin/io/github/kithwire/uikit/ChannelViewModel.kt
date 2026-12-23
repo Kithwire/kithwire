@@ -27,6 +27,11 @@ open class ChannelViewModel(val client: KithwireChatClient, val channelId: Strin
     val participants = MutableStateFlow<List<Participant>>(emptyList())
     val title = MutableStateFlow(DEFAULT_TITLE)
     val error = MutableStateFlow<String?>(null)
+    /**
+     * Set by the host: while true the composer keeps its draft but sends nothing, for a product
+     * whose Agent answers one Message at a time.
+     */
+    val sendsHeld = MutableStateFlow(false)
 
     internal data class SendFailure(val clientMsgId: String, val reason: String)
 
