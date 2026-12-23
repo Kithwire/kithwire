@@ -226,6 +226,12 @@
     private let outer = UIStackView()
     private var customAccessibilityElements: [Any]?
     private var customAccessibilityLabel: String?
+    private lazy var linkTaps = KithwireLinkTaps(label: bodyLabel)
+    /// Writes the body again, for fonts that do not follow Dynamic Type by themselves.
+    private var renderBody: (() -> Void)?
+    private var suggestedReplies: SuggestedRepliesView?
+    /// A link in an Agent's text was tapped.
+    public var onOpenLink: (URL) -> Void = { _ in }
     /// Avatar width plus spacing: incoming bubbles and their labels start after it.
     static let avatarGutter: CGFloat = 40
     public required override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -316,8 +322,12 @@
         stack.removeArrangedSubview(view)
         view.removeFromSuperview()
       }
+      renderBody = nil
+      suggestedReplies?.removeFromSuperview()
+      suggestedReplies = nil
       bodyLabel.isHidden = false
       bodyLabel.attributedText = nil
+      linkTaps.update(openLink: "")
       dateLabel.isHidden = true
       dateLabel.text = nil
       senderLabel.isHidden = true
@@ -326,6 +336,37 @@
       detailLabel.text = nil
       avatarLabel.isHidden = true
       avatarLabel.text = nil
+    }
+    /// The text shown for `message.content`: an Agent's as Markdown, a person's as they typed it.
+    open func renderContent(_ message: Message, senderIsAgent: Bool, theme: KithwireTheme)
+      -> NSAttributedString
+    {
+      if senderIsAgent && message.type != "system" {
+        return AgentMarkdown.render(
+          message.content, theme: theme, compatibleWith: traitCollection)
+      }
+      return kithwireUnhyphenatedText(
+        message.content, alignment: message.type == "system" ? .center : .natural)
+    }
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+      super.traitCollectionDidChange(previousTraitCollection)
+      if previousTraitCollection?.preferredContentSizeCategory
+        != traitCollection.preferredContentSizeCategory
+      {
+        renderBody?()
+      }
+    }
+    /// Shows the answers an Agent offers below its message, on the side of the User's own ones.
+    func showSuggestedReplies(
+      _ replies: [String], theme: KithwireTheme, onReply: @escaping (String) -> Void
+    ) {
+      guard !replies.isEmpty else { return }
+      let view = SuggestedRepliesView(replies: replies, theme: theme, onReply: onReply)
+      outer.addArrangedSubview(view)
+      view.leadingAnchor.constraint(
+        greaterThanOrEqualTo: outer.leadingAnchor, constant: Self.avatarGutter
+      ).isActive = true
+      suggestedReplies = view
     }
     /// `senderIsAgent` is the sender's `Participant.isAgent`: only an Agent participant gets the
     /// Agent badge and the streaming text, whatever its message's metadata says.
@@ -379,16 +420,35 @@
       } else {
         replyPrefix = ""
       }
-      let bodyText: String
       if message.isDeleted {
-        bodyText = strings.deleted
+        bodyLabel.attributedText = kithwireUnhyphenatedText(strings.deleted, alignment: .center)
       } else if senderIsAgent && message.isStream && message.content.isEmpty {
-        bodyText = strings.working
+        bodyLabel.attributedText = kithwireUnhyphenatedText(strings.working)
       } else {
-        bodyText = "\(replyPrefix)\(message.content)"
+        let render = { [weak self] in
+          guard let self else { return }
+          let content = renderContent(message, senderIsAgent: senderIsAgent, theme: theme)
+          if replyPrefix.isEmpty {
+            bodyLabel.attributedText = content
+          } else {
+            let quoted = NSMutableAttributedString(
+              attributedString: kithwireUnhyphenatedText(
+                replyPrefix, alignment: system ? .center : .natural))
+            // Beside Markdown, which names its fonts, the label's own no longer applies.
+            if senderIsAgent {
+              quoted.addAttributes(
+                [.font: theme.bodyFont, .foregroundColor: theme.palette.text],
+                range: NSRange(location: 0, length: quoted.length))
+            }
+            quoted.append(content)
+            bodyLabel.attributedText = quoted
+          }
+          linkTaps.onOpen = { [weak self] in self?.onOpenLink($0) }
+          linkTaps.update(openLink: strings.openLink)
+        }
+        render()
+        if senderIsAgent { renderBody = render }
       }
-      bodyLabel.attributedText = kithwireUnhyphenatedText(
-        bodyText, alignment: system ? .center : .natural)
       let sender = message.senderDisplayName ?? message.senderId
       avatarLabel.text = kithwireInitials(sender)
       avatarLabel.textColor = senderIsAgent ? theme.palette.surface : theme.palette.primary
@@ -454,6 +514,7 @@
         if !detailLabel.isHidden, !(detailLabel.text ?? "").isEmpty {
           elements.append(detailLabel)
         }
+        elements.append(contentsOf: suggestedReplies?.arrangedSubviews ?? [])
         return elements
       }
       set { customAccessibilityElements = newValue }

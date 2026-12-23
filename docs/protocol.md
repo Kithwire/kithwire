@@ -94,7 +94,7 @@ As with typing, only the gateway that commits the read delivers the frame, and o
 
 **Message fields.** The message type is `msg_type` over WebSocket, and `type` in REST and sync. An unset `custom_type` or `parent_id` is `null`. `content` and `metadata` are always present, and are `""` and `{}` when empty. The `code` of an error frame is one of 4000, 4001, 4003, 4004, 4029, 4090, or 5000.
 
-**Suggested replies.** An Agent can put `suggested_replies`, a list of strings, in the `metadata` of a message. A client offers them below the newest message only, and only if the sender is an Agent participant. The gateway stores the key and does not interpret it. The Android SDK renders it. The other SDKs ignore it.
+**Suggested replies.** An Agent can put `suggested_replies`, a list of strings, in the `metadata` of a message. A client offers them below the newest message only, and only if the sender is an Agent participant. The gateway stores the key and does not interpret it. The Android and iOS SDKs render it. The other SDKs ignore it.
 
 **IDs.** Server IDs are positive BIGSERIAL values. Native decoders keep them as 64-bit integers and also accept decimal strings. A `client_msg_id` must be an RFC 4122 UUID, unique per sender in a channel. In the native SDKs, pending messages and Stream placeholders have `id = 0` until the final message with the same `clientMsgId` replaces them. Clients remove duplicates of confirmed messages by server ID.
 

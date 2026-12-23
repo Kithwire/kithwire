@@ -11,6 +11,10 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
   - **Gateway:** Migration `023_push_notifications.sql`, the routes `POST /chat/v1/push/devices` and `POST /chat/v1/push/devices/unregister`, and the Admin API under `/admin/v1/applications/:app/push`. The private key is encrypted under the session signing keys, and `webhooks:secrets` now covers it too. A sender sets `metadata.push` to `false` to send a Message without a push. The gateway needs outbound HTTPS to `oauth2.googleapis.com` and `fcm.googleapis.com`.
   - **Client SDKs:** `registerPushDevice` and `unregisterPushDevice` on every client, and `KithwirePush` (Android, iOS) or `parseKithwirePush` (TypeScript) to read a push. Your app must disconnect while it is in the background, because a connected User gets no push.
   - **Server SDK:** `kithwire.push.get`, `save`, `remove`, and `test`.
+- **iOS (`KithwireChat`, `KithwireChatUI`):**
+  - Agent messages render as Markdown in the timeline, and as plain text without the syntax in channel list previews. Only http(s) links open, and VoiceOver offers each link as an action. Override `KithwireTextMessageCell.renderContent` to change it.
+  - Suggested replies: an Agent message with `metadata.suggested_replies` shows them as buttons while it is the newest message. `SuggestedReplies.of` gives the same list to a custom UI.
+  - `KithwireChannelViewController.sendsHeld` lets a host hold sends, for example while an Agent answers.
 - **Android (`chat-core`, `chat-ui`):**
   - Agent messages render as Markdown (CommonMark) in the timeline, and as plain text without the syntax in channel list previews. Only unambiguous http(s) links open, and TalkBack offers each link as a row action. Override `MessageListAdapter.renderContent` to change it. `chat-ui` now depends on `org.commonmark:commonmark`.
   - Suggested replies: an Agent message with `metadata.suggested_replies` shows them as buttons while it is the newest message. `SuggestedReplies.of` gives the same list to a custom UI.

@@ -19,6 +19,9 @@
     public var strings = KithwireStringSet()
     public var icons = KithwireIconSet()
     public var cards: CardRegistry
+    /// While true the composer keeps its draft but sends nothing, for a product whose Agent answers
+    /// one Message at a time.
+    public var sendsHeld = false { didSet { if isViewLoaded { updateSendState() } } }
     public let header = KithwireModuleSet.header.init(), list = KithwireModuleSet.list.init(),
       input = KithwireModuleSet.input.init()
     public let empty = KithwireModuleSet.statusEmpty.init(),
@@ -587,6 +590,8 @@
         case .insert(let offset, _, _): inserted.insert(offset)
         }
       }
+      let oldReplies = SuggestedReplies.of(previous, agentIds: agentIds)
+      let newReplies = SuggestedReplies.of(channelMessages, agentIds: agentIds)
       let oldParents = Self.indexParents(previous)
       let newParents = parentById
       // The rows the difference keeps are in the same order in both lists, so the nth kept row
@@ -623,6 +628,7 @@
           || nameChanged(channelMessages[new])
           || shouldGroup(previous[old], oldNext) != shouldGroup(channelMessages[new], newNext)
           || oldParent != newParent
+          || (oldNext == nil ? oldReplies : []) != (newNext == nil ? newReplies : [])
       }
       for old in removed where previous.indices.contains(old) {
         rowHeights.removeValue(forKey: heightCacheKey(previous[old]))
@@ -796,6 +802,7 @@
       let previous = indexPath.row > 0 ? channelMessages[indexPath.row - 1] : nil
       let parent = m.parentId.flatMap { parentById[$0] }.map(withDisplayName)
       let own = m.isSent(by: client.currentUserId)
+      cell.onOpenLink = { [weak self] in self?.openLink($0) }
       cell.configure(
         m, own: own, grouped: shouldGroup(previous, m), theme: theme, strings: strings,
         senderIsAgent: senderIsAgent, parentMessage: parent)
@@ -874,10 +881,7 @@
             error: actionErrors[m.id],
             // Prefer a profile name; a user whose profile was never seen can only be shown by ID.
             resolveUser: { [weak self] id in self?.displayName(for: id) ?? id }, onAction: action,
-            onOpenURL: { [weak self] url in
-              self?.present(
-                SFSafariViewController(url: url), animated: !UIAccessibility.isReduceMotionEnabled)
-            })
+            onOpenURL: { [weak self] in self?.openLink($0) })
           builtIn.onLayoutChange = { [weak self] in self?.resizeContent() }
           card = builtIn
         }
@@ -923,7 +927,21 @@
               }
             ) { [weak self] in self?.resizeContent(byReader: true) })
       }
+      if next == nil {
+        cell.showSuggestedReplies(
+          SuggestedReplies.of(channelMessages, agentIds: agentIds), theme: theme
+        ) { [weak self] in self?.sendSuggestedReply($0) }
+      }
       return cell
+    }
+    private func openLink(_ url: URL) {
+      present(SFSafariViewController(url: url), animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+    /// A suggested reply is a Message of its own: the draft, reply or edit under way stays.
+    func sendSuggestedReply(_ reply: String) {
+      guard !sendsHeld else { return }
+      scrollToBottom()
+      observeSend(client.sendMessage(channelId: channelId, content: reply))
     }
     public func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath)
       -> CGFloat
@@ -1152,7 +1170,7 @@
       -> QLPreviewItem
     { previewFile! as NSURL }
     private func send() {
-      guard let text = input.textField.text,
+      guard !sendsHeld, let text = input.textField.text,
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       else { return }
       let edit = editingMessage
@@ -1184,8 +1202,9 @@
       input.modeRow.isHidden = true
     }
     private func updateSendState() {
-      let enabled = !(input.textField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      let written = !(input.textField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         .isEmpty
+      let enabled = written && !sendsHeld
       input.sendButton.isEnabled = enabled
       input.sendButton.backgroundColor =
         enabled ? theme.palette.bubbleOutgoing : theme.palette.bubbleIncoming

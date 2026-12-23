@@ -49,7 +49,13 @@
         return strings.empty
       }
       if last.isDeleted { return strings.deleted }
-      let trimmed = last.content.trimmingCharacters(in: .whitespacesAndNewlines)
+      let fromAgent = channel.participants.contains {
+        $0.isAgent && KithwireKeys.same($0.userId, last.senderId)
+      }
+      let written =
+        fromAgent && last.type != "system"
+        ? AgentMarkdown.plainText(last.content) : last.content
+      let trimmed = written.trimmingCharacters(in: .whitespacesAndNewlines)
       let body: String
       if !trimmed.isEmpty {
         body = trimmed
