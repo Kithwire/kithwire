@@ -28,6 +28,7 @@ import {
   type SessionsResource,
   type UsersResource,
 } from "./resources/users";
+import { createPushResource, type PushResource } from "./resources/push";
 import {
   createWebhooksResource,
   type WebhooksResource,
@@ -49,6 +50,7 @@ export interface KithwireServer {
   readonly auditEvents: AuditEventsResource;
   readonly apiKeys: ApiKeysResource;
   readonly webhooks: WebhooksResource;
+  readonly push: PushResource;
 }
 
 /**
@@ -71,5 +73,6 @@ export function createKithwireServer(
     auditEvents: createAuditEventsResource(http),
     apiKeys: createApiKeysResource(http),
     webhooks: createWebhooksResource(http),
+    push: createPushResource(http),
   };
 }

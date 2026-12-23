@@ -57,6 +57,7 @@ export const IDEMPOTENT = {
   "webhooks.list": true,
   "webhooks.get": true,
   "webhooks.listDeliveries": true,
+  "push.get": true,
   // Writes that set a value: the second request finds it already set.
   "application.update": true,
   "admin.putPolicy": true,
@@ -69,6 +70,8 @@ export const IDEMPOTENT = {
   // An endpoint's settings, set again; a request in flight for it is given
   // back and sent again, as after any change.
   "webhooks.update": true,
+  // Settings, saved again.
+  "push.save": true,
   // A POST, but an upsert keyed by Channel and User: re-adding a current
   // Participant changes nothing and never counts against the member limit.
   "admin.addMember": true,
@@ -89,11 +92,15 @@ export const IDEMPOTENT = {
   // A repeat after a redelivery that was already sent would send the event
   // once more.
   "webhooks.redeliver": false,
+  // A repeat notifies the User again.
+  "push.test": false,
   // A revoked key answers 404 to a second revocation, exactly as a key that
   // never existed does. A retry after an attempt that got through would turn
   // a success into KithwireNotFoundError, and reading that 404 as success would
   // hide a wrong key id. Sent once, a 404 always means "no such unrevoked key".
   "apiKeys.revoke": false,
-  // Likewise a deleted endpoint answers 404 to a second deletion.
+  // Likewise a deleted endpoint, or push configuration, answers 404 to a
+  // second deletion.
   "webhooks.remove": false,
+  "push.remove": false,
 } as const satisfies { readonly [Id in OperationId]: boolean };

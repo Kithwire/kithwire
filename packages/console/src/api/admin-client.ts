@@ -43,6 +43,9 @@ import type {
   UserQuery,
   UserStatus,
   NewWebhook,
+  PushChanges,
+  PushStatus,
+  PushTestResult,
   Webhook,
   WebhookChanges,
   WebhookDelivery,
@@ -181,6 +184,19 @@ const webhookEndpoints = (send: Send) => ({
       `${webhook(appId, webhookId)}${path`/deliveries/${String(deliveryId)}/redeliver`}`,
       {},
     ),
+});
+
+/** An Application's Firebase credentials and push settings. */
+const pushEndpoints = (send: Send) => ({
+  push: (appId: string, options?: RequestOptions) =>
+    send<PushStatus>("GET", `${app(appId)}/push`, undefined, options),
+  savePush: (appId: string, changes: PushChanges) =>
+    send<PushStatus>("PUT", `${app(appId)}/push`, changes),
+  deletePush: (appId: string) => send<void>("DELETE", `${app(appId)}/push`),
+  testPush: (appId: string, userId: string) =>
+    send<PushTestResult>("POST", `${app(appId)}/push/test`, {
+      user_id: userId,
+    }),
 });
 
 /** Users and their Sessions. */
@@ -324,6 +340,7 @@ export function createAdminClient(options: TransportOptions) {
     ...deploymentEndpoints(send),
     ...applicationEndpoints(send),
     ...webhookEndpoints(send),
+    ...pushEndpoints(send),
     ...userEndpoints(send),
     ...channelEndpoints(send),
     ...contentEndpoints(send),

@@ -118,13 +118,14 @@ The methods are in groups, one per resource. If a resource belongs to a User or 
 | `kithwire.apiKeys` | `list(params?)`, `listAll(params?)`, `create(key)`, `update(keyId, changes)`, `roll(keyId)`, `revoke(keyId)` | `api_keys.manage` |
 | `kithwire.webhooks` | `list()`, `get(webhookId)`, `create(webhook)`, `update(webhookId, changes)`, `rollSecret(webhookId)`, `remove(webhookId)` | `webhooks.manage` (`includeContent: true` also needs `messages.read`) |
 | `kithwire.webhooks.deliveries` | `list(webhookId, params?)`, `listAll(webhookId, params?)`, `redeliver(webhookId, deliveryId)` | `webhooks.manage` |
+| `kithwire.push` | `get()`, `save(changes)`, `remove()`, `test(userId)` | `push.manage` (`includeContent: true` also needs `messages.read`) |
 
 Every method accepts [request options](#request-options) as its last argument, and its doc comment names the grant that it needs. To read Messages or an attachment URL is a Content read. The gateway records each Content read in the audit log.
 
 Some methods have special inputs or results:
 
 - `channels.create` and `channels.update` return a `ChannelWithParticipants`: the `Channel` plus its `participants`.
-- `channels.update`, `application.update`, `apiKeys.update`, and `webhooks.update` need at least one field. The types reject an empty object.
+- `channels.update`, `application.update`, `apiKeys.update`, `webhooks.update`, and `push.save` need at least one field. The types reject an empty object.
 - `webhooks.list()` returns an array, not a page. It holds every endpoint of the Application, at most 20, so no active endpoint is out of view.
 
 ### Timestamps

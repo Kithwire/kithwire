@@ -4,6 +4,11 @@ import {
 } from "../../packages/gateway/src/validation/upload-policy";
 import { CONFIG_DEFAULTS } from "../../packages/gateway/src/config";
 import {
+  fcmMessage,
+  testMessage,
+} from "../../packages/gateway/src/push/notification";
+import { parseKithwirePush } from "../../packages/core/src/push/push-payload";
+import {
   MESSAGE_RATE_WINDOW_MS,
   STREAM_RATE_WINDOW_MS,
 } from "../../packages/gateway/src/rate-limit/rate-limiters";
@@ -1266,6 +1271,64 @@ const invalidChannelSummaries = (() => {
   }
   return cases;
 })();
+// The `kithwire` data value of a push as the gateway writes it, others a
+// newer gateway could send, and ones that are not Kithwire's.
+const pushes = (() => {
+  const to = { applicationId: "app", userId: "alice" };
+  const sent = fcmMessage(
+    "token",
+    "android",
+    {
+      ...to,
+      channelId: channel,
+      messageId: 42,
+      senderId: "bob",
+      senderName: "Bob",
+      senderIsAgent: false,
+      channelMetadata: null,
+      type: "text",
+      content: "hello",
+      fileName: null,
+    },
+    { title: "Bob", body: 'He said "hi" \u{1F44B}' },
+  ).data["kithwire"]!;
+  const wire = JSON.parse(sent) as Record<string, unknown>;
+  const { title: _, ...untitled } = wire;
+  const vectors: Array<[name: string, kithwire: string]> = [
+    ["a new Message", sent],
+    ["no content", JSON.stringify({ ...wire, title: "New message", body: "" })],
+    ["a test", testMessage("token", "ios", to).data["kithwire"]!],
+    [
+      "a type and a field from a newer gateway",
+      JSON.stringify({ ...wire, type: "channel.invited", extra: [1] }),
+    ],
+    [
+      "optional fields that are not what they should be",
+      JSON.stringify({
+        ...wire,
+        body: null,
+        channel_id: 7,
+        message_id: "42",
+        sender_id: "",
+      }),
+    ],
+    [
+      "a Message id no gateway sends",
+      JSON.stringify({ ...wire, message_id: 1.5 }),
+    ],
+    ["no title", JSON.stringify(untitled)],
+    ["a user id that is not text", JSON.stringify({ ...wire, user_id: 7 })],
+    ["a list", "[]"],
+    ["null", "null"],
+    ["not JSON", "{"],
+    ["nothing", ""],
+  ];
+  return vectors.map(([name, kithwire]) => ({
+    name,
+    kithwire,
+    expected: parseKithwirePush({ kithwire }) ?? null,
+  }));
+})();
 const fixtures = {
   version: 1,
   connection: [
@@ -1331,6 +1394,7 @@ const fixtures = {
   channelListReducers,
   channelTitles,
   invalidChannelSummaries,
+  pushes,
 };
 /** Writes each generated file, or with --check fails when one is stale. */
 function emit(targets: string[], value: unknown, label: string) {

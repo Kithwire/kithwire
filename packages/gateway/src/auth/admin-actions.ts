@@ -7,6 +7,7 @@ export const KEY_GRANTABLE_ACTIONS = [
   "policy.write",
   "api_keys.manage",
   "webhooks.manage",
+  "push.manage",
   "users.read",
   "users.write",
   "users.rate_limits",
@@ -71,6 +72,7 @@ const MANAGER = [
   "policy.write",
   "api_keys.manage",
   "webhooks.manage",
+  "push.manage",
   "audit.read",
   // A User's rate limit multiplier: a quota, not a profile.
   "users.rate_limits",
@@ -80,8 +82,9 @@ const MANAGER = [
 // (impersonation is for backends: only keys granted it and the Deployment
 // owner, who holds every action, may issue Sessions) or `messages.read`,
 // which only `content_read` adds. `webhooks.manage` chooses where an
-// Application's events are sent, so it is a manager's; sending Message content
-// there takes `messages.read` too.
+// Application's events are sent, so it is a manager's, and so is `push.manage`,
+// which holds its Firebase credentials; sending Message content through either
+// takes `messages.read` too.
 export const ROLE_ACTIONS: Readonly<
   Record<OperatorRole, ReadonlyArray<KeyGrantableAction>>
 > = { viewer: VIEWER, moderator: MODERATOR, manager: MANAGER };

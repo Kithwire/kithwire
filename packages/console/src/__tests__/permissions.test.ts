@@ -50,6 +50,12 @@ const TABLE: Record<
     manager: true,
     contentRead: false,
   },
+  "push.manage": {
+    viewer: false,
+    moderator: false,
+    manager: true,
+    contentRead: false,
+  },
   "users.read": {
     viewer: true,
     moderator: true,

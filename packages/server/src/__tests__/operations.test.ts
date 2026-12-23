@@ -444,6 +444,77 @@ const CASES: { readonly [Id in OperationId]: Case } = {
     reply: answer(204),
     returns: undefined,
   },
+  "push.get": {
+    run: (kithwire) => kithwire.push.get(),
+    sends: { method: "GET", path: `${app}/push` },
+    reply: answer(200, { config: null, devices: 3 }),
+    returns: { config: null, devices: 3 },
+  },
+  "push.save": {
+    run: (kithwire) =>
+      kithwire.push.save({ serviceAccount: "{}", includeContent: true }),
+    sends: {
+      method: "PUT",
+      path: `${app}/push`,
+      body: { service_account: "{}", include_content: true },
+    },
+    reply: answer(200, {
+      config: {
+        project_id: "demo-project",
+        client_email: "sender@demo-project.iam.gserviceaccount.com",
+        enabled: true,
+        include_content: true,
+        updated_by: "api_key:k",
+        created_at: "2026-10-01T10:00:00.000Z",
+        updated_at: "2026-10-02T10:00:00.000Z",
+        last_sent_at: null,
+        last_error: "throttled",
+        last_error_at: "2026-10-03T10:00:00.000Z",
+      },
+      devices: 0,
+    }),
+    returns: {
+      config: {
+        projectId: "demo-project",
+        clientEmail: "sender@demo-project.iam.gserviceaccount.com",
+        enabled: true,
+        includeContent: true,
+        updatedBy: "api_key:k",
+        createdAt: "2026-10-01T10:00:00.000Z",
+        updatedAt: "2026-10-02T10:00:00.000Z",
+        lastSentAt: null,
+        lastError: "throttled",
+        lastErrorAt: "2026-10-03T10:00:00.000Z",
+      },
+      devices: 0,
+    },
+  },
+  "push.remove": {
+    run: (kithwire) => kithwire.push.remove(),
+    sends: { method: "DELETE", path: `${app}/push` },
+    reply: answer(204),
+    returns: undefined,
+  },
+  "push.test": {
+    run: (kithwire) => kithwire.push.test("alice"),
+    sends: {
+      method: "POST",
+      path: `${app}/push/test`,
+      body: { user_id: "alice" },
+    },
+    reply: answer(200, {
+      devices: [
+        { platform: "ios", error: null },
+        { platform: "android", error: "sender_mismatch" },
+      ],
+    }),
+    returns: {
+      devices: [
+        { platform: "ios", error: null },
+        { platform: "android", error: "sender_mismatch" },
+      ],
+    },
+  },
   "webhooks.list": {
     run: (kithwire) => kithwire.webhooks.list(),
     sends: { method: "GET", path: `${app}/webhooks` },

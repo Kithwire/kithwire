@@ -10,6 +10,7 @@ import {
   ChannelsIcon,
   KeyIcon,
   OverviewIcon,
+  PushIcon,
   KithwireMark,
   ShieldIcon,
   UsersIcon,
@@ -51,6 +52,12 @@ const SECTIONS: ReadonlyArray<{
     label: strings.nav.webhooks,
     action: "webhooks.manage",
     Icon: WebhookIcon,
+  },
+  {
+    section: "push",
+    label: strings.nav.push,
+    action: "push.manage",
+    Icon: PushIcon,
   },
   {
     section: "users",

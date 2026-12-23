@@ -6,6 +6,10 @@ export const DATABASE_URL =
 
 // Children before parents, so each DELETE satisfies its foreign keys.
 const DOMAIN_TABLES = [
+  "push_events",
+  "push_deliveries",
+  "push_devices",
+  "push_configs",
   "webhook_events",
   "webhook_deliveries",
   "webhook_endpoints",

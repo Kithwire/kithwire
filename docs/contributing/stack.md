@@ -113,6 +113,8 @@ Turbo 2.9+ (`turbo.json`) orchestrates the build.
   16. `018_upload_reservations.sql`: Upload reservations, pending budgets per user, and immutable copy keys for attachments.
   17. `019_user_rate_limit_multiplier.sql`, `020_validate_user_rate_limit_multiplier.sql`: The `rate_limit_multiplier` of each user (1–100), and the `kithwire_users` trigger.
   18. `021_membership_change_watermarks.sql`: Timestamps and xids of participant changes, membership activations, and deletion watermarks. Recovery after a listener loss reads them.
+  19. `022_inbox_indexes.sql`: Indexes for the channel list and unread counts of end users.
+  20. `023_push_notifications.sql`: `push_configs` (one sealed Firebase service account per Application), `push_devices`, `push_events`, and `push_deliveries`, with the functions `wants_push` and `shown_to`.
 - **No ORM:** The repositories in `packages/gateway/src/db/` run raw, parameterised SQL through `@effect/sql-pg`. A `Schema` per table decodes each row.
 - **Real-time:** PG `LISTEN`/`NOTIFY` runs over four pinned `@effect/sql-pg` connections by default (`PgListener` in `packages/gateway/src/db/pg-listener.ts`).
   - The topics are 256 fixed message shards (`msg_s00`–`msg_sff`, by first UUID byte), plus `kithwire_membership`, `kithwire_auth`, `kithwire_control`, and `kithwire_users` (migration 019).

@@ -6405,5 +6405,114 @@
         }
       }
     }
+  ],
+  "pushes": [
+    {
+      "name": "a new Message",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":42,\"sender_id\":\"bob\",\"title\":\"Bob\",\"body\":\"He said \\\"hi\\\" 👋\"}",
+      "expected": {
+        "type": "message.new",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "Bob",
+        "body": "He said \"hi\" 👋",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 42,
+        "senderId": "bob"
+      }
+    },
+    {
+      "name": "no content",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":42,\"sender_id\":\"bob\",\"title\":\"New message\",\"body\":\"\"}",
+      "expected": {
+        "type": "message.new",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "New message",
+        "body": "",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 42,
+        "senderId": "bob"
+      }
+    },
+    {
+      "name": "a test",
+      "kithwire": "{\"type\":\"test\",\"application_id\":\"app\",\"user_id\":\"alice\",\"title\":\"Test notification\",\"body\":\"Push notifications work on this device.\"}",
+      "expected": {
+        "type": "test",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "Test notification",
+        "body": "Push notifications work on this device."
+      }
+    },
+    {
+      "name": "a type and a field from a newer gateway",
+      "kithwire": "{\"type\":\"channel.invited\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":42,\"sender_id\":\"bob\",\"title\":\"Bob\",\"body\":\"He said \\\"hi\\\" 👋\",\"extra\":[1]}",
+      "expected": {
+        "type": "channel.invited",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "Bob",
+        "body": "He said \"hi\" 👋",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "messageId": 42,
+        "senderId": "bob"
+      }
+    },
+    {
+      "name": "optional fields that are not what they should be",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":7,\"message_id\":\"42\",\"sender_id\":\"\",\"title\":\"Bob\",\"body\":null}",
+      "expected": {
+        "type": "message.new",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "Bob",
+        "body": ""
+      }
+    },
+    {
+      "name": "a Message id no gateway sends",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":1.5,\"sender_id\":\"bob\",\"title\":\"Bob\",\"body\":\"He said \\\"hi\\\" 👋\"}",
+      "expected": {
+        "type": "message.new",
+        "applicationId": "app",
+        "userId": "alice",
+        "title": "Bob",
+        "body": "He said \"hi\" 👋",
+        "channelId": "aaaaaaaa-0000-4000-8000-000000000001",
+        "senderId": "bob"
+      }
+    },
+    {
+      "name": "no title",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":\"alice\",\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":42,\"sender_id\":\"bob\",\"body\":\"He said \\\"hi\\\" 👋\"}",
+      "expected": null
+    },
+    {
+      "name": "a user id that is not text",
+      "kithwire": "{\"type\":\"message.new\",\"application_id\":\"app\",\"user_id\":7,\"channel_id\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"message_id\":42,\"sender_id\":\"bob\",\"title\":\"Bob\",\"body\":\"He said \\\"hi\\\" 👋\"}",
+      "expected": null
+    },
+    {
+      "name": "a list",
+      "kithwire": "[]",
+      "expected": null
+    },
+    {
+      "name": "null",
+      "kithwire": "null",
+      "expected": null
+    },
+    {
+      "name": "not JSON",
+      "kithwire": "{",
+      "expected": null
+    },
+    {
+      "name": "nothing",
+      "kithwire": "",
+      "expected": null
+    }
   ]
 }

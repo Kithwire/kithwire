@@ -171,8 +171,14 @@ export {
   getMessageType,
   getCardActions,
   newestReadableId,
+  parseKithwirePush,
   readByOthersUpTo,
   resolveChannelTitle,
+} from "@kithwire/chat-core";
+export type {
+  KithwirePush,
+  PushDevice,
+  PushPlatform,
 } from "@kithwire/chat-core";
 export type {
   CardActionRecord,

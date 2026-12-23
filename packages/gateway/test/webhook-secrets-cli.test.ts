@@ -8,6 +8,10 @@ import {
   openWebhookSecret,
   sealWebhookSecret,
 } from "../src/webhooks/secrets";
+import {
+  openPushCredential,
+  sealPushCredential,
+} from "../src/push/credentials";
 import { createFixturePool, DATABASE_URL } from "./helpers/database";
 import { TEST_SIGNING_KEYS } from "./helpers/jwt";
 
@@ -32,8 +36,12 @@ beforeAll(async () => {
   );
   // The report is deployment-wide.
   await pool.query("DELETE FROM webhook_endpoints");
+  await pool.query("DELETE FROM push_configs");
 });
-afterEach(() => pool.query("DELETE FROM webhook_endpoints"));
+afterEach(async () => {
+  await pool.query("DELETE FROM webhook_endpoints");
+  await pool.query("DELETE FROM push_configs");
+});
 afterAll(async () => {
   await pool.query("DELETE FROM applications WHERE id = $1", [APP]);
   await pool.end();
@@ -79,7 +87,7 @@ it("fails while a key other than the active one is needed, reseals on request, a
   );
   expect(needed.stdout).toContain("key next: 1 endpoint(s), active");
   expect(needed.stdout).toContain(
-    "not sealed under the active key: 2 (of which no configured key opens: 0)",
+    "not sealed under the active key: 2 endpoint(s) (of which no configured key opens: 0)",
   );
   // The failure is logged with the rest.
   expect(needed.stdout).toContain("--reseal");
@@ -120,9 +128,45 @@ it("reports secrets sealed under a key that is not configured, which resealing c
     `key ${OLD}: 1 endpoint(s), NOT CONFIGURED`,
   );
   expect(stranded.stdout).toContain(
-    "not sealed under the active key: 1 (of which no configured key opens: 1)",
+    "not sealed under the active key: 1 endpoint(s) (of which no configured key opens: 1)",
   );
   expect(stranded.stdout).toContain("roll those endpoints' secrets");
+});
+
+it("counts and reseals Firebase credentials too: a key they need cannot go", async () => {
+  const privateKey = "-----BEGIN PRIVATE KEY----- kept to itself";
+  const sealed = sealPushCredential(
+    compileSigningKeys(TEST_SIGNING_KEYS),
+    APP,
+    privateKey,
+  );
+  await pool.query(
+    "INSERT INTO push_configs (application_id, project_id, client_email, credential_kid, credential_sealed) VALUES ($1, 'demo-project', 'a@b.test', $2, $3)",
+    [APP, sealed.kid, sealed.sealed],
+  );
+
+  const needed = run(ROTATING);
+  expect(needed.status, needed.stderr).toBe(1);
+  expect(needed.stdout).toContain(
+    `key ${OLD}: 1 push credential(s), configured, still needed`,
+  );
+
+  const stranded = run(RETIRED, "--reseal");
+  expect(stranded.status).toBe(1);
+  expect(stranded.stdout).toContain("service accounts again");
+
+  const resealed = run(ROTATING, "--reseal");
+  expect(resealed.status, resealed.stderr).toBe(0);
+  expect(resealed.stdout).toContain("Every other signing key can be retired.");
+  const { rows } = await pool.query(
+    "SELECT credential_kid AS kid, credential_sealed AS sealed FROM push_configs WHERE application_id = $1",
+    [APP],
+  );
+  expect(openPushCredential(compileSigningKeys(RETIRED), APP, rows[0])).toBe(
+    privateKey,
+  );
+  for (const result of [needed, stranded, resealed])
+    expect(result.stdout + result.stderr).not.toContain("kept to itself");
 });
 
 it("refuses to run without its configuration", () => {

@@ -226,6 +226,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/admin/v1/applications/{app}/push": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["push.get"];
+        readonly put: operations["push.save"];
+        readonly post?: never;
+        readonly delete: operations["push.remove"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/admin/v1/applications/{app}/push/test": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["push.test"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/admin/v1/applications/{app}/sessions/{sessionId}": {
         readonly parameters: {
             readonly query?: never;
@@ -612,7 +644,7 @@ export interface operations {
                             readonly created_at: string;
                             readonly created_by: string | null;
                             readonly expires_at: string | null;
-                            readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                            readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                             readonly id: string;
                             readonly last_used_at: string | null;
                             readonly name: string;
@@ -674,7 +706,7 @@ export interface operations {
             readonly content: {
                 readonly "application/json": {
                     readonly expires_at?: string;
-                    readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                    readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                     readonly name: string;
                 };
             };
@@ -690,7 +722,7 @@ export interface operations {
                         readonly created_at: string;
                         readonly created_by: string | null;
                         readonly expires_at: string | null;
-                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                         readonly id: string;
                         readonly last_used_at: string | null;
                         readonly name: string;
@@ -817,7 +849,7 @@ export interface operations {
         readonly requestBody: {
             readonly content: {
                 readonly "application/json": {
-                    readonly grants?: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                    readonly grants?: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                     readonly name?: string;
                 };
             };
@@ -833,7 +865,7 @@ export interface operations {
                         readonly created_at: string;
                         readonly created_by: string | null;
                         readonly expires_at: string | null;
-                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                         readonly id: string;
                         readonly last_used_at: string | null;
                         readonly name: string;
@@ -911,7 +943,7 @@ export interface operations {
                         readonly created_at: string;
                         readonly created_by: string | null;
                         readonly expires_at: string | null;
-                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
+                        readonly grants: readonly ("application.read" | "application.write" | "policy.write" | "api_keys.manage" | "webhooks.manage" | "push.manage" | "users.read" | "users.write" | "users.rate_limits" | "sessions.issue" | "sessions.revoke" | "channels.read" | "channels.write" | "members.write" | "admins.assign" | "messages.read" | "messages.delete" | "audit.read")[];
                         readonly id: string;
                         readonly last_used_at: string | null;
                         readonly name: string;
@@ -2027,6 +2059,284 @@ export interface operations {
                         } | null;
                         /** @enum {string} */
                         readonly preset: "server_managed" | "collaborative";
+                    };
+                };
+            };
+            /** @description BadRequest */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["BadRequestEncoded"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UnauthorizedEncoded"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ForbiddenEncoded"];
+                };
+            };
+            /** @description NotFound */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["NotFoundEncoded"];
+                };
+            };
+        };
+    };
+    readonly "push.get": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly app: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Success */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly config: {
+                            readonly client_email: string;
+                            readonly created_at: string;
+                            readonly enabled: boolean;
+                            readonly include_content: boolean;
+                            readonly last_error: string | null;
+                            readonly last_error_at: string | null;
+                            readonly last_sent_at: string | null;
+                            readonly project_id: string;
+                            readonly updated_at: string;
+                            readonly updated_by: string | null;
+                        } | null;
+                        readonly devices: number;
+                    };
+                };
+            };
+            /** @description BadRequest */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["BadRequestEncoded"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UnauthorizedEncoded"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ForbiddenEncoded"];
+                };
+            };
+            /** @description NotFound */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["NotFoundEncoded"];
+                };
+            };
+        };
+    };
+    readonly "push.save": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly app: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": {
+                    readonly enabled?: boolean;
+                    readonly include_content?: boolean;
+                    readonly service_account?: string;
+                };
+            };
+        };
+        readonly responses: {
+            /** @description Success */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly config: {
+                            readonly client_email: string;
+                            readonly created_at: string;
+                            readonly enabled: boolean;
+                            readonly include_content: boolean;
+                            readonly last_error: string | null;
+                            readonly last_error_at: string | null;
+                            readonly last_sent_at: string | null;
+                            readonly project_id: string;
+                            readonly updated_at: string;
+                            readonly updated_by: string | null;
+                        } | null;
+                        readonly devices: number;
+                    };
+                };
+            };
+            /** @description BadRequest */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["BadRequestEncoded"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UnauthorizedEncoded"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ForbiddenEncoded"];
+                };
+            };
+            /** @description NotFound */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["NotFoundEncoded"];
+                };
+            };
+        };
+    };
+    readonly "push.remove": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly app: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description <No Content> */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BadRequest */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["BadRequestEncoded"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UnauthorizedEncoded"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ForbiddenEncoded"];
+                };
+            };
+            /** @description NotFound */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["NotFoundEncoded"];
+                };
+            };
+        };
+    };
+    readonly "push.test": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly app: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": {
+                    readonly user_id: string;
+                };
+            };
+        };
+        readonly responses: {
+            /** @description Success */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly devices: readonly {
+                            readonly error: string | null;
+                            /** @enum {string} */
+                            readonly platform: "android" | "ios" | "web";
+                        }[];
                     };
                 };
             };
@@ -3384,6 +3694,22 @@ export const ROUTES = {
   "webhooks.redeliver": {
     "method": "POST",
     "path": "/admin/v1/applications/{app}/webhooks/{webhookId}/deliveries/{deliveryId}/redeliver"
+  },
+  "push.get": {
+    "method": "GET",
+    "path": "/admin/v1/applications/{app}/push"
+  },
+  "push.save": {
+    "method": "PUT",
+    "path": "/admin/v1/applications/{app}/push"
+  },
+  "push.remove": {
+    "method": "DELETE",
+    "path": "/admin/v1/applications/{app}/push"
+  },
+  "push.test": {
+    "method": "POST",
+    "path": "/admin/v1/applications/{app}/push/test"
   }
 } as const satisfies {
   readonly [Id in keyof operations]: { readonly method: string; readonly path: keyof paths };

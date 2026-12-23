@@ -23,6 +23,7 @@ export const SWITCHABLE_SECTIONS: ReadonlySet<string> = new Set<Section>([
   "application",
   "api-keys",
   "webhooks",
+  "push",
   "users",
   "channels",
   "audit",

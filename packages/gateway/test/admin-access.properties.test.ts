@@ -63,6 +63,7 @@ describe("Operator roles", () => {
       "policy.write",
       "api_keys.manage",
       "webhooks.manage",
+      "push.manage",
       "audit.read",
       "users.rate_limits",
     ]);

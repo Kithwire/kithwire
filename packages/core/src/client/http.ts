@@ -1,5 +1,6 @@
 import { AuthError } from "./auth-error";
 import { RequestCancelledError, RequestSupersededError } from "./errors";
+import type { PushDevice } from "../push/push-payload";
 import type { TokenSource } from "./session-tokens";
 import {
   normalizeChannel,
@@ -225,6 +226,20 @@ export class HttpClient {
       { signal },
     );
     return normalizeUnreadSummary(raw);
+  }
+
+  async registerPushDevice({ token, platform }: PushDevice): Promise<void> {
+    await this.req("/push/devices", {
+      method: "POST",
+      body: JSON.stringify({ token, platform }),
+    });
+  }
+
+  async unregisterPushDevice(token: string): Promise<void> {
+    await this.req("/push/devices/unregister", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    });
   }
 
   async getChannel(channelId: string): Promise<Channel> {

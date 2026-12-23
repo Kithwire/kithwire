@@ -9,6 +9,7 @@ import type { AdminApplicationApi } from "../api/admin-application-api";
 import type { AdminContentApi } from "../api/admin-content-api";
 import type { AdminDirectoryApi } from "../api/admin-directory-api";
 import type { AdminDeploymentApi } from "../api/admin-deployment-api";
+import type { AdminPushApi } from "../api/admin-push-api";
 import type { AdminWebhooksApi } from "../api/admin-webhooks-api";
 
 export const MAX_ADMIN_PATH_LENGTH = 2048;
@@ -80,6 +81,14 @@ const ADMIN_ENDPOINT_ACTIONS = {
     listDeliveries: "webhooks.manage",
     redeliver: "webhooks.manage",
   },
+  // Leaving push with include_content also needs messages.read, decided by
+  // its handlers (rest/server/admin-push-handlers.ts).
+  push: {
+    get: "push.manage",
+    save: "push.manage",
+    remove: "push.manage",
+    test: "push.manage",
+  },
   // Deployment level: Operators only (rest/api/admin-deployment-api.ts).
   deployment: {
     me: ANY_OPERATOR,
@@ -98,6 +107,7 @@ const ADMIN_ENDPOINT_ACTIONS = {
   content: EndpointActions<typeof AdminContentApi>;
   apiKeys: EndpointActions<typeof AdminApiKeysApi>;
   webhooks: EndpointActions<typeof AdminWebhooksApi>;
+  push: EndpointActions<typeof AdminPushApi>;
   deployment: EndpointActions<typeof AdminDeploymentApi, CallAction>;
 };
 

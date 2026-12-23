@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   LayoutDashboard,
   CalendarDays,
   Check,
@@ -56,6 +57,7 @@ export const OpenIcon = ArrowUpRight;
 export const CalendarIcon = CalendarDays;
 export const KeyIcon = KeyRound;
 export const WebhookIcon = Webhook;
+export const PushIcon = Bell;
 export const UsersIcon = Users;
 export const ChannelsIcon = MessageSquare;
 export const AuditIcon = FileText;

@@ -184,6 +184,6 @@ Three kinds of caller use the gateway, each with its own credentials:
 
 The default `server_managed` policy lets only the backend manage channels. Each Application has its own users, and the gateway stores their profiles.
 
-Products learn of activity through signed, durable [webhooks](../../docs/webhooks.md). The `message.new` event lists `offline_user_ids`, so your backend can send the push notifications.
+Products learn of activity through signed, durable [webhooks](../../docs/webhooks.md). The gateway sends [push notifications](../../docs/push-notifications.md) to offline Users through the Firebase project of each Application. To send them from your backend instead, use `offline_user_ids` in the `message.new` event.
 
 While the database is healthy, a revocation takes effect within 60 seconds. A presigned download URL expires after 1 hour.

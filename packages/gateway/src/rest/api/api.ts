@@ -5,10 +5,12 @@ import { AdminApplicationApi } from "./admin-application-api";
 import { AdminContentApi } from "./admin-content-api";
 import { AdminDirectoryApi } from "./admin-directory-api";
 import { AdminDeploymentApi } from "./admin-deployment-api";
+import { AdminPushApi } from "./admin-push-api";
 import { AdminWebhooksApi } from "./admin-webhooks-api";
 import { HttpApi } from "effect/http-api";
 import { ChannelsApi } from "./channels-api";
 import { MessagesApi } from "./messages-api";
+import { PushDevicesApi } from "./push-devices-api";
 import { ReadReceiptsApi } from "./read-receipts-api";
 import { SearchApi } from "./search-api";
 import { SystemApi } from "./system-api";
@@ -27,12 +29,14 @@ export class RestApi extends HttpApi.make("kithwire")
     AdminContentApi,
     AdminApiKeysApi,
     AdminWebhooksApi,
+    AdminPushApi,
     SessionApi,
     ChannelsApi,
     MessagesApi,
     UploadsApi,
     SearchApi,
     ReadReceiptsApi,
+    PushDevicesApi,
     SystemApi,
   )
   .annotate(HttpApi.QueryParseOptions, STRICT)

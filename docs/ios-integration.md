@@ -42,7 +42,8 @@ navigationController?.pushViewController(screen, animated: true)
 - Give each user a separate `FileCacheStorage` directory. `FileCacheStorage` hashes its keys, so a key can have any length.
 - On logout, call `disconnect()`, then `clearStoredSends(storage, gatewayUrl, applicationId, userId)`. If you do not clear these unsent messages, the client sends them the next time that user signs in.
 - When you no longer need a client, call `close()`.
-- Register the APNs device token in your app. For an inbox with live unread counts, present `KithwireChannelListViewController(client:onSelectChannel:)` (UIKit) or `KithwireChannelListView(client:onSelectChannel:)` (SwiftUI), or pass channel IDs directly to `KithwireChannelViewController`.
+- **Push:** Kithwire pushes new Messages only to a User with no open connection. Thus register the device for push after sign-in, unregister it on logout, and disconnect while your app is in the background. See [Push notifications](push-notifications.md).
+- For an inbox with live unread counts, present `KithwireChannelListViewController(client:onSelectChannel:)` (UIKit) or `KithwireChannelListView(client:onSelectChannel:)` (SwiftUI), or pass channel IDs directly to `KithwireChannelViewController`.
 
 ## Core API
 

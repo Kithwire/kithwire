@@ -187,6 +187,8 @@ describe("a request that is not safe to repeat", () => {
       "apiKeys.create",
       "apiKeys.revoke",
       "apiKeys.roll",
+      "push.remove",
+      "push.test",
       "webhooks.create",
       "webhooks.redeliver",
       "webhooks.remove",

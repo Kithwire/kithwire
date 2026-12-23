@@ -165,6 +165,44 @@ export interface WebhookDelivery {
   delivered_at: string | null;
 }
 
+// --- Push ---
+
+export type PushPlatform = "android" | "ios" | "web";
+
+/** Which service account sends an Application's pushes; never its key. */
+export interface PushConfig {
+  project_id: string;
+  client_email: string;
+  enabled: boolean;
+  /** Message text and the names of Channels and senders are sent. */
+  include_content: boolean;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  last_sent_at: string | null;
+  last_error: string | null;
+  last_error_at: string | null;
+}
+
+export interface PushStatus {
+  /** Null until credentials are saved. */
+  config: PushConfig | null;
+  /** The registered devices of the Application's Users. */
+  devices: number;
+}
+
+export interface PushChanges {
+  /** The text of a service account key file. */
+  service_account?: string;
+  enabled?: boolean;
+  include_content?: boolean;
+}
+
+export interface PushTestResult {
+  /** Null `error` when Firebase accepted the notification. */
+  devices: { platform: PushPlatform; error: string | null }[];
+}
+
 // --- API keys ---
 
 /** An API key as the gateway shows it: never its secret or hash. */

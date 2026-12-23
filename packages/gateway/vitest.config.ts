@@ -37,6 +37,7 @@ const UNIT_SUITES = [
   "test/ordered-frames.test.ts",
   "test/pending-capabilities.test.ts",
   "test/pending-revocations.test.ts",
+  "test/push-units.test.ts",
   "test/rate-limiter.properties.test.ts",
   "test/rate-limiters.test.ts",
   "test/record-release.test.ts",

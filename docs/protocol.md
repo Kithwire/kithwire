@@ -150,6 +150,7 @@ The gateway multiplies every per-user limit by the rate-limit multiplier of the 
 - `GET /channels/:id/messages/search?q=...`
 - `GET/POST /channels/:id/read`
 - `POST /channels/:id/uploads`
+- `POST /push/devices`, `POST /push/devices/unregister`
 
 **End-user channel list and unread counts.** `GET /channels` lists the signed-in user's active memberships in their Application, ordered by most recent activity (`last_activity_at DESC, id DESC`, truncated to milliseconds and falling back to `created_at` when a channel has no messages). Query parameters are optional `cursor` (opaque keyset cursor), `limit` (1–50, default 25), `status`, and `type`. Each channel includes up to 10 preview participants (other members first, with profiles), exact `participant_count`, `my_capabilities`, `last_message` (latest non-deleted message with attachment metadata and no presigned URLs), `last_read_msg_id`, `unread_count` (`0..99`), and `unread_count_capped` (true when more than 99 unread messages exist). Unread counts exclude the user's own messages, `system` messages, soft-deleted messages, and messages sent before `joined_at`.
 
@@ -169,6 +170,8 @@ Concurrent adds never take a channel past the limit. If you add a current member
 **History and sync.** History takes a `before` or `after` ID cursor and a `limit` (1–100, default 50). It returns `{messages, has_more}`. After a `sync.request`, the gateway sends one `sync.response` for each channel that the session can read. It skips the others (left, deleted, or foreign) without an error. If `has_more` is true, continue through REST with `after`.
 
 On reconnect, clients also read the current page again, to pick up edits and Card Actions.
+
+**Push devices.** `POST /push/devices` takes `{token, platform}`, where `platform` is `android`, `ios`, or `web`. It registers a Firebase registration token (1–2,048 printable ASCII characters, no spaces) for the User and the session of the request. `POST /push/devices/unregister` takes `{token}` and removes it. If the User does not have that token, the call also succeeds. Both return `{ok: true}`, and one User can make 30 of these requests each minute. A sender sets `metadata.push` to `false` to send a Message without a push. See [Push notifications](push-notifications.md).
 
 **Deletion:** REST `DELETE` and WS `message.delete` both broadcast `{type: "message.deleted", id, channel_id}` to authorized online recipients on all gateways. The client that sent the WS frame receives the same broadcast, without `ref`. The outbox delivers the frame asynchronously after the durable commit. REST returns 204 after the commit and does not wait for the broadcast.
 

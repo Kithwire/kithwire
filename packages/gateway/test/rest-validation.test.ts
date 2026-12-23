@@ -10,6 +10,7 @@ import {
   provisionApiKey,
 } from "./helpers/admin-auth";
 import { createFixturePool, resetDatabase } from "./helpers/database";
+import { serviceAccount } from "./helpers/fake-firebase";
 import {
   startTestGateway,
   TEST_CONSOLE_ORIGIN,
@@ -97,12 +98,31 @@ const cases: Array<Case> = [
     }),
   },
   { route: "GET /channels/:channelId/messages/search", query: "?q=hello" },
+  {
+    route: "POST /push/devices",
+    payload: () => ({ token: "device-token", platform: "android" }),
+  },
+  {
+    route: "POST /push/devices/unregister",
+    payload: () => ({ token: "device-token" }),
+  },
   { route: "GET /channels/:channelId/read" },
   {
     route: "POST /channels/:channelId/read",
     payload: () => ({ last_read_msg_id: messageId }),
   },
   // The Admin API, in an order in which each accepted request succeeds.
+  { route: `GET ${ADMIN}/push` },
+  {
+    route: `PUT ${ADMIN}/push`,
+    payload: () => ({ service_account: serviceAccount().json }),
+  },
+  // Nobody has a device, so nothing leaves for Firebase.
+  {
+    route: `POST ${ADMIN}/push/test`,
+    payload: () => ({ user_id: ADMIN_USER }),
+  },
+  { route: `DELETE ${ADMIN}/push` },
   { route: `GET ${ADMIN}` },
   { route: `PATCH ${ADMIN}`, payload: () => ({ name: "Default" }) },
   { route: `GET ${ADMIN}/policy` },

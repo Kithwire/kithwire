@@ -7,6 +7,7 @@ import { createPubSub } from "../pubsub/index";
 import { OfflineQueue } from "../queue/offline-queue";
 import { HttpClient } from "./http";
 import type { ChatClient } from "./types";
+import type { PushDevice } from "../push/push-payload";
 import type { Transport, ConnectionState } from "../transport/types";
 import type {
   Channel,
@@ -429,6 +430,14 @@ export class ChatClientImpl extends ChatEventSource implements ChatClient {
 
   getUnreadSummary(params?: UnreadSummaryParams): Promise<UnreadSummary> {
     return this.http.getUnreadSummary(params);
+  }
+
+  registerPushDevice(device: PushDevice): Promise<void> {
+    return this.http.registerPushDevice(device);
+  }
+
+  unregisterPushDevice(token: string): Promise<void> {
+    return this.http.unregisterPushDevice(token);
   }
 
   getChannel(channelId: string): Promise<Channel> {

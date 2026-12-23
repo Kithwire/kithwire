@@ -121,6 +121,14 @@ The attachment row names the copy, with the size and type from the reservation. 
 - A profile is an application-scoped Kithwire user that a backend creates through the Admin API (`nickname`, `profile_url`). `IdentityRepository` reads it. If `nickname` is absent, the user id takes its place.
 - The gateway makes no external lookup and keeps no cache. A user who is missing from Postgres is a defect.
 
+## Firebase Cloud Messaging (push notifications)
+
+**Files:** `packages/gateway/src/push/`, `db/push-configs.ts`, `db/push-devices.ts`, `db/push-deliveries.ts`, and `sql/023_push_notifications.sql`. The guide is `docs/push-notifications.md`.
+
+- **Credentials.** Each Application has at most one Firebase service account (`push.manage`). The gateway seals the private key as it seals webhook secrets. No API returns it, and no log or audit row contains it.
+- **Endpoints.** `oauth2.googleapis.com/token` for access tokens, and the FCM HTTP v1 API at `fcm.googleapis.com`. Both are constants in `config.ts`, and tests replace them.
+- **Payload.** Android gets one data key, `kithwire`, at high priority. iOS and web get the same key and an alert.
+
 ## Webhooks (product receivers)
 
 **Files:** `packages/gateway/src/webhooks/` (`delivery.ts`, `delivery-worker.ts`, `destination.ts`, `transport.ts`, `events.ts`, `signature.ts`, `secrets.ts`, `secret-rotation.ts`, `wake.ts`), `packages/gateway/scripts/webhook-secrets.ts`, `db/webhook-endpoints.ts`, `db/webhook-deliveries.ts`, and `sql/017_webhooks.sql`. The receiver's guide is `docs/webhooks.md`.
