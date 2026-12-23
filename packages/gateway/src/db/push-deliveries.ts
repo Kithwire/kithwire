@@ -10,6 +10,7 @@ import { PushPlatform } from "./push-devices";
 import { repositoryCall } from "./repository-call";
 
 const RecordedPush = Schema.Struct({
+  seq: BigintColumn,
   message_id: BigintColumn,
   recorded_at: TimestamptzColumn,
 });
@@ -80,15 +81,11 @@ const intakeQueries = (sql: PgClient.PgClient) => {
   const reached = sql.literal(REACHED);
   const unseen = sql.literal(UNSEEN);
   return {
-    take: SqlSchema.findAll({
+    recorded: SqlSchema.findAll({
       Request: Schema.Int,
       Result: RecordedPush,
       execute: (limit) =>
-        sql`DELETE FROM push_events e USING (
-            SELECT seq FROM push_events ORDER BY seq
-            FOR UPDATE SKIP LOCKED LIMIT ${limit}
-          ) picked WHERE e.seq = picked.seq
-          RETURNING e.message_id, e.recorded_at`,
+        sql`SELECT seq, message_id, recorded_at FROM push_events ORDER BY seq LIMIT ${limit}`,
     }),
     candidates: SqlSchema.findAll({
       Request: Schema.Array(BigintColumn),
@@ -99,19 +96,34 @@ const intakeQueries = (sql: PgClient.PgClient) => {
           WHERE m.id = ANY(${int8Array(ids)}) AND ${unseen}
           ORDER BY m.id, d.id`,
     }),
-    insert: SqlSchema.void({
+    // The gateway that removes a recorded Message is the one that queues its
+    // pushes, so two that read the same one queue them once.
+    replace: SqlSchema.findOne({
       Request: Schema.Struct({
+        seqs: Schema.Array(BigintColumn),
         chosen: Schema.Array(PushCandidate),
         now: Schema.Date,
       }),
-      execute: ({ chosen, now }) =>
-        sql`INSERT INTO push_deliveries (application_id, channel_id, message_id, device_id, next_attempt_at, queued_at)
-          SELECT app, channel, message, device, ${now}, ${now} FROM unnest(
-            ${textArray(chosen.map((c) => c.application_id))},
-            ${uuidArray(chosen.map((c) => c.channel_id))},
-            ${int8Array(chosen.map((c) => c.message_id))},
-            ${uuidArray(chosen.map((c) => c.device_id))}
-          ) AS t(app, channel, message, device)`,
+      Result: Count,
+      execute: ({ seqs, chosen, now }) =>
+        sql`WITH taken AS (
+            DELETE FROM push_events e USING (
+              SELECT seq FROM push_events WHERE seq = ANY(${int8Array(seqs)})
+              ORDER BY seq FOR UPDATE SKIP LOCKED
+            ) picked WHERE e.seq = picked.seq
+            RETURNING e.message_id
+          ), queued AS (
+            INSERT INTO push_deliveries (application_id, channel_id, message_id, device_id, next_attempt_at, queued_at)
+            SELECT t.app, t.channel, t.message, d.id, ${now}, ${now} FROM unnest(
+              ${textArray(chosen.map((c) => c.application_id))},
+              ${uuidArray(chosen.map((c) => c.channel_id))},
+              ${int8Array(chosen.map((c) => c.message_id))},
+              ${uuidArray(chosen.map((c) => c.device_id))}
+            ) AS t(app, channel, message, device)
+            JOIN taken ON taken.message_id = t.message
+            JOIN push_devices d ON d.id = t.device
+            RETURNING 1
+          ) SELECT count(*)::int AS count FROM queued`,
     }),
     // Due pushes, oldest due first, each claimed by this gateway until
     // `leaseUntil` under a token of its own. One whose reason has gone since
@@ -193,7 +205,7 @@ const pendingQuery = (read: PgClient.PgClient) =>
   });
 
 export interface PushExpansion {
-  // Recorded Messages taken, and the pushes they became.
+  // Recorded Messages read, and the pushes this gateway made of them.
   readonly events: number;
   readonly deliveries: number;
 }
@@ -204,9 +216,11 @@ export interface PushExpansion {
 export class PushDeliveryRepository extends Context.Service<
   PushDeliveryRepository,
   {
-    // Takes the oldest recorded Messages and queues a push for each device
-    // that `choose` keeps, all in one transaction. One recorded before
-    // `before` is dropped: the moment for an alert has passed.
+    // Replaces the oldest recorded Messages with a push for each device that
+    // `choose` keeps. One recorded before `before` is dropped: the moment for
+    // an alert has passed. One statement replaces them, not a transaction:
+    // this runs all the time, and a rollback cannot be interrupted, so on a
+    // link that went silent it would keep the gateway from stopping.
     expand(
       request: {
         readonly now: Date;
@@ -254,21 +268,23 @@ export class PushDeliveryRepository extends Context.Service<
               candidates: ReadonlyArray<PushCandidate>,
             ) => Effect.Effect<ReadonlyArray<PushCandidate>>,
           ) =>
-            sql.withTransaction(
-              Effect.gen(function* () {
-                const taken = yield* intake.take(limit);
-                const fresh = taken.filter((e) => e.recorded_at >= before);
-                const candidates =
-                  fresh.length === 0
-                    ? []
-                    : yield* intake.candidates(fresh.map((e) => e.message_id));
-                const chosen =
-                  candidates.length === 0 ? [] : yield* choose(candidates);
-                if (chosen.length > 0)
-                  yield* intake.insert({ chosen: [...chosen], now });
-                return { events: taken.length, deliveries: chosen.length };
-              }),
-            ),
+            Effect.gen(function* () {
+              const recorded = yield* intake.recorded(limit);
+              if (recorded.length === 0) return { events: 0, deliveries: 0 };
+              const fresh = recorded.filter((e) => e.recorded_at >= before);
+              const candidates =
+                fresh.length === 0
+                  ? []
+                  : yield* intake.candidates(fresh.map((e) => e.message_id));
+              const chosen =
+                candidates.length === 0 ? [] : yield* choose(candidates);
+              const { count } = yield* intake.replace({
+                seqs: recorded.map((e) => e.seq),
+                chosen: [...chosen],
+                now,
+              });
+              return { events: recorded.length, deliveries: count };
+            }),
           call,
         ),
         claim: Effect.fn("PushDeliveryRepository.claim")(intake.claim, call),
