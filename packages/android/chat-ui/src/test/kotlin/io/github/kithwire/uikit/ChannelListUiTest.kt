@@ -435,7 +435,11 @@ class ChannelListUiTest {
         // HTTP 401 -> 4001 unauthorized disables SwipeRefreshLayout and removes the refresh action.
         statusCode.set(401)
         fragment.refresh()
-        until { model.client.connectionState.value == ConnectionState.unauthorized }
+        until {
+            model.client.connectionState.value == ConnectionState.unauthorized &&
+                !swipeRefresh.isEnabled &&
+                emptyView.visibility == View.VISIBLE
+        }
         shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(swipeRefresh.isEnabled)

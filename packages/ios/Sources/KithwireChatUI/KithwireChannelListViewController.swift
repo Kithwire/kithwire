@@ -167,7 +167,9 @@
       let minHeight = heightAnchor.constraint(greaterThanOrEqualToConstant: 22)
       let minWidth = widthAnchor.constraint(greaterThanOrEqualTo: heightAnchor)
       let collapsible = [leading, trailing, top, bottom, minHeight, minWidth]
-      collapsible.forEach { $0.priority = UILayoutPriority(999) }
+      for constraint in collapsible {
+        constraint.priority = UILayoutPriority(999)
+      }
 
       NSLayoutConstraint.activate(
         [
@@ -233,6 +235,7 @@
     let unreadBadge = KithwireUnreadBadgeView()
 
     private let avatarContainer = UIView()
+    private let topRow = UIStackView()
     private var loadedAvatarURL: URL?
     private var avatarTask: Task<Void, Never>?
 
@@ -281,10 +284,9 @@
       previewLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
       previewLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-      let topRow = UIStackView(arrangedSubviews: [titleLabel, timestampLabel])
-      topRow.axis = .horizontal
-      topRow.alignment = .firstBaseline
-      topRow.spacing = 8
+      topRow.addArrangedSubview(titleLabel)
+      topRow.addArrangedSubview(timestampLabel)
+      updateTopRowLayout()
 
       let bottomRow = UIStackView(arrangedSubviews: [previewLabel, unreadBadge])
       bottomRow.axis = .horizontal
@@ -332,6 +334,22 @@
       avatarImageView.isHidden = true
     }
 
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+      super.traitCollectionDidChange(previousTraitCollection)
+      if previousTraitCollection?.preferredContentSizeCategory
+        != traitCollection.preferredContentSizeCategory
+      {
+        updateTopRowLayout()
+      }
+    }
+
+    private func updateTopRowLayout() {
+      let isAccessibility = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+      topRow.axis = isAccessibility ? .vertical : .horizontal
+      topRow.alignment = isAccessibility ? .leading : .firstBaseline
+      topRow.spacing = isAccessibility ? 2 : 8
+    }
+
     open func configure(
       _ channel: ChannelSummary, currentUserId: String, theme: KithwireTheme,
       strings: KithwireStringSet, session: URLSession = .shared
@@ -355,6 +373,7 @@
       titleLabel.text = title
       titleLabel.font = theme.titleFont
       titleLabel.textColor = theme.palette.text
+      updateTopRowLayout()
 
       timestampLabel.text = time
       timestampLabel.font = theme.captionFont
