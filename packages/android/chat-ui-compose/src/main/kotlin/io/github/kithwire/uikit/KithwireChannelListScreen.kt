@@ -638,11 +638,17 @@ private fun PullToRefreshContainer(
                         try {
                             var releasedCleanly = false
                             while (true) {
+                                val initial = awaitPointerEvent(pass = PointerEventPass.Initial)
+                                val cancelled =
+                                    initial.changes.any {
+                                        it.previousPressed && !it.pressed && it.isConsumed
+                                    }
                                 val event = awaitPointerEvent(pass = PointerEventPass.Final)
                                 val anyTouchPressed =
                                     event.changes.any { it.type == PointerType.Touch && it.pressed }
                                 if (!anyTouchPressed) {
-                                    releasedCleanly = event.type == PointerEventType.Release
+                                    releasedCleanly =
+                                        !cancelled && event.type == PointerEventType.Release
                                     break
                                 }
                             }

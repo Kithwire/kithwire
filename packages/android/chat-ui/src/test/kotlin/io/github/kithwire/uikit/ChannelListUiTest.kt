@@ -738,14 +738,18 @@ class ChannelListUiTest {
                 )
         assertFalse(swipeRefresh.isRefreshing)
 
-        // Trigger a silent refresh (via capability update) and hold it in flight.
+        // Trigger a silent refresh (participant.joined for self on an unknown channel) that leaves
+        // the existing channel row unchanged, and hold it in flight.
         sockets
             .first()
             .send(
                 obj(
-                        "type" to "channel.capabilities",
-                        "channel_id" to channelA,
-                        "capabilities" to listOf("channel.read", "message.send"),
+                        "type" to "participant.joined",
+                        "channel_id" to channelB,
+                        "user_id" to "alice",
+                        "role" to "member",
+                        "metadata" to obj(),
+                        "joined_at" to "2026-12-17T10:01:00Z",
                     )
                     .toString()
             )
