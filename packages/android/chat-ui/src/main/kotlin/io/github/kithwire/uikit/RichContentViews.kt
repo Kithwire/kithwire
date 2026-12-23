@@ -523,3 +523,26 @@ class ReasoningView(context: Context, text: String) : LinearLayout(context) {
         addSpaced(label)
     }
 }
+
+/** The replies an Agent suggests, one button per line on the side of the User's own messages. */
+class SuggestedRepliesView(context: Context, replies: List<String>, onReply: (String) -> Unit) :
+    LinearLayout(context) {
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.END
+        replies.forEach { reply ->
+            val button = context.richButton(reply) { onReply(reply) }
+            button.background =
+                context.kithwireControl(
+                    context.kithwireColor(R.attr.kithwire_surface),
+                    context.dimenDp(R.dimen.kithwire_radius_pill),
+                )
+            addView(
+                button,
+                LayoutParams(-2, -2).apply {
+                    if (childCount > 0) topMargin = context.dimenPx(R.dimen.kithwire_space_sm)
+                },
+            )
+        }
+    }
+}

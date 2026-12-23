@@ -88,6 +88,9 @@ client.messages(channelId).collect { messages -> /* render */ }
 - **Built-in cards:** The SDK renders `link_preview` and `action_card`, and accepts the legacy aliases `link` and `action`. These cards open only safe HTTP(S) links with an ASCII or dotted-quad host, and show pending, error, and answered states. If two actions have the same ID, only the first one appears. A card of an unknown type shows a fallback.
 - **Visibility:** `visible_to` is only a display hint. It is not access control.
 - **Agent extras:** `AgentExtras.of` checks only `Participant.isAgent` and never reads message metadata. To replace the built-in views, register the reserved keys `agent.reasoning` and `agent.activity` in `CardRegistry`.
+- **Markdown:** `chat-ui` shows the text of an Agent participant as Markdown (CommonMark), and the text of a person as typed. Only http(s) links open. To change this, override `MessageListAdapter.renderContent` and set your adapter in `KithwireAdapterProviders.messages`.
+- **Suggested replies:** An Agent can offer up to 10 short answers in `metadata.suggested_replies`, a list of strings. `chat-ui` shows them as buttons below the newest message. A tap sends the text as an ordinary message of the user. For your own UI, call `SuggestedReplies.of(messages, agentIds)`.
+- **One question at a time:** To stop new messages while your Agent works, set `ChannelViewModel.sendsHeld` to `true`. The composer keeps the draft, and Send is disabled until you set it to `false`.
 - **Streaming:** Each snapshot replaces the previous snapshot of the same kind. The client clears a Stream on disconnect, or after 60 s without an update. To replace the Stream with a durable message, send that message with the same ID:
 
 ```kotlin

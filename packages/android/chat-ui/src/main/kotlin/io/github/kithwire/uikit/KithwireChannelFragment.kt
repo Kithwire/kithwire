@@ -506,9 +506,10 @@ open class KithwireChannelFragment : Fragment() {
             cancelMode()
             adapter.userId = model.viewer.value
         }
-        // The fragment owns the Send guard and enabled state. Only blank drafts disable it:
+        // The fragment owns the Send guard and enabled state. Blank drafts and a host's hold
+        // (ChannelViewModel.sendsHeld) disable it, a lost connection does not:
         // sends made while disconnected are queued and replayed on reconnect.
-        fun canSend() = module.input.text.text.toString().isNotBlank()
+        fun canSend() = module.input.text.text.toString().isNotBlank() && !model.sendsHeld.value
         fun updateSendState() {
             val send = module.input.send
             send.isEnabled = canSend()
@@ -533,18 +534,26 @@ open class KithwireChannelFragment : Fragment() {
                 null,
             )
         }
+        fun showSentMessage() {
+            showNewest = true
+            pinnedToBottom = true
+            scrollToNewest()
+            bottom.visibility = View.GONE
+        }
+        // A suggested reply is a Message of its own: the draft, reply or edit under way stays.
+        adapter.onSuggestedReply = { reply ->
+            if (!model.sendsHeld.value) {
+                showSentMessage()
+                model.send(reply)
+            }
+        }
         module.input.send.setOnClickListener {
             if (canSend()) {
                 val isEdit = edit != null
                 // The sender sees their message wherever they were reading: the pending message
                 // arrives as the next update of the list, which then shows its newest message. An
                 // edit changes a message in place and leaves the reader where they are.
-                if (!isEdit) {
-                    showNewest = true
-                    pinnedToBottom = true
-                    scrollToNewest()
-                    bottom.visibility = View.GONE
-                }
+                if (!isEdit) showSentMessage()
                 // Move input and accessibility focus onto the composer before clearing text
                 // disables the Send button, so TalkBack neither speaks "disabled" nor jumps to an
                 // unrelated older row.
@@ -727,6 +736,7 @@ open class KithwireChannelFragment : Fragment() {
                         launch { model.pendingActions.collect { adapter.updatePendingActions(it) } }
                         launch { model.actionErrors.collect { adapter.updateActionErrors(it) } }
                         launch { model.agentIds.collect { adapter.updateAgentIds(it) } }
+                        launch { model.sendsHeld.collect { updateSendState() } }
                         launch {
                             model.title.collect {
                                 module.header.title.text = it

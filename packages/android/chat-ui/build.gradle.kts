@@ -18,6 +18,7 @@ dependencies {
     api("androidx.fragment:fragment-ktx:1.8.5")
     api("androidx.appcompat:appcompat:1.7.0")
     api("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("org.commonmark:commonmark:0.33.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     api("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
