@@ -142,6 +142,32 @@
       XCTAssertTrue(cell.accessibilityLabel?.contains("12 unread") ?? false)
       XCTAssertEqual(cell.accessibilityIdentifier, "kithwire.channel.c1")
 
+      // Unread badge must stay compact even when preview text is very short.
+      var shortMsg = Message(channelId: "c1", senderId: "bob", content: "Hi")
+      shortMsg.id = 8
+      shortMsg.createdAt = "2026-09-19T12:01:00.000Z"
+      let shortChannel = ChannelSummary(
+        id: "c1",
+        type: "direct",
+        participants: [
+          Participant(userId: "alice", nickname: "Alice"),
+          Participant(userId: "bob", nickname: "Bob"),
+        ],
+        metadata: ["name": .string("Bob")],
+        lastActivityAt: "2026-09-19T12:01:00.000Z",
+        lastMessage: shortMsg,
+        unreadCount: 2)
+      cell.configure(
+        shortChannel, currentUserId: "alice", theme: .standard(appearance: .light),
+        strings: .init())
+      cell.frame = CGRect(x: 0, y: 0, width: 390, height: 72)
+      cell.contentView.frame = cell.bounds
+      cell.setNeedsLayout()
+      cell.layoutIfNeeded()
+      XCTAssertGreaterThan(cell.unreadBadge.bounds.width, 0)
+      XCTAssertLessThanOrEqual(cell.unreadBadge.bounds.width, 36)
+      XCTAssertGreaterThan(cell.previewLabel.bounds.width, 150)
+
       // SwiftUI wrapper constructs cleanly with either a store or a client.
       _ = UIHostingController(
         rootView: KithwireChannelListView(store: store, theme: .standard(appearance: .system)) {
@@ -152,6 +178,85 @@
           client: client, status: "active", type: "custom", limit: 20,
           theme: .standard(appearance: .system)
         ) { _ in })
+    }
+
+    @MainActor func testChannelListSelectionHighlightAndUnreadBadgeGeometry() {
+      let theme = KithwireTheme.standard(appearance: .light)
+      let cell = KithwireChannelListCell(style: .default, reuseIdentifier: "kithwire.channel")
+      var msg = Message(channelId: "c1", senderId: "bob", content: "Hi")
+      msg.id = 10
+      msg.createdAt = "2026-09-19T12:01:00.000Z"
+
+      func makeChannel(unreadCount: Int, capped: Bool = false) -> ChannelSummary {
+        ChannelSummary(
+          id: "c1",
+          type: "direct",
+          participants: [
+            Participant(userId: "alice", nickname: "Alice"),
+            Participant(userId: "bob", nickname: "Bob"),
+          ],
+          metadata: ["name": .string("Bob")],
+          lastActivityAt: "2026-09-19T12:01:00.000Z",
+          lastMessage: msg,
+          unreadCount: unreadCount,
+          unreadCountCapped: capped)
+      }
+
+      func layoutCell(_ cell: KithwireChannelListCell, width: CGFloat = 390) {
+        let size = cell.contentView.systemLayoutSizeFitting(
+          CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+          withHorizontalFittingPriority: .required,
+          verticalFittingPriority: .fittingSizeLevel)
+        cell.frame = CGRect(x: 0, y: 0, width: width, height: max(72, ceil(size.height)))
+        cell.contentView.frame = cell.bounds
+        cell.setNeedsLayout()
+        cell.layoutIfNeeded()
+      }
+
+      // Selection highlight must remain visible through a clear contentView background.
+      cell.configure(
+        makeChannel(unreadCount: 0), currentUserId: "alice", theme: theme, strings: .init())
+      layoutCell(cell)
+      XCTAssertEqual(cell.backgroundColor, theme.palette.background)
+      XCTAssertEqual(cell.contentView.backgroundColor, .clear)
+      XCTAssertEqual(cell.selectedBackgroundView?.backgroundColor, theme.palette.bubbleIncoming)
+      XCTAssertTrue(cell.unreadBadge.isHidden)
+      XCTAssertEqual(cell.unreadBadge.intrinsicContentSize, .zero)
+
+      // Default Dynamic Type: 2, 12, and 99+ keep width >= height and compact sizing.
+      for (count, capped, expected) in [(2, false, "2"), (12, false, "12"), (99, true, "99+")] {
+        cell.configure(
+          makeChannel(unreadCount: count, capped: capped), currentUserId: "alice", theme: theme,
+          strings: .init())
+        layoutCell(cell)
+        XCTAssertFalse(cell.unreadBadge.isHidden)
+        XCTAssertEqual(cell.unreadBadgeLabel.text, expected)
+        XCTAssertGreaterThanOrEqual(cell.unreadBadge.bounds.height, 22)
+        XCTAssertGreaterThanOrEqual(
+          cell.unreadBadge.bounds.width, cell.unreadBadge.bounds.height)
+        if count == 2 {
+          XCTAssertLessThanOrEqual(cell.unreadBadge.bounds.width, 36)
+        }
+      }
+
+      // Accessibility AX5: badge scales without clipping and keeps width >= height.
+      let ax5Traits = UITraitCollection(
+        preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+      var ax5Theme = KithwireTheme.standard(appearance: .light)
+      ax5Theme.titleFont = .preferredFont(forTextStyle: .headline, compatibleWith: ax5Traits)
+      ax5Theme.bodyFont = .preferredFont(forTextStyle: .body, compatibleWith: ax5Traits)
+      ax5Theme.captionFont = .preferredFont(forTextStyle: .caption1, compatibleWith: ax5Traits)
+      for (count, capped) in [(2, false), (12, false), (99, true)] {
+        cell.configure(
+          makeChannel(unreadCount: count, capped: capped), currentUserId: "alice",
+          theme: ax5Theme, strings: .init())
+        layoutCell(cell)
+        XCTAssertFalse(cell.unreadBadge.isHidden)
+        XCTAssertGreaterThanOrEqual(
+          cell.unreadBadge.bounds.height, cell.unreadBadgeLabel.intrinsicContentSize.height)
+        XCTAssertGreaterThanOrEqual(
+          cell.unreadBadge.bounds.width, cell.unreadBadge.bounds.height)
+      }
     }
 
     private actor OverlayTestTokenGate {

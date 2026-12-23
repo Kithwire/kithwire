@@ -24,6 +24,15 @@ fun channelDisplayTitle(channel: ChannelSummary, currentUserId: String, fallback
 fun channelAvatarInitials(title: String): String = kithwireInitials(title).ifEmpty { "#" }
 
 /**
+ * Whether this channel is a direct (1:1) conversation with an Agent participant, used to render the
+ * inverted Agent avatar (`kithwire_text` fill + `kithwire_surface` initials).
+ */
+fun isDirectAgentChannel(channel: ChannelSummary, currentUserId: String): Boolean {
+    val others = channel.participants.filter { it.userId != currentUserId }
+    return others.size == 1 && channel.participantCount <= 2 && others[0].isAgent
+}
+
+/**
  * Single-line preview text for the channel's most recent message. Respects `metadata.visible_to`
  * privacy hints so messages hidden from [currentUserId] are never leaked into previews or TalkBack.
  */

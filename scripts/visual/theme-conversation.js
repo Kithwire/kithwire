@@ -11,6 +11,25 @@ async function themeConversation(page) {
     light: { fill: "#6955e5", controlBorder: "rgb(119, 119, 134)" },
     dark: { fill: "#a595ff", controlBorder: "rgb(143, 142, 159)" },
   };
+  const appearanceLabels = {
+    system: "Auto",
+    light: "Light",
+    dark: "Dark",
+  };
+  async function selectAppearance(appearance) {
+    const group = page.getByRole("radiogroup", { name: "Appearance" });
+    await group.waitFor({ state: "visible" });
+    const radio = group.getByRole("radio", {
+      name: appearanceLabels[appearance],
+      exact: true,
+    });
+    await radio.click();
+    if ((await radio.getAttribute("aria-checked")) !== "true")
+      throw new Error(`Appearance radio ${appearance} was not checked`);
+    const root = page.getByTestId("kithwire-chat-root");
+    if ((await root.getAttribute("data-kithwire-appearance")) !== appearance)
+      throw new Error(`Appearance attribute did not update to ${appearance}`);
+  }
   for (const appearance of ["light", "dark"]) {
     // The OS asks for the other appearance; the sample's explicit choice wins.
     await page.emulateMedia({
@@ -24,9 +43,7 @@ async function themeConversation(page) {
       exact: true,
     });
     if (await signIn.count()) await signIn.click();
-    await page
-      .getByLabel("Appearance", { exact: true })
-      .selectOption(appearance);
+    await selectAppearance(appearance);
     await page.getByRole("link", { name: /^Friday plans/ }).click();
     // The sidebar preview can also show the last message.
     const lastMessage = page
@@ -123,7 +140,9 @@ async function themeConversation(page) {
   }
   // "System" follows the OS appearance.
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.getByLabel("Appearance", { exact: true }).selectOption("system");
+  await page.setViewportSize({ width: 1160, height: 1000 });
+  await page.locator(".sidebar").waitFor({ state: "visible" });
+  await selectAppearance("system");
   const system = await page
     .getByTestId("kithwire-chat-root")
     .evaluate((el) =>

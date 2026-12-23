@@ -1,9 +1,15 @@
 package io.github.kithwire.uikit
 
+import android.content.res.ColorStateList
 import android.widget.ProgressBar
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,37 +20,57 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -55,7 +81,8 @@ import io.github.kithwire.chat.KithwireChannelListStore
 import io.github.kithwire.chat.KithwireChatClient
 import io.github.kithwire.chat.KithwireException
 import io.github.kithwire.chat.formatChannelUnreadBadge
-import io.github.kithwire.chat.formatUnreadTotalBadge
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
@@ -96,19 +123,20 @@ fun KithwireChannelListScreen(
 ) {
     val context = LocalContext.current
     val state by store.state.collectAsState()
-    val unreadState by store.unreadState.collectAsState()
     val connectionState by store.client.connectionState.collectAsState()
     val listState = rememberLazyListState()
     val latestState by rememberUpdatedState(state)
 
+    val primaryColorInt = context.kithwireColor(R.attr.kithwire_primary)
     val backgroundColor = Color(context.kithwireColor(R.attr.kithwire_background))
     val surfaceColor = Color(context.kithwireColor(R.attr.kithwire_surface))
     val textColor = Color(context.kithwireColor(R.attr.kithwire_text))
     val mutedTextColor = Color(context.kithwireColor(R.attr.kithwire_textMuted))
     val borderColor = Color(context.kithwireColor(R.attr.kithwire_border))
     val controlBorderColor = Color(context.kithwireColor(R.attr.kithwire_controlBorder))
-    val primaryColor = Color(context.kithwireColor(R.attr.kithwire_primary))
-    val selectedBgColor = Color(context.kithwireColor(R.attr.kithwire_bubbleIncoming))
+    val focusColor = Color(context.kithwireColor(R.attr.kithwire_focus))
+    val primaryColor = Color(primaryColorInt)
+    val incomingBgColor = Color(context.kithwireColor(R.attr.kithwire_bubbleIncoming))
     val badgeBgColor = Color(context.kithwireColor(R.attr.kithwire_bubbleOutgoing))
     val badgeFgColor = Color(context.kithwireColor(R.attr.kithwire_bubbleOutgoingText))
     val errorColor = Color(context.kithwireColor(R.attr.kithwire_error))
@@ -121,9 +149,14 @@ fun KithwireChannelListScreen(
     val controlRadius = dimensionResource(R.dimen.kithwire_radius_control)
     val pillRadius = dimensionResource(R.dimen.kithwire_radius_pill)
 
+    val refreshLabel = stringResource(R.string.kithwire_refresh)
+
     val unauthorized =
         connectionState == ConnectionState.unauthorized ||
             (state.error as? KithwireException)?.code == 4001
+    val initialLoading = !unauthorized && state.loading && state.channels.isEmpty()
+    val pullRefreshEnabled = !unauthorized && !initialLoading
+    val isRefreshingList = !unauthorized && state.loading && state.channels.isNotEmpty()
 
     LaunchedEffect(store, listState) {
         snapshotFlow {
@@ -151,8 +184,9 @@ fun KithwireChannelListScreen(
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
+                        .heightIn(min = 56.dp)
                         .background(surfaceColor)
-                        .padding(start = spaceLg, end = spaceMd, top = spaceMd, bottom = spaceMd),
+                        .padding(horizontal = spaceLg, vertical = spaceMd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
@@ -161,67 +195,37 @@ fun KithwireChannelListScreen(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style =
-                        TextStyle(color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                        TextStyle(
+                            color = textColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
                 )
-
-                val totalBadge =
-                    formatUnreadTotalBadge(unreadState.unreadMessages, unreadState.capped)
-                if (totalBadge != null) {
-                    val unreadA11y =
-                        channelUnreadTotalContentDescription(
-                            context = context,
-                            unreadMessages = unreadState.unreadMessages,
-                            capped = unreadState.capped,
-                        )
-                    Box(
-                        modifier =
-                            Modifier.padding(end = spaceSm)
-                                .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
-                                .clip(RoundedCornerShape(pillRadius))
-                                .background(badgeBgColor)
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                                .semantics { contentDescription = unreadA11y },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        BasicText(
-                            text = totalBadge,
-                            style =
-                                TextStyle(
-                                    color = badgeFgColor,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                        )
-                    }
-                }
-
-                val refreshLabel = stringResource(R.string.kithwire_refresh)
-                Box(
-                    modifier =
-                        Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                            .clip(RoundedCornerShape(controlRadius))
-                            .background(selectedBgColor)
-                            .border(1.dp, controlBorderColor, RoundedCornerShape(controlRadius))
-                            .clickable(role = Role.Button) { store.requestRefresh() }
-                            .padding(horizontal = spaceMd),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(
-                        text = refreshLabel,
-                        style =
-                            TextStyle(
-                                color = primaryColor,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
-                    )
-                }
             }
 
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(borderColor))
         }
 
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        PullToRefreshContainer(
+            enabled = pullRefreshEnabled,
+            refreshing = isRefreshingList,
+            onRefresh = { store.requestRefresh() },
+            primaryColorInt = primaryColorInt,
+            surfaceColor = surfaceColor,
+            borderColor = borderColor,
+            modifier =
+                Modifier.weight(1f).fillMaxWidth().semantics {
+                    if (!unauthorized) {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(refreshLabel) {
+                                    store.requestRefresh()
+                                    true
+                                }
+                            )
+                    }
+                },
+        ) {
             when {
                 unauthorized -> {
                     Box(
@@ -235,14 +239,17 @@ fun KithwireChannelListScreen(
                     }
                 }
 
-                state.loading && state.channels.isEmpty() -> {
+                initialLoading -> {
                     val loadingA11y = stringResource(R.string.kithwire_loading)
                     Box(
                         modifier =
                             Modifier.fillMaxSize().semantics { contentDescription = loadingA11y },
                         contentAlignment = Alignment.Center,
                     ) {
-                        AndroidView(factory = { ProgressBar(it) }, modifier = Modifier.size(32.dp))
+                        TintedProgressBar(
+                            primaryColorInt = primaryColorInt,
+                            modifier = Modifier.size(32.dp),
+                        )
                     }
                 }
 
@@ -254,7 +261,10 @@ fun KithwireChannelListScreen(
                             connected = connectionState == ConnectionState.connected,
                         )
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(spaceXl),
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(spaceXl),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -263,36 +273,25 @@ fun KithwireChannelListScreen(
                             style = TextStyle(color = errorColor, fontSize = 14.sp),
                         )
                         Spacer(modifier = Modifier.height(spaceMd))
-                        Box(
-                            modifier =
-                                Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                    .clip(RoundedCornerShape(controlRadius))
-                                    .background(selectedBgColor)
-                                    .border(
-                                        1.dp,
-                                        controlBorderColor,
-                                        RoundedCornerShape(controlRadius),
-                                    )
-                                    .clickable(role = Role.Button) { store.requestRetry() }
-                                    .padding(horizontal = spaceLg),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            BasicText(
-                                text = stringResource(R.string.kithwire_retry),
-                                style =
-                                    TextStyle(
-                                        color = primaryColor,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    ),
-                            )
-                        }
+                        KithwireRetryButton(
+                            label = stringResource(R.string.kithwire_retry),
+                            backgroundColor = incomingBgColor,
+                            borderColor = controlBorderColor,
+                            focusColor = focusColor,
+                            textColor = primaryColor,
+                            cornerRadius = controlRadius,
+                            horizontalPadding = spaceLg,
+                            onClick = { store.requestRetry() },
+                        )
                     }
                 }
 
                 state.channels.isEmpty() -> {
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(spaceXl),
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(spaceXl),
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
@@ -312,6 +311,8 @@ fun KithwireChannelListScreen(
                         ) {
                             items(items = state.channels, key = { it.id }) { channel ->
                                 val isSelected = channel.id == selectedChannelId
+                                val isDirectAgent = isDirectAgentChannel(channel, currentUserId)
+                                val hasUnread = channel.unreadCount > 0 || channel.unreadCountCapped
                                 val title =
                                     channelDisplayTitle(channel, currentUserId, fallbackTitle)
                                 val initials = channelAvatarInitials(title)
@@ -333,18 +334,33 @@ fun KithwireChannelListScreen(
                                         unreadCount = channel.unreadCount,
                                         unreadCapped = channel.unreadCountCapped,
                                     )
+                                val rowInteractionSource =
+                                    remember(channel.id) { MutableInteractionSource() }
+                                val rowFocused by rowInteractionSource.collectIsFocusedAsState()
+                                val avatarBgColor =
+                                    if (isDirectAgent) textColor else incomingBgColor
+                                val avatarFgColor =
+                                    if (isDirectAgent) surfaceColor else primaryColor
 
                                 Column(
                                     modifier =
                                         Modifier.fillMaxWidth()
                                             .background(
-                                                if (isSelected) selectedBgColor else backgroundColor
+                                                if (isSelected) incomingBgColor else backgroundColor
+                                            )
+                                            .then(
+                                                if (rowFocused) Modifier.border(2.dp, focusColor)
+                                                else Modifier
                                             )
                                             .semantics(mergeDescendants = true) {
                                                 contentDescription = rowDescription
                                                 selected = isSelected
                                             }
-                                            .clickable(role = Role.Button) {
+                                            .clickable(
+                                                interactionSource = rowInteractionSource,
+                                                indication = LocalIndication.current,
+                                                role = Role.Button,
+                                            ) {
                                                 onSelectChannel(channel)
                                             }
                                 ) {
@@ -359,16 +375,16 @@ fun KithwireChannelListScreen(
                                             modifier =
                                                 Modifier.size(44.dp)
                                                     .clip(CircleShape)
-                                                    .background(badgeBgColor),
+                                                    .background(avatarBgColor),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             BasicText(
                                                 text = initials,
                                                 style =
                                                     TextStyle(
-                                                        color = badgeFgColor,
+                                                        color = avatarFgColor,
                                                         fontSize = 16.sp,
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight = FontWeight.SemiBold,
                                                     ),
                                             )
                                         }
@@ -389,7 +405,7 @@ fun KithwireChannelListScreen(
                                                         TextStyle(
                                                             color = textColor,
                                                             fontSize = 16.sp,
-                                                            fontWeight = FontWeight.Bold,
+                                                            fontWeight = FontWeight.SemiBold,
                                                         ),
                                                 )
                                                 if (timestamp.isNotEmpty()) {
@@ -419,7 +435,9 @@ fun KithwireChannelListScreen(
                                                     overflow = TextOverflow.Ellipsis,
                                                     style =
                                                         TextStyle(
-                                                            color = mutedTextColor,
+                                                            color =
+                                                                if (hasUnread) textColor
+                                                                else mutedTextColor,
                                                             fontSize = 14.sp,
                                                         ),
                                                 )
@@ -447,7 +465,7 @@ fun KithwireChannelListScreen(
                                                                 TextStyle(
                                                                     color = badgeFgColor,
                                                                     fontSize = 12.sp,
-                                                                    fontWeight = FontWeight.Bold,
+                                                                    fontWeight = FontWeight.SemiBold,
                                                                 ),
                                                         )
                                                     }
@@ -459,6 +477,7 @@ fun KithwireChannelListScreen(
                                     Box(
                                         modifier =
                                             Modifier.fillMaxWidth()
+                                                .padding(start = 72.dp)
                                                 .height(1.dp)
                                                 .background(borderColor)
                                     )
@@ -472,8 +491,8 @@ fun KithwireChannelListScreen(
                                         horizontalArrangement = Arrangement.Center,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        AndroidView(
-                                            factory = { ProgressBar(it) },
+                                        TintedProgressBar(
+                                            primaryColorInt = primaryColorInt,
                                             modifier = Modifier.size(20.dp),
                                         )
                                         Spacer(modifier = Modifier.width(spaceSm))
@@ -513,33 +532,19 @@ fun KithwireChannelListScreen(
                                 BasicText(
                                     text = inlineMessage,
                                     modifier = Modifier.weight(1f),
-                                    style = TextStyle(color = errorColor, fontSize = 13.sp),
+                                    style = TextStyle(color = errorColor, fontSize = 14.sp),
                                 )
                                 Spacer(modifier = Modifier.width(spaceSm))
-                                Box(
-                                    modifier =
-                                        Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                            .clip(RoundedCornerShape(controlRadius))
-                                            .background(selectedBgColor)
-                                            .border(
-                                                1.dp,
-                                                controlBorderColor,
-                                                RoundedCornerShape(controlRadius),
-                                            )
-                                            .clickable(role = Role.Button) { store.requestRetry() }
-                                            .padding(horizontal = spaceMd),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    BasicText(
-                                        text = stringResource(R.string.kithwire_retry),
-                                        style =
-                                            TextStyle(
-                                                color = primaryColor,
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.Medium,
-                                            ),
-                                    )
-                                }
+                                KithwireRetryButton(
+                                    label = stringResource(R.string.kithwire_retry),
+                                    backgroundColor = incomingBgColor,
+                                    borderColor = controlBorderColor,
+                                    focusColor = focusColor,
+                                    textColor = primaryColor,
+                                    cornerRadius = controlRadius,
+                                    horizontalPadding = spaceMd,
+                                    onClick = { store.requestRetry() },
+                                )
                             }
                         }
                     }
@@ -547,4 +552,201 @@ fun KithwireChannelListScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PullToRefreshContainer(
+    enabled: Boolean,
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    primaryColorInt: Int,
+    surfaceColor: Color,
+    borderColor: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    val triggerPx = remember(density) { with(density) { 64.dp.toPx() } }
+    val maxPullPx = remember(density) { with(density) { 96.dp.toPx() } }
+    var pullOffsetPx by remember { mutableFloatStateOf(0f) }
+    var touchActive by remember { mutableStateOf(false) }
+
+    val latestEnabled by rememberUpdatedState(enabled)
+    val latestRefreshing by rememberUpdatedState(refreshing)
+    val latestOnRefresh by rememberUpdatedState(onRefresh)
+
+    LaunchedEffect(enabled, refreshing) {
+        if (!enabled || refreshing) {
+            pullOffsetPx = 0f
+        }
+    }
+
+    val nestedScrollConnection =
+        remember(triggerPx, maxPullPx) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (!latestEnabled || latestRefreshing || !touchActive) return Offset.Zero
+                    if (
+                        source == NestedScrollSource.UserInput &&
+                            available.y < 0f &&
+                            pullOffsetPx > 0f
+                    ) {
+                        val next = (pullOffsetPx + available.y * 0.5f).coerceAtLeast(0f)
+                        val consumedY = (next - pullOffsetPx) / 0.5f
+                        pullOffsetPx = next
+                        return Offset(0f, consumedY)
+                    }
+                    return Offset.Zero
+                }
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (!latestEnabled || latestRefreshing || !touchActive) return Offset.Zero
+                    if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                        val next = (pullOffsetPx + available.y * 0.5f).coerceIn(0f, maxPullPx)
+                        val consumedY = (next - pullOffsetPx) / 0.5f
+                        pullOffsetPx = next
+                        return Offset(0f, consumedY)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    if (!touchActive) {
+                        pullOffsetPx = 0f
+                    }
+                    return Velocity.Zero
+                }
+            }
+        }
+
+    Box(
+        modifier =
+            modifier
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down =
+                            awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                        if (down.type != PointerType.Touch) return@awaitEachGesture
+                        touchActive = true
+                        try {
+                            var releasedCleanly = false
+                            while (true) {
+                                val initial = awaitPointerEvent(pass = PointerEventPass.Initial)
+                                val cancelled =
+                                    initial.changes.any {
+                                        it.previousPressed && !it.pressed && it.isConsumed
+                                    }
+                                val event = awaitPointerEvent(pass = PointerEventPass.Final)
+                                val anyTouchPressed =
+                                    event.changes.any { it.type == PointerType.Touch && it.pressed }
+                                if (!anyTouchPressed) {
+                                    releasedCleanly =
+                                        !cancelled && event.type == PointerEventType.Release
+                                    break
+                                }
+                            }
+                            val shouldRefresh =
+                                releasedCleanly &&
+                                    latestEnabled &&
+                                    !latestRefreshing &&
+                                    pullOffsetPx >= triggerPx
+                            pullOffsetPx = 0f
+                            touchActive = false
+                            if (shouldRefresh) {
+                                latestOnRefresh()
+                            }
+                        } catch (error: CancellationException) {
+                            pullOffsetPx = 0f
+                            touchActive = false
+                            throw error
+                        } finally {
+                            touchActive = false
+                        }
+                    }
+                }
+                .nestedScroll(nestedScrollConnection)
+    ) {
+        content()
+
+        if (enabled && (refreshing || pullOffsetPx > 0f)) {
+            val indicatorOffsetPx =
+                if (refreshing) with(density) { 12.dp.roundToPx() }
+                else (pullOffsetPx * 0.5f).roundToInt()
+            Box(
+                modifier =
+                    Modifier.align(Alignment.TopCenter)
+                        .offset { IntOffset(0, indicatorOffsetPx) }
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(surfaceColor)
+                        .border(1.dp, borderColor, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                TintedProgressBar(
+                    primaryColorInt = primaryColorInt,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KithwireRetryButton(
+    label: String,
+    backgroundColor: Color,
+    borderColor: Color,
+    focusColor: Color,
+    textColor: Color,
+    cornerRadius: Dp,
+    horizontalPadding: Dp,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(cornerRadius)
+    Box(
+        modifier =
+            Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .clip(shape)
+                .background(backgroundColor)
+                .border(
+                    width = if (focused) 2.dp else 1.dp,
+                    color = if (focused) focusColor else borderColor,
+                    shape = shape,
+                )
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .padding(horizontal = horizontalPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+        )
+    }
+}
+
+@Composable
+private fun TintedProgressBar(primaryColorInt: Int, modifier: Modifier = Modifier) {
+    AndroidView(
+        factory = { ctx ->
+            ProgressBar(ctx).apply {
+                indeterminateTintList = ColorStateList.valueOf(primaryColorInt)
+            }
+        },
+        update = { bar -> bar.indeterminateTintList = ColorStateList.valueOf(primaryColorInt) },
+        modifier = modifier,
+    )
 }

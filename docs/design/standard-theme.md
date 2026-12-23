@@ -182,7 +182,7 @@ To change the corners, override the dimensions `kithwire_radius_bubble`, `kithwi
 
 ### Sample apps
 
-Every sample app has an Appearance control (System, Light, Dark):
+Every sample app has an Appearance control (System/Auto, Light, Dark):
 
 - **Web:** in the sidebar. The component review (`/visual-review`) also has toggles for Dark mode and Large text.
 - **React Native:** a toggle.

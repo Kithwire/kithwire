@@ -19,11 +19,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.github.kithwire.chat.ChannelListStoreOptions
 import io.github.kithwire.chat.ChannelSummary
 import io.github.kithwire.chat.ConnectionState
 import io.github.kithwire.chat.KithwireException
-import io.github.kithwire.chat.formatUnreadTotalBadge
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 open class KithwireChannelListFragment : Fragment() {
@@ -41,8 +42,10 @@ open class KithwireChannelListFragment : Fragment() {
     private lateinit var adapter: ChannelListAdapter
 
     private var recyclerView: RecyclerView? = null
+    private var swipeRefreshView: SwipeRefreshLayout? = null
+    private var swipeRefreshJob: Job? = null
+    private var refreshActionId: Int? = null
     private var scrollListener: RecyclerView.OnScrollListener? = null
-    private var refreshButtonView: Button? = null
     private var retryButtonView: Button? = null
     private var inlineRetryButtonView: Button? = null
 
@@ -131,8 +134,8 @@ open class KithwireChannelListFragment : Fragment() {
         val root = inflater.inflate(R.layout.kithwire_fragment_channel_list, container, false)
         val header = root.findViewById<LinearLayout>(R.id.kithwire_channel_list_header)
         val divider = root.findViewById<View>(R.id.kithwire_channel_list_divider)
-        val unreadBadge = root.findViewById<TextView>(R.id.kithwire_channel_list_unread_badge)
-        val refreshButton = root.findViewById<Button>(R.id.kithwire_channel_list_refresh)
+        val swipeRefresh =
+            root.findViewById<SwipeRefreshLayout>(R.id.kithwire_channel_list_swipe_refresh)
         val recycler = root.findViewById<RecyclerView>(R.id.kithwire_channel_list_recycler)
         val loadingView = root.findViewById<ProgressBar>(R.id.kithwire_channel_list_loading)
         val emptyView = root.findViewById<TextView>(R.id.kithwire_channel_list_empty)
@@ -148,7 +151,7 @@ open class KithwireChannelListFragment : Fragment() {
             root.findViewById<LinearLayout>(R.id.kithwire_channel_list_footer_loading)
 
         recyclerView = recycler
-        refreshButtonView = refreshButton
+        swipeRefreshView = swipeRefresh
         retryButtonView = retryButton
         inlineRetryButtonView = inlineRetryButton
 
@@ -160,13 +163,62 @@ open class KithwireChannelListFragment : Fragment() {
             ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE,
         )
 
-        refreshButton.stateListAnimator = null
-        refreshButton.background =
-            context.kithwireControl(
-                context.kithwireColor(R.attr.kithwire_bubbleIncoming),
-                context.dimenDp(R.dimen.kithwire_radius_control),
-            )
-        refreshButton.setOnClickListener { model.refresh() }
+        fun isUnauthorized(): Boolean {
+            val connState = model.client.connectionState.value
+            val listState = model.state.value
+            return connState == ConnectionState.unauthorized ||
+                (listState.error as? KithwireException)?.code == 4001
+        }
+
+        fun syncRefreshAccessibilityAction(enabled: Boolean) {
+            if (enabled) {
+                if (refreshActionId == null) {
+                    refreshActionId =
+                        ViewCompat.addAccessibilityAction(
+                            swipeRefresh,
+                            context.getString(R.string.kithwire_refresh),
+                        ) { _, _ ->
+                            if (!isUnauthorized()) {
+                                model.refresh()
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                }
+            } else {
+                refreshActionId?.let { id ->
+                    ViewCompat.removeAccessibilityAction(swipeRefresh, id)
+                    refreshActionId = null
+                }
+            }
+        }
+
+        swipeRefresh.setColorSchemeColors(context.kithwireColor(R.attr.kithwire_primary))
+        swipeRefresh.setProgressBackgroundColorSchemeColor(
+            context.kithwireColor(R.attr.kithwire_surface)
+        )
+        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            recycler.visibility == View.VISIBLE && recycler.canScrollVertically(-1)
+        }
+        swipeRefresh.setOnRefreshListener {
+            if (isUnauthorized()) {
+                swipeRefresh.isRefreshing = false
+                return@setOnRefreshListener
+            }
+            swipeRefreshJob?.cancel()
+            swipeRefreshJob =
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        model.store.refresh()
+                    } finally {
+                        if (swipeRefreshJob === coroutineContext[Job]) {
+                            swipeRefreshJob = null
+                        }
+                        swipeRefresh.isRefreshing = false
+                    }
+                }
+        }
 
         retryButton.stateListAnimator = null
         retryButton.background =
@@ -244,12 +296,22 @@ open class KithwireChannelListFragment : Fragment() {
         fun render() {
             val listState = model.state.value
             val connState = model.client.connectionState.value
-            val unauthorized =
-                connState == ConnectionState.unauthorized ||
-                    (listState.error as? KithwireException)?.code == 4001
+            val unauthorized = isUnauthorized()
+            val initialLoading = !unauthorized && listState.loading && listState.channels.isEmpty()
 
             adapter.currentUserId = model.client.currentUserId
             adapter.submitList(if (unauthorized) emptyList() else listState.channels)
+            swipeRefresh.visibility = View.VISIBLE
+            if (unauthorized) {
+                swipeRefreshJob?.cancel()
+                swipeRefreshJob = null
+            }
+            swipeRefresh.isRefreshing =
+                !unauthorized &&
+                    ((swipeRefreshJob?.isActive == true) ||
+                        (listState.loading && listState.channels.isNotEmpty()))
+            swipeRefresh.isEnabled = !unauthorized && !initialLoading
+            syncRefreshAccessibilityAction(!unauthorized)
 
             when {
                 unauthorized -> {
@@ -261,7 +323,7 @@ open class KithwireChannelListFragment : Fragment() {
                     emptyView.setText(R.string.kithwire_session_ended)
                     footerLoading.visibility = View.GONE
                 }
-                listState.loading && listState.channels.isEmpty() -> {
+                initialLoading -> {
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.VISIBLE
                     emptyView.visibility = View.GONE
@@ -314,34 +376,11 @@ open class KithwireChannelListFragment : Fragment() {
             }
         }
 
-        fun renderUnread() {
-            val unread = model.unreadState.value
-            val badge = formatUnreadTotalBadge(unread.unreadMessages, unread.capped)
-            if (badge != null) {
-                unreadBadge.text = badge
-                unreadBadge.background =
-                    context.kithwireSurface(
-                        context.kithwireColor(R.attr.kithwire_bubbleOutgoing),
-                        context.dimenDp(R.dimen.kithwire_radius_pill),
-                    )
-                unreadBadge.contentDescription =
-                    channelUnreadTotalContentDescription(
-                        context,
-                        unread.unreadMessages,
-                        unread.capped,
-                    )
-                unreadBadge.visibility = View.VISIBLE
-            } else {
-                unreadBadge.visibility = View.GONE
-            }
-        }
-
         root.post {
             if (view != null) {
                 viewLifecycleOwner.lifecycleScope.launch {
                     viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                         launch { model.state.collect { render() } }
-                        launch { model.unreadState.collect { renderUnread() } }
                         launch { model.client.connectionState.collect { render() } }
                     }
                 }
@@ -356,8 +395,15 @@ open class KithwireChannelListFragment : Fragment() {
         scrollListener = null
         recyclerView?.adapter = null
         recyclerView = null
-        refreshButtonView?.setOnClickListener(null)
-        refreshButtonView = null
+        swipeRefreshJob?.cancel()
+        swipeRefreshJob = null
+        refreshActionId?.let { id ->
+            swipeRefreshView?.let { ViewCompat.removeAccessibilityAction(it, id) }
+        }
+        refreshActionId = null
+        swipeRefreshView?.setOnChildScrollUpCallback(null)
+        swipeRefreshView?.setOnRefreshListener(null)
+        swipeRefreshView = null
         retryButtonView?.setOnClickListener(null)
         retryButtonView = null
         inlineRetryButtonView?.setOnClickListener(null)

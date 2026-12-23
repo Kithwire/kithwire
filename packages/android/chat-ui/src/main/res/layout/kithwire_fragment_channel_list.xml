@@ -10,12 +10,13 @@
         android:id="@+id/kithwire_channel_list_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="56dp"
         android:background="?attr/kithwire_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/kithwire_space_lg"
         android:paddingTop="@dimen/kithwire_space_md"
-        android:paddingEnd="@dimen/kithwire_space_md"
+        android:paddingEnd="@dimen/kithwire_space_lg"
         android:paddingBottom="@dimen/kithwire_space_md">
 
         <TextView
@@ -24,42 +25,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/kithwire_channels"
             android:textColor="?attr/kithwire_text"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/kithwire_channel_list_unread_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/kithwire_space_sm"
-            android:gravity="center"
-            android:minWidth="22dp"
-            android:minHeight="22dp"
-            android:paddingStart="6dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="2dp"
-            android:textColor="?attr/kithwire_bubbleOutgoingText"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/kithwire_channel_list_refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/kithwire_refresh"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
-            android:paddingStart="@dimen/kithwire_space_md"
-            android:paddingEnd="@dimen/kithwire_space_md"
-            android:text="@string/kithwire_refresh"
-            android:textAllCaps="false"
-            android:textColor="?attr/kithwire_primary"
-            android:textSize="14sp" />
+            android:textSize="18sp" />
     </LinearLayout>
 
     <View
@@ -68,70 +38,77 @@
         android:layout_height="1dp"
         android:background="?attr/kithwire_border" />
 
-    <FrameLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/kithwire_channel_list_swipe_refresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/kithwire_channel_list_recycler"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false" />
+            android:layout_height="match_parent">
 
-        <ProgressBar
-            android:id="@+id/kithwire_channel_list_loading"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/kithwire_loading"
-            android:visibility="gone" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/kithwire_channel_list_recycler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false" />
 
-        <TextView
-            android:id="@+id/kithwire_channel_list_empty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:padding="@dimen/kithwire_space_xl"
-            android:text="@string/kithwire_no_channels"
-            android:textColor="?attr/kithwire_textMuted"
-            android:textSize="16sp"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/kithwire_channel_list_error_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/kithwire_space_xl"
-            android:visibility="gone">
+            <ProgressBar
+                android:id="@+id/kithwire_channel_list_loading"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/kithwire_loading"
+                android:indeterminateTint="?attr/kithwire_primary"
+                android:visibility="gone" />
 
             <TextView
-                android:id="@+id/kithwire_channel_list_error"
+                android:id="@+id/kithwire_channel_list_empty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:gravity="center"
-                android:textColor="?attr/kithwire_error"
-                android:textSize="14sp" />
+                android:padding="@dimen/kithwire_space_xl"
+                android:text="@string/kithwire_no_channels"
+                android:textColor="?attr/kithwire_textMuted"
+                android:textSize="16sp"
+                android:visibility="gone" />
 
-            <Button
-                android:id="@+id/kithwire_channel_list_retry"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/kithwire_channel_list_error_container"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/kithwire_space_md"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:paddingStart="@dimen/kithwire_space_lg"
-                android:paddingEnd="@dimen/kithwire_space_lg"
-                android:text="@string/kithwire_retry"
-                android:textAllCaps="false"
-                android:textColor="?attr/kithwire_primary"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </FrameLayout>
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/kithwire_space_xl"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/kithwire_channel_list_error"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="?attr/kithwire_error"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/kithwire_channel_list_retry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/kithwire_space_md"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="@dimen/kithwire_space_lg"
+                    android:paddingEnd="@dimen/kithwire_space_lg"
+                    android:text="@string/kithwire_retry"
+                    android:textAllCaps="false"
+                    android:textColor="?attr/kithwire_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <LinearLayout
         android:id="@+id/kithwire_channel_list_inline_error_container"
@@ -152,7 +129,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="?attr/kithwire_error"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/kithwire_channel_list_inline_retry"
@@ -180,7 +157,8 @@
 
         <ProgressBar
             android:layout_width="20dp"
-            android:layout_height="20dp" />
+            android:layout_height="20dp"
+            android:indeterminateTint="?attr/kithwire_primary" />
 
         <TextView
             android:layout_width="wrap_content"

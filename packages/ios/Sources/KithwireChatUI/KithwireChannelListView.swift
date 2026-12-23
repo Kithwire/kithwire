@@ -100,10 +100,15 @@
   @MainActor
   private struct KithwireChannelListContentView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ObservedObject var store: KithwireChannelListStore
     let theme: KithwireTheme
     let strings: KithwireStringSet
     let onSelectChannel: (ChannelSummary) -> Void
+
+    private var sizeTraits: UITraitCollection {
+      UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+    }
 
     private func color(_ uiColor: UIColor) -> Color {
       if theme.appearance == .system {
@@ -114,67 +119,100 @@
       return Color(uiColor: uiColor)
     }
 
+    private func scaledFont(_ font: UIFont, textStyle: UIFont.TextStyle) -> Font {
+      Font(kithwireScaledFont(font, textStyle: textStyle, compatibleWith: sizeTraits))
+    }
+
+    @ViewBuilder
+    private func retryButton(
+      accessibilityIdentifier: String? = nil, action: @escaping () -> Void
+    ) -> some View {
+      let palette = theme.palette
+      let button = Button(action: action) {
+        Text(strings.retry)
+          .font(scaledFont(theme.bodyFont, textStyle: .body))
+          .multilineTextAlignment(.center)
+      }
+      .buttonStyle(
+        KithwireOutlinedControlButtonStyle(
+          background: color(palette.bubbleIncoming),
+          border: color(palette.controlBorder),
+          foreground: color(palette.primary),
+          cornerRadius: theme.radius.control,
+          horizontalPadding: theme.spacing.md,
+          verticalPadding: theme.spacing.md)
+      )
+      if let accessibilityIdentifier {
+        button.accessibilityIdentifier(accessibilityIdentifier)
+      } else {
+        button
+      }
+    }
+
     var body: some View {
       let palette = theme.palette
       let unauthorized = store.client.connectionState == .unauthorized
+      let bodyFont = scaledFont(theme.bodyFont, textStyle: .body)
+      let captionFont = scaledFont(theme.captionFont, textStyle: .caption1)
+      let rowInsets = EdgeInsets(
+        top: theme.spacing.md, leading: theme.spacing.lg,
+        bottom: theme.spacing.md, trailing: theme.spacing.lg)
+      let separatorLeading = theme.spacing.lg + 44 + theme.spacing.md
+
       ZStack {
         color(palette.background).ignoresSafeArea()
         if !unauthorized && store.isLoading && store.channels.isEmpty {
           ProgressView()
             .tint(color(palette.primary))
             .accessibilityLabel(strings.loading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .bottom)
         } else if unauthorized && store.channels.isEmpty {
           Text(strings.sessionEnded)
-            .font(.body)
+            .font(bodyFont)
             .foregroundColor(color(palette.textMuted))
             .multilineTextAlignment(.center)
             .padding(theme.spacing.xl)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .bottom)
+            .accessibilityIdentifier("kithwire.channelList.empty")
         } else if let error = store.error, store.channels.isEmpty {
           VStack(spacing: theme.spacing.md) {
             Text(error.localizedDescription)
-              .font(.body)
+              .font(bodyFont)
               .foregroundColor(color(palette.error))
               .multilineTextAlignment(.center)
-            Button {
+              .accessibilityIdentifier("kithwire.channelList.error")
+            retryButton(accessibilityIdentifier: "kithwire.channelList.retry") {
               Task { await store.retry() }
-            } label: {
-              Text(strings.retry)
-                .font(.body.weight(.semibold))
-                .foregroundColor(color(palette.actionText))
-                .padding(.horizontal, theme.spacing.lg)
-                .padding(.vertical, theme.spacing.sm)
-                .frame(minHeight: 44)
-                .background(color(palette.action))
-                .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("kithwire.channelList.retry")
           }
           .padding(theme.spacing.xl)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .ignoresSafeArea(edges: .bottom)
         } else if store.channels.isEmpty {
           Text(strings.emptyChannels)
-            .font(.body)
+            .font(bodyFont)
             .foregroundColor(color(palette.textMuted))
             .multilineTextAlignment(.center)
             .padding(theme.spacing.xl)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .bottom)
             .accessibilityIdentifier("kithwire.channelList.empty")
         } else {
           VStack(spacing: 0) {
             if let error = store.error {
               HStack(spacing: theme.spacing.sm) {
                 Text(error.localizedDescription)
-                  .font(.caption)
+                  .font(captionFont)
                   .foregroundColor(color(palette.error))
                   .frame(maxWidth: .infinity, alignment: .leading)
-                Button(strings.retry) {
+                retryButton {
                   Task { await store.retry() }
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(color(palette.primary))
-                .frame(minHeight: 44)
               }
               .padding(.horizontal, theme.spacing.lg)
-              .padding(.vertical, theme.spacing.sm)
+              .padding(.vertical, theme.spacing.md)
               .background(color(palette.surface))
             }
             List {
@@ -189,14 +227,18 @@
                     strings: strings,
                     colorScheme: colorScheme)
                 }
-                .buttonStyle(.plain)
-                .listRowBackground(color(palette.background))
-                .listRowSeparatorTint(color(palette.border))
-                .listRowInsets(
-                  EdgeInsets(
-                    top: theme.spacing.md, leading: theme.spacing.lg,
-                    bottom: theme.spacing.md, trailing: theme.spacing.lg)
+                .buttonStyle(
+                  KithwireChannelRowButtonStyle(
+                    background: color(palette.background),
+                    pressedBackground: color(palette.bubbleIncoming),
+                    insets: rowInsets)
                 )
+                .modifier(KithwireChannelRowSeparatorLeading(inset: separatorLeading))
+                .listRowBackground(color(palette.background))
+                .listRowSeparator(.hidden, edges: .top)
+                .listRowSeparator(.visible, edges: .bottom)
+                .listRowSeparatorTint(color(palette.border))
+                .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("kithwire.channel.\(channel.id)")
                 .onAppear {
                   if channel.id == store.channels.last?.id && store.hasMore
@@ -217,20 +259,9 @@
               } else if store.error != nil && store.hasMore {
                 HStack {
                   Spacer()
-                  Button {
+                  retryButton(accessibilityIdentifier: "kithwire.channelList.footerRetry") {
                     Task { await store.retry() }
-                  } label: {
-                    Text(strings.retry)
-                      .font(.body.weight(.semibold))
-                      .foregroundColor(color(palette.actionText))
-                      .padding(.horizontal, theme.spacing.lg)
-                      .padding(.vertical, theme.spacing.sm)
-                      .frame(minHeight: 44)
-                      .background(color(palette.action))
-                      .clipShape(Capsule())
                   }
-                  .buttonStyle(.plain)
-                  .accessibilityIdentifier("kithwire.channelList.footerRetry")
                   Spacer()
                 }
                 .listRowBackground(color(palette.background))
@@ -249,6 +280,60 @@
     }
   }
 
+  private struct KithwireChannelRowButtonStyle: ButtonStyle {
+    let background: Color
+    let pressedBackground: Color
+    let insets: EdgeInsets
+
+    func makeBody(configuration: Configuration) -> some View {
+      configuration.label
+        .padding(insets)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(configuration.isPressed ? pressedBackground : background)
+        .contentShape(Rectangle())
+    }
+  }
+
+  private struct KithwireOutlinedControlButtonStyle: ButtonStyle {
+    let background: Color
+    let border: Color
+    let foreground: Color
+    let cornerRadius: CGFloat
+    let horizontalPadding: CGFloat
+    let verticalPadding: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+      configuration.label
+        .foregroundColor(foreground)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, verticalPadding)
+        .frame(minWidth: 44, minHeight: 44)
+        .background(
+          RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(background)
+        )
+        .overlay(
+          RoundedRectangle(cornerRadius: cornerRadius)
+            .strokeBorder(border, lineWidth: 1)
+        )
+        .contentShape(Rectangle())
+    }
+  }
+
+  private struct KithwireChannelRowSeparatorLeading: ViewModifier {
+    let inset: CGFloat
+
+    func body(content: Content) -> some View {
+      if #available(iOS 16.0, *) {
+        content.alignmentGuide(.listRowSeparatorLeading) { dimensions in
+          dimensions[.leading] + inset
+        }
+      } else {
+        content
+      }
+    }
+  }
+
   private struct KithwireHiddenListBackground: ViewModifier {
     func body(content: Content) -> some View {
       if #available(iOS 16.0, *) {
@@ -261,6 +346,8 @@
 
   @MainActor
   private struct KithwireChannelListRowView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var badgeMinSize: CGFloat = 22
     let channel: ChannelSummary
     let currentUserId: String
     let theme: KithwireTheme
@@ -278,6 +365,18 @@
 
     var body: some View {
       let palette = theme.palette
+      let sizeTraits = UITraitCollection(
+        preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+      let titleFont = Font(
+        kithwireScaledFont(theme.titleFont, textStyle: .headline, compatibleWith: sizeTraits))
+      let previewFont = Font(
+        kithwireScaledFont(theme.bodyFont, textStyle: .body, compatibleWith: sizeTraits))
+      let timestampFont = Font(
+        kithwireScaledFont(theme.captionFont, textStyle: .caption1, compatibleWith: sizeTraits))
+      let badgeFont = Font(
+        KithwireChannelListFormatting.unreadBadgeFont(
+          from: theme.captionFont, compatibleWith: sizeTraits))
+      let minBadgeDimension = max(22, badgeMinSize)
       let title = KithwireChannelListFormatting.displayTitle(
         for: channel, currentUserId: currentUserId, strings: strings)
       let avatar = KithwireChannelListFormatting.avatarInfo(
@@ -293,22 +392,38 @@
         avatarView(avatar: avatar, palette: palette)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: theme.spacing.xs) {
-          HStack(alignment: .firstTextBaseline, spacing: theme.spacing.sm) {
+          if dynamicTypeSize.isAccessibilitySize {
             Text(title)
-              .font(.headline)
+              .font(titleFont)
               .foregroundColor(color(palette.text))
               .lineLimit(1)
               .frame(maxWidth: .infinity, alignment: .leading)
             if !time.isEmpty {
               Text(time)
-                .font(.caption)
+                .font(timestampFont)
                 .foregroundColor(color(palette.textMuted))
                 .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+          } else {
+            HStack(alignment: .firstTextBaseline, spacing: theme.spacing.sm) {
+              Text(title)
+                .font(titleFont)
+                .foregroundColor(color(palette.text))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+              if !time.isEmpty {
+                Text(time)
+                  .font(timestampFont)
+                  .foregroundColor(color(palette.textMuted))
+                  .lineLimit(1)
+                  .layoutPriority(1)
+              }
             }
           }
           HStack(alignment: .center, spacing: theme.spacing.sm) {
             Text(preview)
-              .font(.subheadline)
+              .font(previewFont)
               .foregroundColor(
                 color(
                   (channel.unreadCount > 0 || channel.unreadCountCapped)
@@ -318,13 +433,15 @@
               .frame(maxWidth: .infinity, alignment: .leading)
             if let badge {
               Text(badge)
-                .font(.caption.weight(.semibold))
+                .font(badgeFont)
                 .foregroundColor(color(palette.bubbleOutgoingText))
+                .lineLimit(1)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .frame(minWidth: 22, minHeight: 22)
+                .frame(minWidth: minBadgeDimension, minHeight: minBadgeDimension)
                 .background(color(palette.bubbleOutgoing))
                 .clipShape(Capsule())
+                .fixedSize(horizontal: true, vertical: false)
             }
           }
         }

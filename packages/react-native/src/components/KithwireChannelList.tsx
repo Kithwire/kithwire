@@ -540,7 +540,7 @@ const makeStyles = cacheThemeStyles((theme: ChatTheme) => {
       color: theme.palette.text,
     },
     titleUnread: {
-      fontWeight: "700",
+      fontWeight: "600",
     },
     timestamp: {
       fontSize: theme.typography.fontSize.small,

@@ -812,6 +812,82 @@ describe("KithwireChannelList", () => {
     expect(await screen.findByText("Second")).toBeTruthy();
     expect(screen.queryByTestId("channel-list-inline-error")).toBeNull();
   });
+
+  it("styles channel avatar as agent only for direct 1:1 agent channels, not multi-member groups", async () => {
+    const client = new FakeChatClient("alice");
+    const makeMember = (
+      userId: string,
+      nickname: string,
+      isAgent: boolean,
+    ) => ({
+      userId,
+      role: "member" as const,
+      metadata: isAgent ? { agent: true } : {},
+      joinedAt: "2026-10-01T00:00:00.000Z",
+      isOnline: true,
+      isAgent,
+      nickname,
+    });
+    client.answerListChannels = async () => ({
+      channels: [
+        makeSummary("c-agent-dm", {
+          type: "direct",
+          participants: [
+            makeMember("alice", "Alice", false),
+            makeMember("bot", "Assistant", true),
+          ],
+          participantCount: 2,
+          lastActivityAt: "2026-10-02T12:00:00.000Z",
+        }),
+        makeSummary("c-agent-group", {
+          type: "group",
+          metadata: { name: "Ops Room" },
+          participants: [
+            makeMember("alice", "Alice", false),
+            makeMember("bot", "Assistant", true),
+            makeMember("bob", "Bob", false),
+          ],
+          participantCount: 3,
+          lastActivityAt: "2026-10-02T11:00:00.000Z",
+        }),
+        makeSummary("c-agent-truncated-group", {
+          type: "group",
+          metadata: { name: "Large Team" },
+          participants: [
+            makeMember("alice", "Alice", false),
+            makeMember("bot", "Assistant", true),
+          ],
+          participantCount: 4,
+          lastActivityAt: "2026-10-02T10:00:00.000Z",
+        }),
+      ],
+      nextCursor: null,
+    });
+
+    render(
+      <KithwireChatProvider client={client} userId="alice">
+        <KithwireChannelList />
+      </KithwireChatProvider>,
+    );
+
+    const dmRow = await screen.findByTestId("channel-list-item-c-agent-dm");
+    const groupRow = screen.getByTestId("channel-list-item-c-agent-group");
+    const truncatedGroupRow = screen.getByTestId(
+      "channel-list-item-c-agent-truncated-group",
+    );
+
+    expect(within(dmRow).getByTestId("avatar").getAttribute("data-agent")).toBe(
+      "true",
+    );
+    expect(
+      within(groupRow).getByTestId("avatar").getAttribute("data-agent"),
+    ).toBeNull();
+    expect(
+      within(truncatedGroupRow)
+        .getByTestId("avatar")
+        .getAttribute("data-agent"),
+    ).toBeNull();
+  });
 });
 
 describe("useTotalUnreadCount", () => {

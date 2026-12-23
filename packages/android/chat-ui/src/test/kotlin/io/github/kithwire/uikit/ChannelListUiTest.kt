@@ -2,18 +2,26 @@ package io.github.kithwire.uikit
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.descendants
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.github.kithwire.chat.ChannelSummary
+import io.github.kithwire.chat.ConnectionState
 import io.github.kithwire.chat.Message
 import io.github.kithwire.chat.Participant
 import io.github.kithwire.chat.obj
@@ -43,6 +51,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -239,10 +248,17 @@ class ChannelListUiTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         val root = fragment.requireView()
-        val badge = root.findViewById<TextView>(R.id.kithwire_channel_list_unread_badge)
-        assertEquals(View.VISIBLE, badge.visibility)
-        assertEquals("5+", badge.text.toString())
-        assertEquals("At least 5 unread messages", badge.contentDescription.toString())
+        assertEquals(5, model.unreadState.value.unreadMessages)
+        assertTrue(model.unreadState.value.capped)
+        assertEquals(
+            "At least 5 unread messages",
+            channelUnreadTotalContentDescription(
+                activity,
+                model.unreadState.value.unreadMessages,
+                model.unreadState.value.capped,
+            ),
+        )
+        assertNotNull(root.findViewById(R.id.kithwire_channel_list_swipe_refresh))
 
         val recycler = root.findViewById<RecyclerView>(R.id.kithwire_channel_list_recycler)
         val adapter = recycler.adapter as ChannelListAdapter
@@ -293,6 +309,468 @@ class ChannelListUiTest {
             "More than 99 unread messages",
             context.getString(R.string.kithwire_unread_capped_a11y),
         )
+    }
+
+    @Test
+    fun emptyListKeepsSwipeRefreshVisibleEnabledAndAccessibleAndDisablesOnUnauthorized() {
+        val statusCode = AtomicInteger(200)
+        val channelsRequests = AtomicInteger(0)
+        val wsListener =
+            object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    sockets.add(webSocket)
+                    webSocket.send(
+                        obj(
+                                "type" to "connection.established",
+                                "user_id" to "alice",
+                                "connected_at" to "2026-12-17T10:00:00Z",
+                            )
+                            .toString()
+                    )
+                }
+            }
+        server =
+            MockWebServer().apply {
+                dispatcher =
+                    object : Dispatcher() {
+                        override fun dispatch(request: RecordedRequest): MockResponse {
+                            val path = request.requestUrl!!.encodedPath
+                            if (path == "/ws")
+                                return MockResponse().withWebSocketUpgrade(wsListener)
+                            if (statusCode.get() != 200) {
+                                return MockResponse().setResponseCode(statusCode.get())
+                            }
+                            return when (path) {
+                                "/channels" -> {
+                                    channelsRequests.incrementAndGet()
+                                    MockResponse()
+                                        .setBody(
+                                            obj(
+                                                    "channels" to emptyList<Any>(),
+                                                    "next_cursor" to null,
+                                                )
+                                                .toString()
+                                        )
+                                }
+                                "/channels/unread" ->
+                                    MockResponse()
+                                        .setBody(
+                                            obj(
+                                                    "unread_channels" to 0,
+                                                    "unread_messages" to 0,
+                                                    "capped" to false,
+                                                )
+                                                .toString()
+                                        )
+                                else -> MockResponse().setResponseCode(404)
+                            }
+                        }
+                    }
+                start()
+            }
+
+        KithwireChat.init(
+            RuntimeEnvironment.getApplication(),
+            object : KithwireChatAdapter {
+                override val baseUrl = server!!.url("/").toString()
+                override val userId = "alice"
+
+                override suspend fun tokenProvider() = "token"
+            },
+        )
+        runBlocking { KithwireChat.client.connect("alice") }
+
+        controller = Robolectric.buildActivity(Host::class.java).setup()
+        val activity = controller!!.get()
+        val fragment = KithwireChannelListFragment.Builder().build()
+        activity.supportFragmentManager.beginTransaction().replace(CONTAINER, fragment).commitNow()
+
+        val model = ViewModelProvider(fragment)[ChannelListViewModel::class.java]
+        until { !model.state.value.loading && channelsRequests.get() >= 1 }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val root = fragment.requireView()
+        val swipeRefresh =
+            root.findViewById<SwipeRefreshLayout>(R.id.kithwire_channel_list_swipe_refresh)
+        val emptyView = root.findViewById<TextView>(R.id.kithwire_channel_list_empty)
+        val expectedPrimary = activity.kithwireColor(R.attr.kithwire_primary)
+        val spinners = (root as ViewGroup).descendants.filterIsInstance<ProgressBar>().toList()
+        assertEquals(2, spinners.size)
+        spinners.forEach { spinner ->
+            assertEquals(expectedPrimary, spinner.indeterminateTintList?.defaultColor)
+        }
+
+        // Empty list keeps SwipeRefreshLayout visible & enabled and does not claim to scroll up.
+        assertEquals(View.VISIBLE, emptyView.visibility)
+        assertEquals(View.VISIBLE, swipeRefresh.visibility)
+        assertTrue(swipeRefresh.isEnabled)
+        assertFalse(swipeRefresh.canChildScrollUp())
+
+        // Trigger manual refresh via SwipeRefreshLayout's registered refresh listener.
+        val countBeforeSwipe = channelsRequests.get()
+        val listenerField = SwipeRefreshLayout::class.java.getDeclaredField("mListener")
+        listenerField.isAccessible = true
+        val refreshListener =
+            listenerField.get(swipeRefresh) as SwipeRefreshLayout.OnRefreshListener
+        refreshListener.onRefresh()
+        until { channelsRequests.get() > countBeforeSwipe && !model.state.value.loading }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(swipeRefresh.isEnabled)
+
+        // Custom TalkBack refresh action is exposed on SwipeRefreshLayout and triggers refresh.
+        val refreshLabel = activity.getString(R.string.kithwire_refresh)
+        val nodeBeforeAuth = swipeRefresh.createAccessibilityNodeInfo()
+        val refreshAction =
+            nodeBeforeAuth.actionList.firstOrNull { it.label?.toString() == refreshLabel }
+        assertNotNull(
+            "Expected custom TalkBack refresh action on SwipeRefreshLayout",
+            refreshAction,
+        )
+
+        val countBeforeA11y = channelsRequests.get()
+        assertTrue(swipeRefresh.performAccessibilityAction(refreshAction!!.id, null))
+        until { channelsRequests.get() > countBeforeA11y && !model.state.value.loading }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // HTTP 401 -> 4001 unauthorized disables SwipeRefreshLayout and removes the refresh action.
+        statusCode.set(401)
+        fragment.refresh()
+        until {
+            model.client.connectionState.value == ConnectionState.unauthorized &&
+                !swipeRefresh.isEnabled &&
+                emptyView.visibility == View.VISIBLE
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(swipeRefresh.isEnabled)
+        assertEquals(View.VISIBLE, emptyView.visibility)
+        assertEquals(activity.getString(R.string.kithwire_session_ended), emptyView.text.toString())
+        val nodeAfterAuth = swipeRefresh.createAccessibilityNodeInfo()
+        assertNull(nodeAfterAuth.actionList.firstOrNull { it.label?.toString() == refreshLabel })
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun channelRowFocusRingRendersVisiblyInLightAndDarkThemes() {
+        val summary =
+            ChannelSummary(
+                id = channelA,
+                type = "direct",
+                status = "active",
+                participants =
+                    listOf(
+                        Participant("alice", "member", nickname = "Alice"),
+                        Participant("bob", "member", nickname = "Bob"),
+                    ),
+                participantCount = 2,
+                lastActivityAt = "2026-09-19T00:05:00.000Z",
+                lastMessage =
+                    Message(id = 1, channelId = channelA, senderId = "bob", content = "Hello there"),
+            )
+
+        for (theme in listOf(R.style.Theme_Kithwire_Light, R.style.Theme_Kithwire_Dark)) {
+            val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
+            val adapter = ChannelListAdapter("alice")
+            adapter.submitList(listOf(summary))
+            val parent = LinearLayout(context)
+            val holder = adapter.onCreateViewHolder(parent, 0)
+            adapter.onBindViewHolder(holder, 0)
+
+            val width = context.dp(360)
+            holder.itemView.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            val height = holder.itemView.measuredHeight
+            assertTrue(height > 0)
+            holder.itemView.layout(0, 0, width, height)
+
+            val unfocused = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            holder.itemView.draw(Canvas(unfocused))
+
+            assertTrue(holder.itemView.isFocusable)
+            holder.itemView.isFocusableInTouchMode = true
+            assertTrue(holder.itemView.requestFocus())
+            assertTrue(holder.itemView.isFocused)
+            assertTrue(android.R.attr.state_focused in holder.row.drawableState)
+
+            val focused = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            holder.itemView.draw(Canvas(focused))
+
+            assertFalse(
+                "Focused and unfocused row renders must differ for theme $theme",
+                unfocused.sameAs(focused),
+            )
+            val expectedFocusColor = context.kithwireColor(R.attr.kithwire_focus)
+            val topEdgePixel = focused.getPixel(holder.row.width / 2, 0)
+            val leftEdgePixel = focused.getPixel(0, holder.row.height / 2)
+            assertEquals(expectedFocusColor, topEdgePixel)
+            assertEquals(expectedFocusColor, leftEdgePixel)
+            assertFalse(unfocused.getPixel(holder.row.width / 2, 0) == expectedFocusColor)
+        }
+    }
+
+    @Test
+    fun avatarsDistinguishHumanFromDirectAgentAndUnreadPreviewUsesPrimaryTextColor() {
+        val humanDirect =
+            ChannelSummary(
+                id = channelA,
+                type = "direct",
+                status = "active",
+                participants =
+                    listOf(
+                        Participant("alice", "member", nickname = "Alice"),
+                        Participant("bob", "member", nickname = "Bob"),
+                    ),
+                participantCount = 2,
+                lastActivityAt = "2026-09-19T00:05:00.000Z",
+                lastMessage =
+                    Message(
+                        id = 1,
+                        channelId = channelA,
+                        senderId = "bob",
+                        content = "Unread hello",
+                    ),
+                unreadCount = 2,
+            )
+        val agentDirect =
+            ChannelSummary(
+                id = channelB,
+                type = "direct",
+                status = "active",
+                participants =
+                    listOf(
+                        Participant("alice", "member", nickname = "Alice"),
+                        Participant(
+                            "bot-1",
+                            "member",
+                            metadata = obj("agent" to true),
+                            nickname = "Concierge",
+                        ),
+                    ),
+                participantCount = 2,
+                lastActivityAt = "2026-09-19T00:06:00.000Z",
+                lastMessage =
+                    Message(
+                        id = 2,
+                        channelId = channelB,
+                        senderId = "bot-1",
+                        content = "Read reply",
+                    ),
+                unreadCount = 0,
+            )
+        val groupWithAgent =
+            agentDirect.copy(
+                id = "cccccccc-0000-4000-8000-000000000003",
+                type = "group",
+                participants =
+                    agentDirect.participants + Participant("carol", "member", nickname = "Carol"),
+                participantCount = 3,
+            )
+
+        assertFalse(isDirectAgentChannel(humanDirect, "alice"))
+        assertTrue(isDirectAgentChannel(agentDirect, "alice"))
+        assertFalse(isDirectAgentChannel(groupWithAgent, "alice"))
+        val truncatedGroupWithAgent =
+            agentDirect.copy(id = "cccccccc-0000-4000-8000-000000000004", participantCount = 5)
+        assertFalse(isDirectAgentChannel(truncatedGroupWithAgent, "alice"))
+
+        for (theme in listOf(R.style.Theme_Kithwire_Light, R.style.Theme_Kithwire_Dark)) {
+            val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
+            val adapter = ChannelListAdapter("alice")
+            adapter.submitList(listOf(humanDirect, agentDirect, groupWithAgent))
+            val parent = LinearLayout(context)
+
+            val humanHolder = adapter.onCreateViewHolder(parent, 0)
+            adapter.onBindViewHolder(humanHolder, 0)
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_bubbleIncoming),
+                (humanHolder.avatar.background as GradientDrawable).color?.defaultColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_primary),
+                humanHolder.avatar.currentTextColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_text),
+                humanHolder.preview.currentTextColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_bubbleOutgoing),
+                (humanHolder.unreadBadge.background as GradientDrawable).color?.defaultColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_bubbleOutgoingText),
+                humanHolder.unreadBadge.currentTextColor,
+            )
+
+            val agentHolder = adapter.onCreateViewHolder(parent, 0)
+            adapter.onBindViewHolder(agentHolder, 1)
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_text),
+                (agentHolder.avatar.background as GradientDrawable).color?.defaultColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_surface),
+                agentHolder.avatar.currentTextColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_textMuted),
+                agentHolder.preview.currentTextColor,
+            )
+
+            val groupHolder = adapter.onCreateViewHolder(parent, 0)
+            adapter.onBindViewHolder(groupHolder, 2)
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_bubbleIncoming),
+                (groupHolder.avatar.background as GradientDrawable).color?.defaultColor,
+            )
+            assertEquals(
+                context.kithwireColor(R.attr.kithwire_primary),
+                groupHolder.avatar.currentTextColor,
+            )
+        }
+    }
+
+    @Test
+    fun swipeRefreshSpinnerClearsWhenPullOverlapsSilentRefreshWithUnchangedData() {
+        val channelsRequests = AtomicInteger(0)
+        val silentGateStarted = java.util.concurrent.CountDownLatch(1)
+        val releaseSilentGate = java.util.concurrent.CountDownLatch(1)
+        val channelBody =
+            obj(
+                    "channels" to
+                        listOf(
+                            obj(
+                                "id" to channelA,
+                                "type" to "direct",
+                                "status" to "active",
+                                "metadata" to obj("name" to "Alpha"),
+                                "created_at" to "2026-09-19T00:00:00.000Z",
+                                "updated_at" to "2026-09-19T00:00:00.000Z",
+                                "participants" to emptyList<Any>(),
+                                "participant_count" to 2,
+                                "last_activity_at" to "2026-09-19T00:02:00.000Z",
+                                "unread_count" to 0,
+                                "unread_count_capped" to false,
+                            )
+                        ),
+                    "next_cursor" to null,
+                )
+                .toString()
+
+        val wsListener =
+            object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    sockets.add(webSocket)
+                    webSocket.send(
+                        obj(
+                                "type" to "connection.established",
+                                "user_id" to "alice",
+                                "connected_at" to "2026-12-17T10:00:00Z",
+                            )
+                            .toString()
+                    )
+                }
+            }
+        server =
+            MockWebServer().apply {
+                dispatcher =
+                    object : Dispatcher() {
+                        override fun dispatch(request: RecordedRequest): MockResponse {
+                            val path = request.requestUrl!!.encodedPath
+                            if (path == "/ws") {
+                                return MockResponse().withWebSocketUpgrade(wsListener)
+                            }
+                            if (path == "/channels/unread") {
+                                return MockResponse()
+                                    .setBody(
+                                        obj(
+                                                "unread_channels" to 0,
+                                                "unread_messages" to 0,
+                                                "capped" to false,
+                                            )
+                                            .toString()
+                                    )
+                            }
+                            if (path == "/channels") {
+                                val count = channelsRequests.incrementAndGet()
+                                if (count == 2) {
+                                    silentGateStarted.countDown()
+                                    releaseSilentGate.await(
+                                        5,
+                                        java.util.concurrent.TimeUnit.SECONDS,
+                                    )
+                                }
+                                return MockResponse().setBody(channelBody)
+                            }
+                            return MockResponse().setResponseCode(404)
+                        }
+                    }
+                start()
+            }
+
+        KithwireChat.init(
+            RuntimeEnvironment.getApplication(),
+            object : KithwireChatAdapter {
+                override val baseUrl = server!!.url("/").toString()
+                override val userId = "alice"
+
+                override suspend fun tokenProvider() = "token"
+            },
+        )
+        runBlocking { KithwireChat.client.connect("alice") }
+
+        controller = Robolectric.buildActivity(Host::class.java).setup()
+        val activity = controller!!.get()
+        val fragment = KithwireChannelListFragment.Builder().build()
+        activity.supportFragmentManager.beginTransaction().replace(CONTAINER, fragment).commitNow()
+
+        val model = ViewModelProvider(fragment)[ChannelListViewModel::class.java]
+        until { !model.state.value.loading && model.state.value.channels.size == 1 }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val swipeRefresh =
+            fragment
+                .requireView()
+                .findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(
+                    R.id.kithwire_channel_list_swipe_refresh
+                )
+        assertFalse(swipeRefresh.isRefreshing)
+
+        // Trigger a silent refresh (participant.joined for self on an unknown channel) that leaves
+        // the existing channel row unchanged, and hold it in flight.
+        sockets
+            .first()
+            .send(
+                obj(
+                        "type" to "participant.joined",
+                        "channel_id" to channelB,
+                        "user_id" to "alice",
+                        "role" to "member",
+                        "metadata" to obj(),
+                        "joined_at" to "2026-12-17T10:01:00Z",
+                    )
+                    .toString()
+            )
+        assertTrue(silentGateStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+
+        // Simulate SwipeRefreshLayout's real pull behavior: it sets isRefreshing=true before
+        // invoking onRefresh().
+        swipeRefresh.isRefreshing = true
+        val listenerField =
+            androidx.swiperefreshlayout.widget.SwipeRefreshLayout::class
+                .java
+                .getDeclaredField("mListener")
+        listenerField.isAccessible = true
+        val onRefreshListener =
+            listenerField.get(swipeRefresh)
+                as androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener
+        onRefreshListener.onRefresh()
+
+        releaseSilentGate.countDown()
+        until { !swipeRefresh.isRefreshing && !model.state.value.loading }
+        assertFalse(swipeRefresh.isRefreshing)
     }
 
     private companion object {
