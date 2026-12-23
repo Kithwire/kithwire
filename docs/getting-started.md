@@ -182,7 +182,7 @@ export function ChatScreen(props: {
 ### Native Swift and Kotlin
 
 - **iOS (UIKit / SwiftUI):** Add the repository as a Swift Package and select `KithwireChatUI`. Then present `KithwireChannelViewController(client:channelId:)` or `KithwireChannelView`. See [iOS integration](ios-integration.md).
-- **Android (Views / Compose):** Add `io.github.kithwire:chat-ui:0.3.0` (or `chat-ui-compose:0.3.0`) from Maven Central, then host `KithwireChannelFragment.Builder(channelId).build()` or `KithwireChannelScreen`. See [Android integration](android-integration.md).
+- **Android (Views / Compose):** Add `io.github.kithwire:chat-ui:0.3.1` (or `chat-ui-compose:0.3.1`) from Maven Central, then host `KithwireChannelFragment.Builder(channelId).build()` or `KithwireChannelScreen`. See [Android integration](android-integration.md).
 - **Native samples:** Before you build a sample, run `pnpm seed`, then `node scripts/native/prepare-samples.mjs`.
 
 > **Token and transport behavior:** The client calls `getToken` once for each signed-in user. It asks for a new token only if the gateway rejects the token or the user changes. WebSocket authentication uses the `Sec-WebSocket-Protocol` header, never a query string. Outside `localhost`, use HTTPS and WSS.
