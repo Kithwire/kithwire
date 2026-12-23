@@ -387,10 +387,10 @@
       bubble.layer.cornerRadius = theme.radius.bubble
       bubble.layoutMargins = UIEdgeInsets(
         top: 10, left: theme.spacing.md, bottom: 10, right: theme.spacing.md)
-      bodyLabel.font = theme.bodyFont
-      detailLabel.font = theme.captionFont
-      senderLabel.font = theme.captionFont
-      dateLabel.font = theme.captionFont
+      bodyLabel.font = theme.bodyReaderFont
+      detailLabel.font = theme.captionReaderFont
+      senderLabel.font = theme.captionReaderFont
+      dateLabel.font = theme.captionReaderFont
       dateLabel.textColor = theme.palette.textMuted
       senderLabel.textColor = theme.palette.textMuted
       bodyLabel.textColor = own ? theme.palette.bubbleOutgoingText : theme.palette.text
@@ -404,7 +404,7 @@
       if system {
         bubble.backgroundColor = .clear
         bodyLabel.textColor = theme.palette.textMuted
-        bodyLabel.font = theme.captionFont
+        bodyLabel.font = theme.captionReaderFont
       }
       bodyLabel.textAlignment = system ? .center : .natural
       let replyPrefix: String
@@ -440,7 +440,7 @@
             // Beside Markdown, which names its fonts, the label's own no longer applies.
             if senderIsAgent {
               quoted.addAttributes(
-                [.font: theme.bodyFont, .foregroundColor: theme.palette.text],
+                [.font: theme.bodyReaderFont, .foregroundColor: theme.palette.text],
                 range: NSRange(location: 0, length: quoted.length))
             }
             quoted.append(content)

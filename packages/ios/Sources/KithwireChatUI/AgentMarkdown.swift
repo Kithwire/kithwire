@@ -110,7 +110,7 @@
         {
           font = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits)
         } else {
-          font = theme.bodyFont
+          font = theme.bodyReaderFont
         }
       }
 
@@ -137,7 +137,9 @@
         if bold { traits.insert(.traitBold) }
         if italic { traits.insert(.traitItalic) }
         guard let descriptor = font.fontDescriptor.withSymbolicTraits(traits) else {
-          return font.withSize(size)
+          // A host's font may come without an italic; its bold still counts.
+          return italic
+            ? self.font(bold: bold, italic: false, code: false, scale: scale) : font.withSize(size)
         }
         return UIFont(descriptor: descriptor, size: size)
       }
@@ -181,11 +183,15 @@
         }
         // An Agent breaks a line where it wants one, as people do in chat.
         if inline.contains(.softBreak) || inline.contains(.lineBreak) { written = "\n" }
+        let italic = inline.contains(.emphasized)
+        let font = style.font(bold: bold, italic: italic, code: code, scale: scale)
         var attributes: [NSAttributedString.Key: Any] = [
-          .font: style.font(
-            bold: bold, italic: inline.contains(.emphasized), code: code, scale: scale),
+          .font: font,
           .foregroundColor: quoted ? style.palette.textMuted : style.palette.text,
         ]
+        if italic, !code, !font.fontDescriptor.symbolicTraits.contains(.traitItalic) {
+          attributes[.obliqueness] = 0.2
+        }
         if code {
           attributes[.kithwireCode] = true
           attributes[.backgroundColor] = style.palette.surface

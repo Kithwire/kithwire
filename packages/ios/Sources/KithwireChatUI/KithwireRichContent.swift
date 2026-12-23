@@ -19,6 +19,7 @@
   func kithwireScaledFont(
     _ font: UIFont, textStyle: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection
   ) -> UIFont {
+    if font.kithwireIsScaled { return font }
     if traitCollection.preferredContentSizeCategory == .unspecified {
       if font.fontDescriptor.object(forKey: .textStyle) != nil {
         return font
@@ -32,13 +33,36 @@
       for: font, compatibleWith: traitCollection)
   }
 
+  extension UIFont {
+    /// Whether `UIFontMetrics` made this font. It refuses, with an exception, to scale one twice,
+    /// and nothing but equality tells such a font from a plain one.
+    fileprivate var kithwireIsScaled: Bool {
+      fontDescriptor.object(forKey: .textStyle) == nil
+        && self != UIFont(descriptor: fontDescriptor, size: pointSize)
+    }
+  }
+
+  extension KithwireTheme {
+    /// `font` for a label that adjusts to the text size: a host's own font grows with it too, as
+    /// the system's text styles do by themselves.
+    func readerFont(_ font: UIFont, _ textStyle: UIFont.TextStyle) -> UIFont {
+      guard font.fontDescriptor.object(forKey: .textStyle) == nil, !font.kithwireIsScaled else {
+        return font
+      }
+      return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
+    }
+    var bodyReaderFont: UIFont { readerFont(bodyFont, .body) }
+    var captionReaderFont: UIFont { readerFont(captionFont, .caption1) }
+    var titleReaderFont: UIFont { readerFont(titleFont, .headline) }
+  }
+
   @MainActor func kithwireLabel(
     _ text: String, theme: KithwireTheme, caption: Bool = false,
     lineBreakMode: NSLineBreakMode = .byWordWrapping
   ) -> UILabel {
     let label = UILabel()
     label.numberOfLines = 0
-    label.font = caption ? theme.captionFont : theme.bodyFont
+    label.font = caption ? theme.captionReaderFont : theme.bodyReaderFont
     label.textColor = caption ? theme.palette.textMuted : theme.palette.text
     label.lineBreakMode = lineBreakMode
     label.lineBreakStrategy = []
@@ -73,8 +97,11 @@
     config.titleLineBreakMode = .byWordWrapping
     button.configuration = config
     let palette = theme.palette
+    let bodyFont = theme.bodyFont
     button.configurationUpdateHandler = { button in
       guard var config = button.configuration else { return }
+      let font = kithwireScaledFont(
+        bodyFont, textStyle: .body, compatibleWith: button.traitCollection)
       let activeCard = role != .standard && button.isEnabled
       let filled = role == .primaryAction && button.isEnabled
       let fill = filled ? palette.action : palette.bubbleIncoming
@@ -95,6 +122,7 @@
       config.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
       config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
         var attributes = $0
+        attributes.font = font
         attributes.foregroundColor = ink
         return attributes
       }
@@ -142,7 +170,7 @@
       heightConstraint.isActive = true
       preview.isAccessibilityElement = true
       preview.accessibilityLabel = strings.imagePreview
-      status.font = theme.captionFont
+      status.font = theme.captionReaderFont
       status.adjustsFontForContentSizeCategory = true
       status.textColor = theme.palette.textMuted
       status.textAlignment = .center
@@ -378,7 +406,7 @@
           ? meta["title"]!.string
           : (link ? strings.link : actionable ? strings.actionRequired : strings.unsupportedCard),
         theme: theme)
-      heading.font = theme.titleFont
+      heading.font = theme.titleReaderFont
       let body = meta[link ? "description" : "body"]?.string ?? message.content
       let bodyLabel = body.isEmpty ? nil : kithwireLabel(body, theme: theme)
       self.headingLabel = heading

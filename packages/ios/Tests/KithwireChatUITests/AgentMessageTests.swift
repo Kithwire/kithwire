@@ -112,6 +112,43 @@
       }
     }
 
+    @MainActor func testAHostsOwnFontIsUsedThroughoutAndGrowsWithTheTextSize() {
+      let own = UIFont(name: "Avenir-Book", size: 16)!
+      let large = UITraitCollection(preferredContentSizeCategory: .accessibilityLarge)
+      var theme = KithwireTheme.standard()
+      theme.bodyFont = own
+      let screen = show([])
+      screen.theme = theme
+      XCTAssertEqual(screen.input.textField.font?.familyName, own.familyName)
+      XCTAssertEqual(kithwireLabel("text", theme: theme).font.familyName, own.familyName)
+      XCTAssertNotEqual(theme.readerFont(own, .body), own)
+      XCTAssertGreaterThan(
+        kithwireScaledFont(own, textStyle: .body, compatibleWith: large).pointSize, 16)
+      // One the host has scaled itself is left as it is: UIKit refuses to scale it again.
+      let scaled = UIFontMetrics(forTextStyle: .body).scaledFont(for: own, compatibleWith: large)
+      XCTAssertEqual(theme.readerFont(scaled, .body), scaled)
+      XCTAssertEqual(kithwireScaledFont(scaled, textStyle: .body, compatibleWith: large), scaled)
+      let replies = SuggestedRepliesView(replies: ["Yes"], theme: theme) { _ in }
+      let button = replies.arrangedSubviews[0] as! UIButton
+      let title = button.configuration?.titleTextAttributesTransformer?(AttributeContainer())
+      XCTAssertEqual(title?.uiKit.font?.familyName, own.familyName)
+    }
+
+    func testAFontWithoutAnItalicKeepsItsBoldAndIsSlanted() {
+      var theme = KithwireTheme.standard()
+      theme.bodyFont = UIFont(name: "MarkerFelt-Thin", size: 16)!
+      let text = AgentMarkdown.render("***now*** *soon* later", theme: theme)
+      func slant(_ words: String) -> Any? {
+        text.attribute(
+          .obliqueness, at: (text.string as NSString).range(of: words).location,
+          effectiveRange: nil)
+      }
+      XCTAssertTrue(fonts(text, of: "now").fontDescriptor.symbolicTraits.contains(.traitBold))
+      XCTAssertNotNil(slant("now"))
+      XCTAssertNotNil(slant("soon"))
+      XCTAssertNil(slant("later"))
+    }
+
     func testAQuoteAndTheTextAfterItStandApart() {
       XCTAssertEqual(
         render("Before\n\n> quoted\n\nAfter").string, "Before\n\nquoted\n\nAfter")

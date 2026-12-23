@@ -161,7 +161,7 @@
       notice.isLayoutMarginsRelativeArrangement = true
       notice.layoutMargins = UIEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
       noticeLabel.numberOfLines = 0
-      noticeLabel.font = theme.captionFont
+      noticeLabel.font = theme.captionReaderFont
       noticeLabel.adjustsFontForContentSizeCategory = true
       notice.addArrangedSubview(noticeLabel)
       noticeButtons.spacing = 8
@@ -1424,13 +1424,14 @@
       jump.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
       newMessages.configuration = jump
       newMessages.setTitle(strings.newMessages, for: .normal)
+      input.textField.font = theme.bodyReaderFont
       input.textField.attributedPlaceholder = NSAttributedString(
         string: strings.placeholder, attributes: [.foregroundColor: theme.palette.textMuted])
       updateSendState()
       input.modeRow.backgroundColor = theme.palette.bubbleIncoming
       input.modeRow.layer.cornerRadius = theme.radius.control
       input.modeLabel.textColor = theme.palette.textMuted
-      input.modeLabel.font = theme.captionFont
+      input.modeLabel.font = theme.captionReaderFont
       input.textField.textColor = theme.palette.text
       empty.label.text =
         client.connectionState == .unauthorized ? strings.sessionEnded : strings.empty
