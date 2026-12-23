@@ -87,8 +87,12 @@ The last check before a Webhook delivery leaves the gateway. The claim must stil
 _Avoid_: Claim time (the claim comes earlier)
 
 **Offline push**:
-An alert that a product sends to the device of a member who was offline when a Message arrived. Kithwire does not send it. Instead, `message.new` lists the offline members, and the product sends the push.
-_Avoid_: Push notification service, push delivery (Kithwire delivers webhooks, not pushes)
+An alert on the devices of a member who was offline when a Message arrived. Kithwire sends it through the Firebase project of the Application. A product can also send it from its own server, because `message.new` lists the offline members.
+_Avoid_: Webhook delivery (that goes to a server), Notification alone (that is the Postgres NOTIFY)
+
+**Push device**:
+One installed app that a User registered for Offline push. Its Firebase registration token identifies it, and it belongs to the User who registered it last.
+_Avoid_: Subscriber, endpoint, client
 
 **Content read**:
 Any read of Message bodies or an attachment through the Admin API, by an Operator or an API key. It needs the `messages.read` permission. The server, never the client, records who read which Channel.

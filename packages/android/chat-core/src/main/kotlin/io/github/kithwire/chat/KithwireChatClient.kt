@@ -529,6 +529,20 @@ class KithwireChatClient(
         params: UnreadSummaryParams = UnreadSummaryParams()
     ): UnreadSummary = http.getUnreadSummary(params)
 
+    /**
+     * Has new Messages pushed to this device while the User has no open connection
+     * (docs/push-notifications.md). [token] is the app's Firebase registration token. Call it after
+     * every sign-in and from `onNewToken`: the device then belongs to the signed-in User alone.
+     */
+    suspend fun registerPushDevice(token: String) {
+        http.request("POST", "push/devices", obj("token" to token, "platform" to "android"))
+    }
+
+    /** Call it before the User is signed out, while the session still works. */
+    suspend fun unregisterPushDevice(token: String) {
+        http.request("POST", "push/devices/unregister", obj("token" to token))
+    }
+
     suspend fun getChannel(id: String) = Channel.fromWire(http.request("GET", "channels/$id"))
 
     suspend fun createChannel(

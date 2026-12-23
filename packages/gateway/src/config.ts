@@ -72,6 +72,9 @@ export interface Config {
   webhookConcurrency: number;
   // How long a delivery's row is kept, whatever became of it.
   webhookRetentionDays: number;
+  // Google's endpoints for access tokens and pushes (push/fcm-client.ts). Not
+  // an environment variable: only tests point them elsewhere.
+  pushEndpoints: { readonly tokenUrl: string; readonly fcmUrl: string };
   // Notifications a listener consumer may fall behind by before the oldest
   // unconsumed ones are kept and newer ones dropped (and their recipients told
   // to resync).
@@ -164,6 +167,7 @@ export const CONFIG_DEFAULTS: Pick<
   | "webhookTimeoutMs"
   | "webhookConcurrency"
   | "webhookRetentionDays"
+  | "pushEndpoints"
 > = {
   authorizationSnapshots: "on",
   authorizationSnapshotChannels: 30_000,
@@ -210,6 +214,10 @@ export const CONFIG_DEFAULTS: Pick<
   webhookTimeoutMs: 10_000,
   webhookConcurrency: 16,
   webhookRetentionDays: 7,
+  pushEndpoints: {
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    fcmUrl: "https://fcm.googleapis.com",
+  },
 };
 
 const DEVELOPMENT_S3_CREDENTIAL = "rustfsadmin";
@@ -672,6 +680,7 @@ export const loadConfig: Effect.Effect<Config, EnvConfig.ConfigError> =
       ...(yield* limitSettings),
       ...(yield* listenerSettings),
       ...(yield* webhookSettings(production)),
+      pushEndpoints: CONFIG_DEFAULTS.pushEndpoints,
       corsOrigins: yield* corsOrigins(production),
       console: yield* consoleSettings(production),
     };

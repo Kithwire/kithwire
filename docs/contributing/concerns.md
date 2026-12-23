@@ -36,7 +36,14 @@ This page records the limits, trade-offs, and deferred work in the Kithwire gate
 
 - **At-least-once, best-effort order:** A receiver can get the same event more than once, and order within a channel is best effort. `offline_user_ids` lists the users who have no socket on the gateway that delivers the event. The list is exact with one gateway. With more than one, it can include users who are online elsewhere.
 - **Application-scoped endpoints:** An endpoint subscribes to a full Application, with no filter by channel or agent. Each claim cycle polls every enabled endpoint once, which costs ~2 DB queries/s per idle gateway. This design fits hundreds of endpoints, not thousands.
-- **Secret rotation & IPv6:** A rolled webhook secret signs the next request immediately, so verifiers must accept the old and new secrets for a short time. Before you retire a session signing key, reseal the webhook secrets with `pnpm webhooks:secrets`. SSRF validation refuses NAT64 addresses.
+- **Secret rotation & IPv6:** A rolled webhook secret signs the next request immediately, so verifiers must accept the old and new secrets for a short time. Before you retire a session signing key, reseal the webhook secrets and Firebase private keys with `pnpm webhooks:secrets`. SSRF validation refuses NAT64 addresses.
+
+## Push notifications
+
+- **Offline means no socket on this gateway:** With more than one gateway, a User who is connected elsewhere also gets a push. An app that stays connected in the background gets none, so the host app must disconnect. No SDK does this automatically.
+- **No history:** A push row leaves the database when Firebase accepts it, when no attempt is left, or after 1 hour. Operators see only the last success and the last error of each Application.
+- **Firebase only:** The gateway has no direct APNs or Web Push transport. iOS needs the Firebase SDK in the app and an APNs key in the Firebase project.
+- **Not tested against live FCM:** The suites use a fake Firebase (`test/helpers/fake-firebase.ts`).
 
 ## Admin Console, Auth & Deployment
 

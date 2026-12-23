@@ -129,7 +129,7 @@ Four global topics stay open for the life of the gateway, not per socket:
    - The gateway encodes a frame once, on its first write, and all recipients share that `EncodedFrame` (`Connection.sendEncoded`). A recipient gets its own encoding only when it needs a different frame, such as the join it missed in place of `participant.updated`.
    - If a recipient still misses a persisted frame, its socket closes with 1011 and reason `sync:<channelId>`, so that its client syncs the channel. This includes recipients whose authorization is unreadable.
    - `StateDeliveryRecovery`, over the pure `RecoveryBook`, keeps and retries state frames (participant, read, typing, presence). The gateway drops a transient frame and logs it.
-   - Fan-out does not handle members without a socket. Products learn of the message from its `message.new` webhook, where the delivering gateway fills `offline_user_ids` (see Webhooks below).
+   - Fan-out does not handle members without a socket. The push worker notifies their devices, and products learn of the message from its `message.new` webhook, where the delivering gateway fills `offline_user_ids` (see Webhooks and Push notifications below).
 
 ### Webhooks
 
@@ -171,6 +171,19 @@ Products learn about activity through signed, durable webhooks. No part of this 
    - It counts `kithwire_webhook_secrets_unrotated` after the reseal pass. The reseal is a compare-and-set, so a secret that another gateway seals under an old key in that time keeps the gauge above zero.
 
 `rest/api/admin-webhooks-api.ts` declares the Admin API for endpoints (`webhooks.manage`). In `admin-webhook-handlers.ts`, only an actor that also holds `messages.read` can keep or turn on `include_content`. The handlers audit each successful create, update, roll, delete, and redeliver, with the endpoint, destination host, content flag, and enabled state. A create locks the Application row, so the 20-endpoint limit holds under concurrency. The list returns every endpoint.
+
+### Push notifications
+
+The push path has the same shape as the webhook path, in tables of its own.
+
+1. **Record.** The outbox claim statement inserts one `push_events` row for each new message of an Application whose push is on, unless its metadata has `push: false`. The row names the message and copies no content.
+2. **Expand.** The worker of each gateway (`push/delivery-worker.ts`) waits for `PushWake`, or for a jittered poll of 500–1000 ms. It replaces each event with one `push_deliveries` row per device. The devices are those of members who can read the channel, have not read the message, and have no socket on this gateway.
+3. **Claim.** A claim takes due rows with `FOR UPDATE SKIP LOCKED`, sets a new token, and a lease of 30 s. It joins the message, the device, and the credentials again. Thus an edit, a deletion, a read, a revoked session, or a change of the configuration before the claim takes effect.
+4. **Send.** `push/notification.ts` builds the text and the FCM message. `FcmClient` signs the OAuth assertion with the service account, and sends to the endpoints in `Config.pushEndpoints`. It ignores the `token_uri` of the uploaded file, so an Operator cannot send the assertion elsewhere.
+5. **Outcome.** An accepted push leaves the table. A failure sets the next attempt (10 s, doubled, or `Retry-After`), up to 6 attempts. `UNREGISTERED` deletes the device.
+6. **Maintenance.** Every 30 s, the worker removes pushes older than 1 h, reseals credentials under the active signing key, and reads the gauges.
+
+`auth/sealed-secrets.ts` and `auth/secret-rotation.ts` hold the AES-256-GCM sealing and resealing that webhook secrets and push credentials share.
 
 ### WebSocket heartbeat
 
@@ -309,7 +322,7 @@ Each numbered sweep flushes the snapshots and marks invalid principals. Only the
 | `decodeServerFrame` | `packages/core/src/protocol/decode-server-frame.ts`, `server-frame-shapes.ts` | Validates each server frame against its shape, a mapped type over `ServerFrame`. Never throws. Returns `FrameDecodeError` with `not_json`, `unknown_type`, or `malformed` |
 | Message collection | `packages/core/src/collection/` | `messageReducer`, `createChannelMessages`, and `createChannelStreams` |
 | `gatewayProgram` | `packages/gateway/src/gateway-program.ts` | The full gateway as one layer, where layer order is shutdown order. `index.ts` starts it in production, and `startGateway` (`gateway.ts`) starts it in tests |
-| `RestApi` | `packages/gateway/src/rest/api/api.ts` | An `HttpApi` of 14 groups: seven for the Admin API (deployment, admin, application, directory, content, API keys, webhooks), six for clients, and one for the system. `openapi.json` comes from it |
+| `RestApi` | `packages/gateway/src/rest/api/api.ts` | An `HttpApi` of 16 groups: eight for the Admin API (deployment, admin, application, directory, content, API keys, webhooks, push), seven for clients, and one for the system. `openapi.json` comes from it |
 | `Authorization`, `Authentication`, `CurrentUser`, `GrantedCapabilities` | `packages/gateway/src/rest/api/authorization.ts`, `rest/server/authorization-layer.ts` | The client middleware. Authorizes each request once, from its decoded route |
 | `AdminAuthorization`, `DeploymentAuthorization` | `packages/gateway/src/rest/api/admin-authorization.ts`, `rest/server/admin-authorization-layer.ts`, `admin-actor.ts`, `admin-request.ts`, `admin-audit.ts` | The Admin API middleware. Resolves one actor (API key or Console session), finds the action in `ADMIN_ENDPOINT_ACTIONS`, runs `adminDecision`, and audits the result |
 | `adminDecision`, action catalog | `packages/gateway/src/auth/admin-access.ts`, `admin-actions.ts` | `AdminActor` (`ApiKeyActor` \| `OperatorActor`), `KEY_GRANTABLE_ACTIONS`, the owner-only actions, and the actions of each role |
@@ -342,6 +355,7 @@ Each numbered sweep flushes the snapshots and marks invalid principals. Only the
 | `Presence` | `packages/gateway/src/presence/presence.ts` | Marks a user online immediately, and offline after `WS_HEARTBEAT_MS` (30 s) without a reconnect. Uses one `FiberMap` fiber per user |
 | `UserProfiles` | `packages/gateway/src/user-profile/user-profiles.ts` | Reads profiles from the stored Kithwire users (`IdentityRepository`). A missing user is a defect |
 | `WebhookDelivery`, webhook worker and maintenance | `packages/gateway/src/webhooks/delivery.ts`, `delivery-worker.ts` | Expands events, hands off and sends each delivery, and settles it by claim token, inside `WEBHOOK_CONCURRENCY` (a quarter per endpoint). Every 30 s, expires, prunes, reseals, and reads the gauges |
+| `FcmClient`, push delivery, worker and maintenance | `packages/gateway/src/push/fcm-client.ts`, `delivery.ts`, `delivery-worker.ts` | Caches one access token per Application and credential generation. Expands recorded messages into one push per device, sends at most 32 at a time, and settles each by claim token |
 | `WebhookDestinations`, `WebhookTransport` | `packages/gateway/src/webhooks/destination.ts`, `transport.ts` | Apply the SSRF rules, one public table and one optional private table, at configuration and at delivery. POST to the pinned addresses and follow no redirect |
 | `OfflineQueue` | `packages/core/src/queue/offline-queue.ts` | A FIFO queue of `message.send` frames in `CacheStorage`. Removes a frame only after it is sent, and expires a send past the stale threshold |
 | `createPubSub` | `packages/core/src/pubsub/index.ts` | A generic, typed event bus. Isolates subscribers and sends their failures to the injected `reportError` |

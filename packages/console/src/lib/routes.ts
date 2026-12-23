@@ -5,6 +5,7 @@ export type Section =
   | "application"
   | "api-keys"
   | "webhooks"
+  | "push"
   | "users"
   | "channels"
   | "conversation"
@@ -45,6 +46,7 @@ const KNOWN_CONSOLE_PATHS: ReadonlySet<string> = new Set([
   "/application/",
   "/api-keys/",
   "/webhooks/",
+  "/push/",
   "/users/",
   "/channels/",
   "/conversation/",

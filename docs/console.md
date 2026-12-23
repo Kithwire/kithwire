@@ -82,6 +82,7 @@ A backend authenticates to `/admin/v1` with `Authorization: Bearer kithwire_sk_�
 | `policy.write` | Replace the Application policy |
 | `api_keys.manage` | List, create, update, roll, and revoke API keys |
 | `webhooks.manage` | Manage webhook endpoints, secrets, and redeliveries (`include_content` also needs `messages.read`) |
+| `push.manage` | Manage the Firebase credentials for push, and send test notifications (`include_content` also needs `messages.read`) |
 | `users.read` / `users.write` | List and view Users and sessions. Create, update, and disable Users |
 | `users.rate_limits` | Set the `rate_limit_multiplier` of a User (also needs `users.write`) |
 | `sessions.issue` / `sessions.revoke` | Issue User session tokens. Revoke one or all sessions |
@@ -99,6 +100,12 @@ A typical product backend needs `users.write`, `sessions.issue`, `sessions.revok
 Managers find webhooks under Application → **Webhooks** (`webhooks.manage`). There they create endpoints, turn delivery on or off, inspect deliveries (`Pending`, `Delivered`, `Failed`), and send a delivery again. The Console shows each signing secret once.
 
 To turn on **Include Message content**, you also need `content_read`. The gateway audits every change. For signature verification and the SSRF rules for destinations, see [Webhooks](webhooks.md).
+
+## Push notifications in the Console
+
+Managers find push under Application → **Push notifications** (`push.manage`). There they save the Firebase service account of the Application, turn push on or off, see the last error, and send a test notification to a User. The Console never shows the private key again.
+
+To show Message text and names in notifications, you also need `content_read`. The gateway audits every change. For the full setup, see [Push notifications](push-notifications.md).
 
 ## Configuration
 

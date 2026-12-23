@@ -10,6 +10,7 @@ import {
   DeploymentAuthorizationLayer,
 } from "./admin-authorization-layer";
 import { DeploymentHandlers } from "./admin-deployment-handlers";
+import { PushHandlers } from "./admin-push-handlers";
 import { WebhookHandlers } from "./admin-webhook-handlers";
 import { OperatorAuthRoute } from "./operator-auth-route";
 import { ConsoleRoute } from "./console-route";
@@ -27,6 +28,7 @@ import { ChannelsHandlers } from "./channels-handlers";
 import { CorsLayer } from "./cors";
 import { ErrorResponsesLayer } from "./error-responses";
 import { MessagesHandlers } from "./messages-handlers";
+import { PushDevicesHandlers } from "./push-devices-handlers";
 import { ReadReceiptsHandlers } from "./read-receipts-handlers";
 import { SearchHandlers } from "./search-handlers";
 import { SystemHandlers } from "./system-handlers";
@@ -42,12 +44,14 @@ const handlers = Layer.mergeAll(
   ContentHandlers,
   ApiKeyHandlers,
   WebhookHandlers,
+  PushHandlers,
   SessionHandlers,
   ChannelsHandlers,
   MessagesHandlers,
   UploadsHandlers,
   SearchHandlers,
   ReadReceiptsHandlers,
+  PushDevicesHandlers,
   SystemHandlers,
 ).pipe(
   Layer.provideMerge(

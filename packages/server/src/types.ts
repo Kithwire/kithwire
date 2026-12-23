@@ -298,6 +298,7 @@ export type ApiKeyGrant =
   | "policy.write"
   | "api_keys.manage"
   | "webhooks.manage"
+  | "push.manage"
   | "users.read"
   | "users.write"
   | "users.rate_limits"
@@ -344,6 +345,58 @@ export type ApiKeyChanges = AtLeastOne<{
   name: string;
   grants: readonly ApiKeyGrant[];
 }>;
+
+export type PushPlatform = "android" | "ios" | "web";
+
+/** An Application's push configuration: which service account sends, never its key. */
+export interface PushConfig {
+  projectId: string;
+  clientEmail: string;
+  enabled: boolean;
+  /**
+   * Whether notifications carry Message text and the names of Channels and
+   * senders; without it they say only that there is a new Message.
+   */
+  includeContent: boolean;
+  /** `operator:<id>` or `api_key:<id>`. */
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** When Firebase last accepted a push, to within a minute. */
+  lastSentAt: string | null;
+  /** Why the last failed push failed; null once a later one is accepted. */
+  lastError: string | null;
+  lastErrorAt: string | null;
+}
+
+export interface PushStatus {
+  /** Null until credentials are saved. */
+  config: PushConfig | null;
+  /** The registered devices of the Application's Users. */
+  devices: number;
+}
+
+/** At least one field; absent ones are kept. */
+export type PushChanges = AtLeastOne<{
+  /**
+   * The text of the service account key file that Firebase downloads.
+   * Required to configure push for the first time.
+   */
+  serviceAccount: string;
+  /** Default true. */
+  enabled: boolean;
+  /** Default false; true needs `messages.read` as well as `push.manage`. */
+  includeContent: boolean;
+}>;
+
+/** One entry for each device of the User, newest first. */
+export interface PushTestResult {
+  devices: {
+    platform: PushPlatform;
+    /** Null when Firebase accepted the notification. */
+    error: string | null;
+  }[];
+}
 
 /** What a webhook endpoint can subscribe to (docs/webhooks.md lists each payload). */
 export type WebhookEventType =

@@ -38,6 +38,7 @@ import type {
   StreamUpdate,
 } from "../types/stream";
 import type { CardActionEvent } from "../types/card";
+import type { PushDevice } from "../push/push-payload";
 
 /** Subset of ChatClient the SDKs' useUpload hooks need. */
 export interface UploadCapableClient {
@@ -114,6 +115,16 @@ export interface ChatClient extends UploadCapableClient {
   getReadReceipts(
     channelId: string,
   ): Promise<Array<{ userId: string; lastReadMsgId: number }>>;
+
+  // Offline push (docs/push-notifications.md)
+  /**
+   * Has new messages pushed to this device while the user has no open
+   * connection. Call it after every sign-in and whenever Firebase replaces
+   * the token; the device then belongs to the signed-in user alone.
+   */
+  registerPushDevice(device: PushDevice): Promise<void>;
+  /** Call it before signing the user out, while the session still works. */
+  unregisterPushDevice(token: string): Promise<void>;
 
   // Typing (ephemeral, fire-and-forget; dropped when not connected)
   startTyping(channelId: string): void;

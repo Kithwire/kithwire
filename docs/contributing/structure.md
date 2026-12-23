@@ -55,9 +55,9 @@ kithwire/                                  # Monorepo root
 │   │       └── index.ts                # Package public API
 │   │
 │   ├── gateway/                        # @kithwire/gateway — HttpApi REST, /ws, PgListener fan-out, repositories (Effect)
-│   │   ├── sql/                        # 001 schema, 002 NOTIFY triggers, 003 indexes, 004/005 message.updated trigger (8KB guard), 006 applications/users/sessions/policy + kithwire_membership/kithwire_auth/kithwire_control, 007 client_msg_id per sender + attachments index, 008 no default application, 009 indexed search vector, 010 durable message outbox, 011 dispatch watermarks, 012 shard cutover, 013 api_keys + audit actors (drops service_nonces), 014 Operators (Better Auth tables, operator_roles), 015 channel_activity, 016 Admin list indexes, 017 webhooks, 018 upload_reservations, 019 users.rate_limit_multiplier (check NOT VALID) + kithwire_users, 020 validates that check, 021 participant change marks, membership activations + membership_deletion_watermark
+│   │   ├── sql/                        # 001 schema, 002 NOTIFY triggers, 003 indexes, 004/005 message.updated trigger (8KB guard), 006 applications/users/sessions/policy + kithwire_membership/kithwire_auth/kithwire_control, 007 client_msg_id per sender + attachments index, 008 no default application, 009 indexed search vector, 010 durable message outbox, 011 dispatch watermarks, 012 shard cutover, 013 api_keys + audit actors (drops service_nonces), 014 Operators (Better Auth tables, operator_roles), 015 channel_activity, 016 Admin list indexes, 017 webhooks, 018 upload_reservations, 019 users.rate_limit_multiplier (check NOT VALID) + kithwire_users, 020 validates that check, 021 participant change marks, membership activations + membership_deletion_watermark, 022 inbox indexes, 023 push notifications
 │   │   ├── openapi.json                # Generated from RestApi (pnpm openapi:generate; checked in CI)
-│   │   ├── scripts/                    # migrate.ts, gateway-role.ts (pnpm db:gateway-role: the gateway's DML-only Postgres role), app-create.ts, apikey-create.ts (pnpm apikey:create, --roll), operator-reset-password.ts, webhook-secrets.ts (pnpm webhooks:secrets, --reseal), auth-decoders.ts (for root scripts), openapi.ts, schemathesis/ (run.ts, hooks.py)
+│   │   ├── scripts/                    # migrate.ts, gateway-role.ts (pnpm db:gateway-role: the gateway's DML-only Postgres role), app-create.ts, apikey-create.ts (pnpm apikey:create, --roll), operator-reset-password.ts, webhook-secrets.ts (pnpm webhooks:secrets, --reseal; Firebase private keys too), auth-decoders.ts (for root scripts), openapi.ts, schemathesis/ (run.ts, hooks.py)
 │   │   ├── src/
 │   │   │   ├── index.ts                # Process edge: .env, loadConfig, Layer.launch(gatewayProgram) under NodeRuntime.runMain
 │   │   │   ├── gateway-program.ts      # The whole gateway as one layer; layer order is shutdown order
@@ -86,6 +86,7 @@ kithwire/                                  # Monorepo root
 │   │   │   │   ├── api-keys.ts, api-key-queries.ts # ApiKeyRepository
 │   │   │   │   ├── applications.ts     # ApplicationRepository (Admin create, read, settings)
 │   │   │   │   ├── webhook-endpoints.ts, webhook-deliveries.ts # Webhook endpoints (sealed secrets, subscription boundary) and delivery intent/history (expand, claim, handoff, outcome, expire, prune)
+│   │   │   │   ├── push-configs.ts, push-devices.ts, push-deliveries.ts # Firebase credentials (sealed), registered devices, and pushes owed (expand, claim, finish, retry, expire)
 │   │   │   │   ├── operators.ts, operator-queries.ts # OperatorRepository (Operators, roles, owner)
 │   │   │   │   ├── admin-users.ts, admin-channels.ts, keyset-page.ts # Admin directory lists (channels by channel_activity)
 │   │   │   │   ├── sessions.ts         # SessionRepository
@@ -106,6 +107,7 @@ kithwire/                                  # Monorepo root
 │   │   │   │   └── membership-order.ts # MembershipOrder — ingress sequence, recovery barriers, reconnect floor, per-membership lock
 │   │   │   ├── observability/          # metrics.ts (Metrics, registerGauge, countFrame), json-logger.ts, request-context.ts, failure-cause.ts
 │   │   │   ├── presence/presence.ts    # Presence — online at once, offline after the grace
+│   │   │   ├── push/                   # credentials.ts (service account, sealing), notification.ts (text, FCM message), fcm-client.ts (FcmClient: access tokens, send), delivery.ts, delivery-worker.ts, wake.ts
 │   │   │   ├── rate-limit/             # limiter.ts (GcraLimiter), rate-limiters.ts (RateLimiters), user-rate-limits.ts (per-user multipliers)
 │   │   │   ├── rest/
 │   │   │   │   ├── api/                # api.ts (RestApi), one *-api.ts group per area (admin-*-api.ts for /admin/v1), authorization.ts, admin-authorization.ts, admin-pages.ts, rest-errors.ts, wire-schemas.ts, request-of.ts
@@ -138,7 +140,7 @@ kithwire/                                  # Monorepo root
 │   │       ├── fuzz/                   # frames.fuzz, rest.fuzz (every run); *.nightly.fuzz (chaos, raw framing, handshake, model; FUZZ_NIGHTLY=1); frame-fuzzer.ts
 │   │       ├── integration/            # e2e.test.ts (WS + REST flow), upload.test.ts (real RustFS PUT), upload-finalization.test.ts (reservations: what a file message can attach, the copy it serves, races, budgets, tenants)
 │   │       ├── fixtures/console/       # Minimal Console export, the default CONSOLE_DIR of every test gateway
-│   │       └── helpers/                # gateway.ts, database.ts, delivery-fixture.ts, membership-fixture.ts, statement-probe.ts, idle.ts, identity-fixture.ts, admin-auth.ts (API keys), operators.ts (Operators, Console sign-in), admin-console.ts (Caller, alpha/beta), legacy-schema.ts, raw-ws.ts, frame-arbitraries.ts, ws-client.ts, rest-channels.ts, tcp-proxy.ts, webhook-fixture.ts, webhook-receiver.ts, effect-logs.ts, test-connection.ts, metrics.ts, uploads.ts (presign, real PUT, file message), object-store.ts (the test bucket read and written directly), upload-reservations.ts (reservations through the gateway's services, aged by SQL)
+│   │       └── helpers/                # gateway.ts, database.ts, delivery-fixture.ts, membership-fixture.ts, statement-probe.ts, idle.ts, identity-fixture.ts, admin-auth.ts (API keys), operators.ts (Operators, Console sign-in), admin-console.ts (Caller, alpha/beta), legacy-schema.ts, raw-ws.ts, frame-arbitraries.ts, ws-client.ts, rest-channels.ts, tcp-proxy.ts, webhook-fixture.ts, webhook-receiver.ts, fake-firebase.ts, effect-logs.ts, test-connection.ts, metrics.ts, uploads.ts (presign, real PUT, file message), object-store.ts (the test bucket read and written directly), upload-reservations.ts (reservations through the gateway's services, aged by SQL)
 │   │
 │   ├── react-native/                   # @kithwire/chat-react-native — consumed via Metro
 │   │   └── src/
@@ -178,7 +180,7 @@ kithwire/                                  # Monorepo root
 │   │   ├── scripts/check-docs.mjs      # Typechecks the ```ts examples of README.md, docs/server-sdk.md and docs/getting-started.md against src (docs-prelude.d.ts); part of `typecheck`
 │   │   ├── src/
 │   │   │   ├── kithwire-server.ts         # createKithwireServer → KithwireServer (resource groups; reads no environment)
-│   │   │   ├── resources/              # application.ts, users.ts (users, users.sessions, sessions), channels.ts (channels, channels.participants, channels.admins), content.ts (channels.messages, audit events), api-keys.ts, webhooks.ts (webhooks, webhooks.deliveries)
+│   │   │   ├── resources/              # application.ts, users.ts (users, users.sessions, sessions), channels.ts (channels, channels.participants, channels.admins), content.ts (channels.messages, audit events), api-keys.ts, webhooks.ts (webhooks, webhooks.deliveries), push.ts
 │   │   │   ├── webhooks.ts, constant-time.ts # @kithwire/server/webhooks: verifyWebhookSignature (Web Crypto only, edge-clean) and the header names
 │   │   │   ├── http.ts                 # One call: path from ROUTES, X-Request-Id, RequestOptions (signal, timeoutMs for the whole call, attemptTimeoutMs, requestId), retries, decode
 │   │   │   ├── wire.ts, checks.ts      # The one boundary: snake_case wire ↔ camelCase types, validated (never cast)

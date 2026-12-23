@@ -228,7 +228,7 @@ Browse and search all guides at **<https://kithwire.github.io/kithwire/>** (or r
 
 - **Guides:** [Quickstart](docs/site/quickstart.md) · [Integration walkthrough](docs/getting-started.md) · [AI Agents & Streams](docs/eve-integration.md) · [Theming & tokens](docs/design/standard-theme.md)
 - **Client SDKs:** [React](docs/react-web-integration.md) · [React Native](docs/react-native-integration.md) · [iOS (Swift)](docs/ios-integration.md) · [Android (Kotlin)](docs/android-integration.md)
-- **Backend & Ops:** [`@kithwire/server`](docs/server-sdk.md) · [Webhooks](docs/webhooks.md) · [Admin Console](docs/console.md) · [Self-hosting](docs/operations.md)
+- **Backend & Ops:** [`@kithwire/server`](docs/server-sdk.md) · [Webhooks](docs/webhooks.md) · [Push notifications](docs/push-notifications.md) · [Admin Console](docs/console.md) · [Self-hosting](docs/operations.md)
 - **Reference:** [Wire protocol](docs/protocol.md) · [Glossary](CONTEXT.md) · [Performance baseline](docs/performance/2026-10-baseline.md) · [Changelog](CHANGELOG.md)
 
 | Package | Description |
@@ -258,7 +258,8 @@ flowchart LR
 
 - **Durable delivery & offline recovery:** Messages are acknowledged only after Postgres commits them. Reconnecting clients catch up on missed history and retry unacknowledged sends safely (`client_msg_id` deduplication).
 - **Immediate revocation:** Removed or revoked users stop receiving messages immediately, even on already-open WebSockets.
-- **Push-ready webhooks:** Signed HMAC-SHA256 webhooks deliver at-least-once events, including offline recipients on new messages so your backend can send push notifications.
+- **Push notifications:** Add the Firebase credentials of an Application in the Console, and the gateway notifies offline users of new messages on Android, iOS, and the web.
+- **Signed webhooks:** HMAC-SHA256 webhooks deliver at-least-once events to your backend, including the offline recipients of each new message.
 
 For internal fan-out mechanics (outbox, `LISTEN`/`NOTIFY` sharding, and connection memory model), see [docs/contributing/architecture.md](docs/contributing/architecture.md).
 

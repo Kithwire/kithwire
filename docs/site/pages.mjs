@@ -30,6 +30,7 @@ export const groups = {
   "Backend & Agents": [
     ["server", "Server SDK", "docs/server-sdk.md"],
     ["webhooks", "Webhooks", "docs/webhooks.md"],
+    ["push", "Push notifications", "docs/push-notifications.md"],
     ["agents", "AI Agents & Streams", "docs/eve-integration.md"],
   ],
   Operate: [

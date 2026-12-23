@@ -13,6 +13,9 @@ export type { RateLimitedUser } from "./user-rate-limits";
 // (scripts/native/conformance.ts), which never asks more than GCRA admits.
 export const MESSAGE_RATE_WINDOW_MS = 60_000;
 export const STREAM_RATE_WINDOW_MS = 1_000;
+// Registering and unregistering push devices, per User per minute. An app
+// does it once a sign-in, so nothing needs more and it is not configurable.
+export const PUSH_DEVICE_CHANGES_PER_MIN = 30;
 
 // Each check takes from its GCRA buckets (limiter.ts) and is true while the
 // caller is within them; a refused check takes nothing from the bucket that
@@ -33,6 +36,8 @@ export class RateLimiters extends Context.Service<
     search(user: RateLimitedUser): Effect.Effect<boolean>;
     // A presigned upload (POST /channels/:id/uploads).
     upload(user: RateLimitedUser): Effect.Effect<boolean>;
+    // Registering or unregistering a push device.
+    pushDevice(user: RateLimitedUser): Effect.Effect<boolean>;
   }
 >()("@kithwire/gateway/rate-limit/RateLimiters") {
   // One set of buckets per layer build, so every gateway instance has its own.
@@ -77,6 +82,7 @@ export class RateLimiters extends Context.Service<
           spend(user, take(buckets.syncs, Math.max(1, channels))),
         search: (user) => spend(user, take(buckets.searches)),
         upload: (user) => spend(user, take(buckets.uploads)),
+        pushDevice: (user) => spend(user, take(buckets.pushDevices)),
       });
     }),
   );
@@ -108,6 +114,10 @@ const userBuckets = (config: Config) => ({
   ),
   uploads: new GcraLimiter(
     config.rateLimitUploadsPerUserPerMin,
+    MESSAGE_RATE_WINDOW_MS,
+  ),
+  pushDevices: new GcraLimiter(
+    PUSH_DEVICE_CHANGES_PER_MIN,
     MESSAGE_RATE_WINDOW_MS,
   ),
 });

@@ -196,6 +196,19 @@ export async function POST(request: Request): Promise<Response> {
 }
 ```
 
+## 8. Push notifications
+
+Use `kithwire.push` to configure [push notifications](push-notifications.md) from a script instead of the Console. Your key must have `push.manage`. If you set `includeContent: true`, the key must also have `messages.read`.
+
+```ts
+// The text of the service account key file from the Firebase console.
+await kithwire.push.save({ serviceAccount: process.env.FIREBASE_SERVICE_ACCOUNT! });
+
+const { devices } = await kithwire.push.test("user_123");
+for (const device of devices)
+  console.log(device.platform, device.error ?? "accepted");
+```
+
 ## Boundaries and current limitations
 
 - **Send as a User:** An API key cannot send messages. Issue a session for the User or Agent, then use a client SDK or a client REST route. See [AI Agents & Streams](eve-integration.md).

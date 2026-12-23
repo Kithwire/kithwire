@@ -33,6 +33,16 @@ export type WebhookOutcome =
   | "released"
   | "expired";
 
+// What became of one push: of an attempt (sent; failed, to be retried; dead,
+// given up on; unregistered, its device forgotten), or of a push that waited
+// too long to matter (expired).
+export type PushOutcome =
+  | "sent"
+  | "failed"
+  | "dead"
+  | "unregistered"
+  | "expired";
+
 export interface GaugeDefinition {
   readonly name: string;
   readonly help: string;
@@ -167,6 +177,18 @@ export class GatewayMetrics {
     labelNames: ["outcome"] as const,
     registers: [this.registry],
   });
+  readonly pushLatency = new Histogram({
+    name: "kithwire_push_latency_seconds",
+    help: "Time from queueing a push to Firebase accepting it, retries included",
+    buckets: [0.05, 0.1, 0.5, 1, 5, 30, 120, 600, 3600],
+    registers: [this.registry],
+  });
+  private readonly pushes = new Counter({
+    name: "kithwire_pushes_total",
+    help: "Pushes by outcome (sent: accepted by Firebase, failed: to be retried, dead: given up on, unregistered: the device is gone and forgotten, expired: waited too long)",
+    labelNames: ["outcome"] as const,
+    registers: [this.registry],
+  });
   private readonly wsAdmissionsRefused = new Counter({
     name: "kithwire_ws_admissions_refused_total",
     help: "WebSocket upgrade requests refused before the upgrade, by reason (setup_limit, setup_rate, user_limit, stopping)",
@@ -191,6 +213,10 @@ export class GatewayMetrics {
 
   countWebhookDelivery(outcome: WebhookOutcome, count = 1): void {
     this.webhookDeliveries.inc({ outcome }, count);
+  }
+
+  countPush(outcome: PushOutcome, count = 1): void {
+    this.pushes.inc({ outcome }, count);
   }
 
   countRefusedAdmission(reason: AdmissionRefusal): void {

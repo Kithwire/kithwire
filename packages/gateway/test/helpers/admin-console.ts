@@ -5,6 +5,7 @@ import { createFixturePool, resetDatabase } from "./database";
 import {
   startTestGateway,
   TEST_CONSOLE_ORIGIN,
+  type TestConfigOverrides,
   type TestGateway,
 } from "./gateway";
 import { generateTestJWT } from "./jwt";
@@ -37,7 +38,7 @@ const credentialHeaders = (caller: Caller): Record<string, string> =>
 // Applications alpha and beta (server_managed, default settings) on one
 // gateway, and the Operators, API keys and Admin API calls the Console
 // suites make.
-export function useConsoleFixture() {
+export function useConsoleFixture(config: TestConfigOverrides = {}) {
   const pool = createFixturePool();
   let gateway: TestGateway | undefined;
 
@@ -51,7 +52,7 @@ export function useConsoleFixture() {
         id,
         `App ${id}`,
       ]);
-    gateway = await startTestGateway();
+    gateway = await startTestGateway(config);
   }, 15_000);
   afterAll(async () => {
     await gateway?.stop();

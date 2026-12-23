@@ -1,6 +1,6 @@
 # Webhooks
 
-Kithwire sends signed JSON events to your server with HTTP `POST`. Each Application can have up to 20 endpoints. Use them for offline push notifications, stateless Agents, or analytics.
+Kithwire sends signed JSON events to your server with HTTP `POST`. Each Application can have up to 20 endpoints. Use them for stateless Agents, analytics, or push notifications from your own server.
 
 ## Event envelope and types
 
@@ -118,9 +118,9 @@ createServer((request, response) => {
 
 ## Common recipes
 
-### Offline push notifications
+### Push from your own server
 
-Subscribe to `message.new`, and send a push to each user in `data.offline_user_ids`. The array lists the members who can read the message and have no open socket on this gateway. It never includes the sender.
+Kithwire can send push notifications itself through your Firebase project (see [Push notifications](push-notifications.md)). To send them from your own server instead, for example with another push service, subscribe to `message.new`, and send a push to each user in `data.offline_user_ids`. The array lists the members who can read the message and have no open socket on this gateway. It never includes the sender.
 
 ```js
 if (event.type === "message.new") {
@@ -165,15 +165,15 @@ All routes need `webhooks.manage`. To read or turn on `include_content`, you als
 
 ## Webhook secrets
 
-The gateway encrypts each signing secret at rest with AES-256-GCM. It derives the encryption key from `SESSION_SIGNING_KEYS` and records its `kid`. Thus a webhook secret depends on the session signing key that sealed it. Before you retire that key, do these steps:
+The gateway encrypts each signing secret at rest with AES-256-GCM. It derives the encryption key from `SESSION_SIGNING_KEYS` and records its `kid`. Thus a webhook secret depends on the session signing key that sealed it. The private keys of [Firebase credentials](push-notifications.md) use the same encryption, and these steps cover them too. Before you retire that key, do these steps:
 
 1. Add the new key to `SESSION_SIGNING_KEYS` and make it `active`. Keep the old key in `keys`.
 2. Deploy the gateway. It reseals the secrets automatically every 30 s.
-3. Run `pnpm webhooks:secrets` to confirm that every secret uses the active key. In the image, `kithwire webhooks:secrets --reseal` reseals them immediately.
-4. Make sure that `kithwire_webhook_secrets_unrotated == 0`.
+3. Run `pnpm webhooks:secrets` to confirm that every webhook secret and Firebase private key uses the active key. In the image, `kithwire webhooks:secrets --reseal` reseals them immediately.
+4. Make sure that `kithwire_webhook_secrets_unrotated == 0` and `kithwire_push_credentials_unrotated == 0`.
 5. Remove the old key from `SESSION_SIGNING_KEYS`.
 
-If you remove the old key too early, deliveries fail with `secret_unavailable`. To recover, restore the key or roll the affected secrets.
+If you remove the old key too early, deliveries fail with `secret_unavailable`. To recover, restore the key or roll the affected secrets. Pushes fail with `credentials_unavailable` until you restore the key or save the Firebase credentials again.
 
 ## Settings and metrics
 

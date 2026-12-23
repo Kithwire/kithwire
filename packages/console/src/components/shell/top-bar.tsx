@@ -19,6 +19,7 @@ const SECTION_LABELS: Record<Section, string> = {
   application: strings.nav.overview,
   "api-keys": strings.nav.apiKeys,
   webhooks: strings.nav.webhooks,
+  push: strings.nav.push,
   users: strings.nav.users,
   channels: strings.nav.channels,
   conversation: strings.conversation.title,

@@ -8,6 +8,7 @@ export const ADMIN_ACTIONS = [
   "policy.write",
   "api_keys.manage",
   "webhooks.manage",
+  "push.manage",
   "users.read",
   "users.write",
   "users.rate_limits",
@@ -47,6 +48,7 @@ const MANAGER: readonly AdminAction[] = [
   "policy.write",
   "api_keys.manage",
   "webhooks.manage",
+  "push.manage",
   "audit.read",
   "users.rate_limits",
 ];

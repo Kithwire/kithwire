@@ -8,6 +8,7 @@ import { WebhookDeliveryRepository } from "../../src/db/webhook-deliveries";
 import { makeOutboxDispatch } from "../../src/fanout/message-outbox";
 import { Metrics } from "../../src/observability/metrics";
 import { EXPAND_BATCH } from "../../src/webhooks/delivery";
+import { PushWake } from "../../src/push/wake";
 import { WebhookWake } from "../../src/webhooks/wake";
 import { testConfig } from "./gateway";
 
@@ -23,6 +24,7 @@ export async function dispatchOutbox(): Promise<void> {
         Layer.mergeAll(
           notifyClientLayer,
           Metrics.layer,
+          PushWake.layer,
           WebhookWake.layer,
         ).pipe(Layer.provide(GatewayConfig.layer(testConfig()))),
       ),

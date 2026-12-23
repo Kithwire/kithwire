@@ -50,6 +50,9 @@ import type {
   Session,
   User,
   UserProfile,
+  PushChanges,
+  PushStatus,
+  PushTestResult,
   Webhook,
   WebhookChanges,
   WebhookDelivery,
@@ -473,6 +476,7 @@ const apiKeyShape = {
       "policy.write",
       "api_keys.manage",
       "webhooks.manage",
+      "push.manage",
       "users.read",
       "users.write",
       "users.rate_limits",
@@ -518,6 +522,57 @@ export const apiKeyWithSecret: Decoder<WireApiKeyWithSecret, ApiKeyWithSecret> =
     object<WireApiKeyWithSecret>({ ...apiKeyShape, secret: string }),
     (wire) => ({ ...apiKeyOf(wire), secret: wire.secret }),
   );
+
+type WirePushStatus = WireSuccess<"push.get">;
+type WirePushConfig = NonNullable<WirePushStatus["config"]>;
+type WirePushTest = WireSuccess<"push.test">;
+
+export const pushStatus: Decoder<WirePushStatus, PushStatus> = decoder(
+  object<WirePushStatus>({
+    config: nullable(
+      object<WirePushConfig>({
+        project_id: string,
+        client_email: string,
+        enabled: boolean,
+        include_content: boolean,
+        updated_by: nullable(string),
+        created_at: timestamp,
+        updated_at: timestamp,
+        last_sent_at: nullable(timestamp),
+        last_error: nullable(string),
+        last_error_at: nullable(timestamp),
+      }),
+    ),
+    devices: integer,
+  }),
+  ({ config, devices }) => ({
+    config: config && {
+      projectId: config.project_id,
+      clientEmail: config.client_email,
+      enabled: config.enabled,
+      includeContent: config.include_content,
+      updatedBy: config.updated_by,
+      createdAt: config.created_at,
+      updatedAt: config.updated_at,
+      lastSentAt: config.last_sent_at,
+      lastError: config.last_error,
+      lastErrorAt: config.last_error_at,
+    },
+    devices,
+  }),
+);
+
+export const pushTest: Decoder<WirePushTest, PushTestResult> = decoder(
+  object<WirePushTest>({
+    devices: array(
+      object<WirePushTest["devices"][number]>({
+        platform: literal("android", "ios", "web"),
+        error: nullable(string),
+      }),
+    ),
+  }),
+  ({ devices }) => ({ devices: devices.map((device) => ({ ...device })) }),
+);
 
 type WireWebhook = WireSuccess<"webhooks.get">;
 type WireWebhookWithSecret = WireSuccess<"webhooks.create">;
@@ -743,6 +798,12 @@ export const encode = {
   apiKeyChanges: (changes: ApiKeyChanges): WireBody<"apiKeys.update"> => ({
     name: changes.name,
     grants: changes.grants,
+  }),
+
+  pushChanges: (changes: PushChanges): WireBody<"push.save"> => ({
+    service_account: changes.serviceAccount,
+    enabled: changes.enabled,
+    include_content: changes.includeContent,
   }),
 
   newWebhook: (value: NewWebhook): WireBody<"webhooks.create"> => ({

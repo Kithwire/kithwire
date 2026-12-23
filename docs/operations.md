@@ -169,9 +169,9 @@ An older dump also restores the sessions and API keys that you revoked after it.
 ### Rotating `SESSION_SIGNING_KEYS` (zero-downtime)
 
 1. **Add** the new key, but do not change `active`: `{"active":"k1","keys":{"k1":"…","k2":"…"}}`. Restart the gateway.
-2. **Activate** `k2`: `{"active":"k2","keys":{"k1":"…","k2":"…"}}`. Restart the gateway. It then reseals webhook secrets under `k2` every 30 s.
+2. **Activate** `k2`: `{"active":"k2","keys":{"k1":"…","k2":"…"}}`. Restart the gateway. It then reseals webhook secrets and Firebase private keys under `k2` every 30 s.
 3. **Wait** until all sessions under `k1` expire (≤30 days).
-4. **Confirm** that no webhook secret needs `k1`: run `dc exec gateway kithwire webhooks:secrets`. To reseal the secrets immediately, add `--reseal` (see [Webhook secrets](webhooks.md#webhook-secrets)).
+4. **Confirm** that no webhook secret or Firebase private key needs `k1`: run `dc exec gateway kithwire webhooks:secrets`. To reseal the secrets immediately, add `--reseal` (see [Webhook secrets](webhooks.md#webhook-secrets)).
 5. **Retire** `k1`: remove it and restart the gateway. Keep the retired key with the backups from its period.
 
 ### Rolling other credentials
@@ -193,6 +193,7 @@ Scrape `GET /metrics` for metrics in the Prometheus text format. Collect the log
 | `kithwire_outbox_progress_failures_total` / `kithwire_post_commit_notify_failures_total` | Outbox dispatch failed | The count continues to increase |
 | `kithwire_ws_admissions_refused_total{reason}` | The gateway refused a connection: `setup_limit`, `setup_rate`, `user_limit`, or `stopping` | `setup_*` refusals continue without a restart |
 | `kithwire_db_query_seconds` | Latency of database queries | High percentiles approach seconds |
+| `kithwire_pushes_total{outcome="dead"}` / `kithwire_push_deliveries_pending` | The gateway gave up on a push, or pushes wait (see [Push notifications](push-notifications.md)) | Either value continues to increase |
 | `kithwire_rate_limit_rejections_total` | Clients reached a rate limit | The count increases suddenly |
 | `nodejs_eventloop_lag_seconds` / `process_resident_memory_bytes` | Load on the process | Event-loop lag is >100 ms, or RSS is near the container limit |
 | `ERROR` log lines | An unexpected defect in the gateway | Any line appears |

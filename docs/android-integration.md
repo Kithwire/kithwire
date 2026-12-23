@@ -56,7 +56,8 @@ lifecycleScope.launch {
 - `KithwireChat.init` gives each user separate file storage.
 - On logout, call `disconnect()`, then `clearStoredSends(storage, gatewayUrl, applicationId, userId)`. If you do not clear these unsent messages, the client sends them the next time that user signs in.
 - When you no longer need the client, call `close()`.
-- Register for FCM push in your app. For an inbox with live unread counts, use `KithwireChannelListFragment` (Views), `KithwireChannelListScreen` (Compose), or `KithwireChannelListStore` (`StateFlow`), or pass channel IDs directly to `KithwireChannelFragment`.
+- **Push:** Kithwire pushes new Messages only to a User with no open connection. Thus register the device for push after sign-in, unregister it on logout, and disconnect while your app is in the background. See [Push notifications](push-notifications.md).
+- For an inbox with live unread counts, use `KithwireChannelListFragment` (Views), `KithwireChannelListScreen` (Compose), or `KithwireChannelListStore` (`StateFlow`), or pass channel IDs directly to `KithwireChannelFragment`.
 
 ## Core API and state
 

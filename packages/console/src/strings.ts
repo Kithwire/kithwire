@@ -59,6 +59,8 @@ export const strings = {
     "api_keys.manage": "List, create, update, roll, and revoke API keys",
     "webhooks.manage":
       "Manage Webhook endpoints; sending Message content also requires messages.read",
+    "push.manage":
+      "Manage Firebase credentials for push; sending Message content also requires messages.read",
     "users.read": "List, search, and inspect Users and their Sessions",
     "users.write": "Create, update, activate, and deactivate Users",
     "users.rate_limits": "Set a User's rate limit multiplier",
@@ -106,6 +108,7 @@ export const strings = {
     overview: "Overview",
     apiKeys: "API keys",
     webhooks: "Webhooks",
+    push: "Push notifications",
     users: "Users",
     channels: "Channels",
     audit: "Audit log",
@@ -242,7 +245,7 @@ export const strings = {
   webhooks: {
     title: "Webhooks",
     subtitle:
-      "Kithwire sends signed HTTP POST requests for Application events to each Webhook endpoint. Subscribe to message.new to power Offline push.",
+      "Kithwire sends signed HTTP POST requests for Application events to each Webhook endpoint. Subscribe to message.new to drive notifications of your own.",
     create: "New endpoint",
     createTitle: "Create a Webhook endpoint",
     createDescription:
@@ -287,7 +290,7 @@ export const strings = {
       "This signing secret is displayed only once. Configure your receiver to verify signatures with it; if lost, roll the secret.",
     secretDone: "I have saved this secret",
     empty:
-      "No Webhook endpoints yet. Add an endpoint to receive real-time events and drive Offline push.",
+      "No Webhook endpoints yet. Add an endpoint to receive real-time events.",
     deliveries: "Deliveries",
     deliveriesSubtitle:
       "Recent deliveries to this Webhook endpoint, newest first. Event payloads are not shown here.",
@@ -319,6 +322,82 @@ export const strings = {
     rolledToast: "Webhook signing secret rolled.",
     deletedToast: "Webhook endpoint deleted.",
     redeliveredToast: "Webhook event queued for redelivery.",
+  },
+  push: {
+    title: "Push notifications",
+    subtitle:
+      "Kithwire sends Offline push through your Firebase project: Users with no open connection are notified of new Messages on the devices they registered.",
+    setUpTitle: "Connect Firebase",
+    replaceTitle: "Replace the Firebase credentials",
+    steps: [
+      "In the Firebase console, open Project settings, then Service accounts.",
+      "Select Generate new private key and save the JSON file. Use the project that your app is registered in.",
+      "For iOS, upload your APNs key in Project settings, Cloud Messaging.",
+      "Choose the file here, or paste its contents.",
+    ],
+    file: "Key file",
+    serviceAccount: "Service account JSON",
+    serviceAccountHint:
+      "The private key is stored encrypted and is never shown again. google-services.json is a different file and does not work here.",
+    fileTooLarge:
+      "This file is too large to be a service account key. Choose the JSON file that Firebase generated.",
+    fileUnreadable: "The file could not be read. Paste its contents instead.",
+    includeContent: "Show Message text and names in notifications",
+    includeContentHint:
+      "Text and names pass through Google and Apple and appear on lock screens. When off, a notification says only that there is a new Message.",
+    includeContentDenied:
+      "Showing Message text in notifications requires Content read on this Application.",
+    save: "Save credentials",
+    statusTitle: "Firebase",
+    enabled: "On",
+    disabled: "Off",
+    enable: "Turn on",
+    disable: "Turn off",
+    sendContent: "Show Message text",
+    stopContent: "Hide Message text",
+    replace: "Replace credentials",
+    delete: "Delete",
+    deleteTitle: "Delete the Firebase credentials?",
+    deleteBody:
+      "Push stops at once and notifications that wait to be sent are dropped. Devices stay registered, so push resumes when you save credentials for the same Firebase project.",
+    contentLocked:
+      "Push sends Message content, so changing it requires Content read. You can still turn it off, hide the Message text, or delete the credentials.",
+    project: "Project",
+    clientEmail: "Service account",
+    content: "Notification text",
+    contentIncluded: "Message text and names",
+    contentGeneric: "Generic",
+    devices: "Registered devices",
+    lastSent: "Last sent",
+    updated: "Last changed",
+    testTitle: "Send a test notification",
+    testBody:
+      "Sends a notification to every device that a User registered, even while the User is connected.",
+    testUser: "User ID",
+    testSend: "Send test",
+    testing: "Sending…",
+    testNoDevices:
+      "This User has no registered device. The app registers one after the User signs in and allows notifications.",
+    testAccepted: "Accepted by Firebase",
+    testFailed: "Failed",
+    platforms: { android: "Android", ios: "iOS", web: "Web" },
+    errors: {
+      credentials_refused:
+        "Google refused the service account. It may be deleted, or not allowed to send messages for its project.",
+      credentials_unavailable:
+        "The stored credentials cannot be opened because their signing key is no longer configured. Save the service account again.",
+      sender_mismatch:
+        "A device is registered with another Firebase project. Use the credentials of the project your app is built with.",
+      unregistered: "The app was removed from this device.",
+      rejected: "Firebase refused the notification.",
+      throttled: "Firebase is limiting how fast notifications are sent.",
+      unavailable: "Firebase is not available.",
+      connection_failed: "The gateway could not connect to Google.",
+      timeout: "Firebase did not answer in time.",
+    },
+    savedToast: "Firebase credentials saved.",
+    updatedToast: "Push settings updated.",
+    deletedToast: "Firebase credentials deleted.",
   },
   users: {
     title: "Users",

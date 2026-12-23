@@ -6,6 +6,7 @@ import { GatewayConfig } from "../src/config";
 import { notifyClientLayer } from "../src/db/postgres-client";
 import { makeOutboxDispatch } from "../src/fanout/message-outbox";
 import { Metrics } from "../src/observability/metrics";
+import { PushWake } from "../src/push/wake";
 import { WebhookWake } from "../src/webhooks/wake";
 import { createFixturePool, resetDatabase } from "./helpers/database";
 import { startTestGateway, testConfig } from "./helpers/gateway";
@@ -44,6 +45,7 @@ beforeEach(async () => {
 const dispatchLayer = Layer.mergeAll(
   notifyClientLayer,
   Metrics.layer,
+  PushWake.layer,
   WebhookWake.layer,
 ).pipe(Layer.provide(GatewayConfig.layer(testConfig())));
 const dispatch = () =>

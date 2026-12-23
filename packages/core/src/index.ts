@@ -215,6 +215,14 @@ export type { ChannelCapabilitiesFrame } from "./protocol/frames";
 export { parseWebUrl, isHttpUrl } from "./url/web-url";
 export type { WebUrl } from "./url/web-url";
 
+// Offline push
+export { parseKithwirePush, PUSH_DATA_KEY } from "./push/push-payload";
+export type {
+  KithwirePush,
+  PushDevice,
+  PushPlatform,
+} from "./push/push-payload";
+
 // Attachments
 export {
   createAttachmentUrls,

@@ -13,6 +13,7 @@ describe("routes next-redirect validation", () => {
     expect(safeNextPath("/console/api-keys/?app=sure")).toBe(
       "/api-keys/?app=sure",
     );
+    expect(safeNextPath("/console/push/?app=sure")).toBe("/push/?app=sure");
     expect(safeNextPath("/console/webhooks/?app=sure")).toBe(
       "/webhooks/?app=sure",
     );

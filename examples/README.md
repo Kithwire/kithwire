@@ -32,7 +32,7 @@ The web and React Native apps have the same behavior:
 
 ## What the samples do NOT demonstrate
 
-- Push notifications. The `message.new` webhook lists the offline users ([docs/webhooks.md](../docs/webhooks.md)). `pnpm example:webhook-receiver` runs a receiver that replies as the seeded Agent.
+- Push notifications, which need your own Firebase project ([docs/push-notifications.md](../docs/push-notifications.md)). `pnpm example:webhook-receiver` runs a receiver that replies as the seeded Agent.
 - Message search UI.
 - Custom brand themes. The switch between light, dark, and system modes is built in.
 - Real product authentication. The loopback backend accepts a fixed selector for demo users.

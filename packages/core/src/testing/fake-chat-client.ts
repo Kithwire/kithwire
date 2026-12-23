@@ -20,6 +20,7 @@ import type {
   StoredSendsDiscardedError,
   SendFileMessageParams,
   PendingMessage,
+  PushDevice,
   SendMessageParams,
   StreamEnd,
   StreamUpdate,
@@ -75,6 +76,8 @@ export type SentByClient =
   | { type: "list.channels"; params?: ListChannelsParams }
   | { type: "get.unread.summary"; params?: UnreadSummaryParams }
   | { type: "get.channel"; channelId: string }
+  | { type: "push.register"; device: PushDevice }
+  | { type: "push.unregister"; token: string }
   | { type: "upload.request"; channelId: string; params: UploadUrlParams }
   | {
       type: "file.send";
@@ -233,6 +236,12 @@ export class FakeChatClient implements ChatClient {
   getUnreadSummary(params?: UnreadSummaryParams) {
     this.sent.push({ type: "get.unread.summary", params });
     return this.answerUnreadSummary(params);
+  }
+  async registerPushDevice(device: PushDevice) {
+    this.sent.push({ type: "push.register", device });
+  }
+  async unregisterPushDevice(token: string) {
+    this.sent.push({ type: "push.unregister", token });
   }
   async getChannel(channelId: string) {
     this.sent.push({ type: "get.channel", channelId });

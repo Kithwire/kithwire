@@ -2,6 +2,7 @@ import { Cause, Clock, Effect, Layer, Random } from "effect";
 import { NotifyDatabase, notifyClientLayer } from "../db/postgres-client";
 import { logFailureCause } from "../observability/failure-cause";
 import { Metrics } from "../observability/metrics";
+import { PushWake } from "../push/wake";
 import { WebhookWake } from "../webhooks/wake";
 import { OutboxWake } from "./outbox-wake";
 
@@ -13,6 +14,7 @@ export const makeOutboxDispatch = Effect.gen(function* () {
   const sql = yield* NotifyDatabase;
   const metrics = yield* Metrics;
   const webhooks = yield* WebhookWake;
+  const pushes = yield* PushWake;
   return Effect.fn("MessageOutbox.dispatch")(function* () {
     const start = yield* Clock.currentTimeNanos;
     // Claim, delete and announce in one transaction. Workers never fetch or
@@ -30,7 +32,12 @@ export const makeOutboxDispatch = Effect.gen(function* () {
     // statement. Content is built only when an endpoint asks for it. Who is
     // owed the event is what this statement's snapshot sees of the endpoints
     // (webhook_interest): a change committed after it does not reach it.
-    const announced = yield* sql<{ readonly hooks: number }>`WITH picked AS (
+    // A new Message of an Application with push on is recorded the same way,
+    // by id alone, for the push worker (push/delivery-worker.ts).
+    const announced = yield* sql<{
+      readonly hooks: number;
+      readonly pushes: number;
+    }>`WITH picked AS (
         SELECT id FROM message_outbox ORDER BY id
         FOR UPDATE SKIP LOCKED LIMIT ${OUTBOX_BATCH_SIZE}
       ), removed AS (
@@ -66,8 +73,17 @@ export const makeOutboxDispatch = Effect.gen(function* () {
         WHERE cardinality(interest.endpoints) > 0
         ORDER BY r.id
         RETURNING 1
+      ), pushes AS (
+        INSERT INTO push_events (application_id, channel_id, message_id)
+        SELECT c.application_id, r.channel_id, (r.row_data->>'id')::bigint
+        FROM removed r JOIN channels c ON c.id = r.channel_id
+        JOIN push_configs p ON p.application_id = c.application_id AND p.enabled
+        WHERE r.event = 'inserted' AND wants_push(r.row_data->'metadata')
+        ORDER BY r.id
+        RETURNING 1
       ) SELECT pg_notify(topic, payload),
-          (SELECT count(*)::int FROM hooks) AS hooks
+          (SELECT count(*)::int FROM hooks) AS hooks,
+          (SELECT count(*)::int FROM pushes) AS pushes
         FROM removed ORDER BY id`;
     const count = announced.length;
     if (count > 0) {
@@ -75,6 +91,7 @@ export const makeOutboxDispatch = Effect.gen(function* () {
       metrics.postCommitNotifySeconds.observe(Number(end - start) / 1e9);
     }
     if ((announced[0]?.hooks ?? 0) > 0) yield* webhooks.signal;
+    if ((announced[0]?.pushes ?? 0) > 0) yield* pushes.signal;
     return count;
   });
 });

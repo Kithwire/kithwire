@@ -455,6 +455,27 @@ function AttachButton({ channelId }: { channelId: string }) {
 
 > **10 MiB in-memory limit:** `useUpload` reads the full file into memory, so it rejects a file over 10 MiB before the read. The gateway accepts more: 25 MiB for images and documents, and 100 MiB for videos. For larger files, use a native streaming uploader between `client.requestUpload` and `client.sendFileMessage` for the HTTP PUT. See [File uploads](react-web-integration.md#file-uploads).
 
+## Push notifications
+
+Kithwire pushes new Messages through your Firebase project to Users who have no open connection. After sign-in, register the FCM token of the device. Before sign-out, unregister it. `parseKithwirePush` reads the data of a push, and returns `null` for a push that Kithwire did not send.
+
+```tsx
+export async function registerForPush(token: string) {
+  await client.registerPushDevice({
+    token,
+    platform: Platform.OS === "ios" ? "ios" : "android",
+  });
+}
+
+export function onPush(data: Record<string, unknown>, signedInUserId: string) {
+  const push = parseKithwirePush(data);
+  if (push?.channelId && push.userId === signedInUserId)
+    openChannel(push.channelId);
+}
+```
+
+Your app must also disconnect in the background. For the Firebase setup and the full steps, see [Push notifications](push-notifications.md).
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

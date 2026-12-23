@@ -453,6 +453,20 @@ import Foundation
   {
     try await http.getUnreadSummary(params)
   }
+  /// Has new Messages pushed to this device while the User has no open connection
+  /// (docs/push-notifications.md). `token` is the app's Firebase registration token
+  /// (`Messaging.messaging().token`), not its APNs token. Call it after every sign-in and whenever
+  /// Firebase replaces the token: the device then belongs to the signed-in User alone.
+  public func registerPushDevice(token: String) async throws {
+    _ = try await http.request(
+      "POST", "push/devices",
+      body: .object(["token": .string(token), "platform": .string("ios")]))
+  }
+  /// Call it before the User is signed out, while the session still works.
+  public func unregisterPushDevice(token: String) async throws {
+    _ = try await http.request(
+      "POST", "push/devices/unregister", body: .object(["token": .string(token)]))
+  }
   public func getChannel(_ id: String) async throws -> Channel {
     try Channel.decode(try await http.request("GET", "channels/\(id)"))
   }

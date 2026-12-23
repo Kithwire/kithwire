@@ -49,8 +49,14 @@ import { ApplicationRepository } from "./db/applications";
 import { OperatorRepository } from "./db/operators";
 import { AdminChannelRepository } from "./db/admin-channels";
 import { AdminUserRepository } from "./db/admin-users";
+import { PushConfigRepository } from "./db/push-configs";
+import { PushDeliveryRepository } from "./db/push-deliveries";
+import { PushDeviceRepository } from "./db/push-devices";
 import { WebhookDeliveryRepository } from "./db/webhook-deliveries";
 import { WebhookEndpointRepository } from "./db/webhook-endpoints";
+import { pushWorkerLayer } from "./push/delivery-worker";
+import { FcmClient } from "./push/fcm-client";
+import { PushWake } from "./push/wake";
 import { webhookWorkerLayer } from "./webhooks/delivery-worker";
 import { WebhookDestinations } from "./webhooks/destination";
 import { WebhookTransport } from "./webhooks/transport";
@@ -72,6 +78,9 @@ const repositories = Layer.mergeAll(
   ReadReceiptRepository.layer,
   WebhookEndpointRepository.layer,
   WebhookDeliveryRepository.layer,
+  PushConfigRepository.layer,
+  PushDeviceRepository.layer,
+  PushDeliveryRepository.layer,
   UploadReservationRepository.layer,
 );
 
@@ -80,6 +89,7 @@ const externalServices = Layer.mergeAll(
   RateLimiters.layer.pipe(Layer.provideMerge(UserRateLimits.layer)),
   WebhookDestinations.layer,
   WebhookTransport.layer,
+  FcmClient.layer,
   UserProfiles.layer,
 );
 
@@ -107,6 +117,7 @@ export const servicesLayer = (config: Config) =>
         Metrics.layer,
         OutboxWake.layer,
         WebhookWake.layer,
+        PushWake.layer,
       ),
     ),
     Layer.provideMerge(GatewayConfig.layer(config)),
@@ -135,6 +146,7 @@ export const gatewayLayer = (
     messageOutboxLayer,
     outboxRecoveryLayer,
     webhookWorkerLayer,
+    pushWorkerLayer,
     uploadCleanupLayer,
     sessionRevocationLayer,
     userRateLimitRefreshLayer,

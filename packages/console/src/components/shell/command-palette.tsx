@@ -12,6 +12,7 @@ import {
   MonitorIcon,
   MoonIcon,
   OverviewIcon,
+  PushIcon,
   ShieldIcon,
   SunIcon,
   UsersIcon,
@@ -56,6 +57,12 @@ const PALETTE_SECTIONS: ReadonlyArray<{
     label: strings.nav.webhooks,
     action: "webhooks.manage",
     Icon: WebhookIcon,
+  },
+  {
+    section: "push",
+    label: strings.nav.push,
+    action: "push.manage",
+    Icon: PushIcon,
   },
   {
     section: "users",

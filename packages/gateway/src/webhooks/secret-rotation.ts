@@ -1,14 +1,9 @@
 import { Effect, Redacted } from "effect";
 import type { SigningKeyObjects } from "../auth/keys";
+import { secretRotation } from "../auth/secret-rotation";
 import { GatewayConfig } from "../config";
 import { WebhookEndpointRepository } from "../db/webhook-endpoints";
 import { openWebhookSecret, sealWebhookSecret } from "./secrets";
-
-// Webhook signing secrets are sealed under a session signing key,
-// so retiring a signing key needs every secret sealed under the active one
-// first. A gateway that still runs the previous configuration can seal under
-// the old key at any time (a creation, a roll), so resealing is repeated for
-// as long as gateways run, and `report` says when a key is no longer needed.
 
 export interface SealingKeyReport {
   readonly kid: string;
@@ -30,57 +25,44 @@ export interface SealingReport {
   readonly stranded: number;
 }
 
-// Rotation under `keys`: the gateway's (makeWebhookSecretRotation) or the
-// ones `pnpm webhooks:secrets` reads from the environment.
+// Rotation of webhook signing secrets under `keys`: the gateway's
+// (makeWebhookSecretRotation) or the ones `pnpm webhooks:secrets` reads from
+// the environment.
 export const webhookSecretRotation = (
   keys: SigningKeyObjects,
   endpoints: WebhookEndpointRepository["Service"],
 ) => {
-  // Seals under the active key every secret that an other, still configured
-  // key opens. A secret no configured key opens is left as it is, and so is
-  // one changed since it was read (a roll on a gateway still on the previous
-  // configuration): `resealed` counts only rows this pass changed, and what
-  // still needs another key is `report`'s to say.
-  const reseal = Effect.fn("WebhookSecrets.reseal")(function* () {
-    const stale = yield* endpoints.sealedUnderOtherKey(keys.active);
-    let resealed = 0;
-    for (const endpoint of stale) {
-      const secret = openWebhookSecret(keys, endpoint.id, {
-        kid: endpoint.secret_kid,
-        sealed: endpoint.secret_sealed,
-      });
-      if (secret === undefined) continue;
-      const changed = yield* endpoints.reseal(
-        endpoint.id,
-        endpoint.secret_sealed,
-        sealWebhookSecret(keys, endpoint.id, secret),
-      );
-      if (changed) resealed++;
-    }
-    return { resealed };
+  const { reseal, report } = secretRotation(keys, {
+    sealedUnderOtherKey: (kid) =>
+      Effect.map(endpoints.sealedUnderOtherKey(kid), (rows) =>
+        rows.map((row) => ({
+          id: row.id,
+          kid: row.secret_kid,
+          sealed: row.secret_sealed,
+        })),
+      ),
+    sealingKeys: () =>
+      Effect.map(endpoints.sealingKeys(), (used) =>
+        used.map(({ kid, endpoints: secrets }) => ({ kid, secrets })),
+      ),
+    reseal: endpoints.reseal,
+    open: openWebhookSecret,
+    seal: sealWebhookSecret,
   });
-
-  const report = Effect.fn("WebhookSecrets.report")(function* () {
-    const used = yield* endpoints.sealingKeys();
-    const sealing = used.map(
-      ({ kid, endpoints }): SealingKeyReport => ({
-        kid,
-        endpoints,
-        configured: Object.hasOwn(keys.keys, kid),
-        active: kid === keys.active,
-      }),
-    );
-    const count = (keep: (key: SealingKeyReport) => boolean) =>
-      sealing.filter(keep).reduce((sum, key) => sum + key.endpoints, 0);
-    return {
-      active: keys.active,
-      keys: sealing,
-      unrotated: count((key) => !key.active),
-      stranded: count((key) => !key.configured),
-    } satisfies SealingReport;
-  });
-
-  return { reseal, report };
+  return {
+    reseal,
+    report: () =>
+      Effect.map(
+        report(),
+        (sealing): SealingReport => ({
+          ...sealing,
+          keys: sealing.keys.map(({ secrets, ...key }) => ({
+            ...key,
+            endpoints: secrets,
+          })),
+        }),
+      ),
+  };
 };
 
 export const makeWebhookSecretRotation = Effect.gen(function* () {

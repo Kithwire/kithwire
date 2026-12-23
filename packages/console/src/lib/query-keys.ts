@@ -12,6 +12,7 @@ export const keys = {
   webhook: (app: string, id: string) => [app, "webhook", id] as const,
   webhookDeliveries: (app: string, id: string) =>
     [app, "webhook-deliveries", id] as const,
+  push: (app: string) => [app, "push"] as const,
   users: (app: string) => [app, "users"] as const,
   user: (app: string, id: string) => [app, "user", id] as const,
   sessions: (app: string, id: string) => [app, "sessions", id] as const,

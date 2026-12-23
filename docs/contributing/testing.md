@@ -257,6 +257,12 @@ The nightly suites run with `pnpm --filter @kithwire/gateway test:fuzz` (`FUZZ_N
 - `webhook-units.test.ts` covers the signature vector, secrets, event allowlist, address tables, and retry schedule.
 - `admin-webhooks.test.ts` covers the Admin API, its authority, and its audit. `webhooks-page.test.tsx` covers the Console against a fake Admin API.
 
+**Push suites** send to a fake Firebase in the test process (`test/helpers/fake-firebase.ts`). It checks the signed assertion and the access token, records each push, and answers a scripted refusal.
+
+- `push-units.test.ts` covers the notification text, the FCM message per platform, credential parsing, sealing, and the retry schedule.
+- `push-notifications.test.ts` runs the real gateway. It covers device registration, who gets a push, retries, expiry, the Admin API, its authority, and its audit.
+- The `pushes` vectors in the conformance fixtures hold the four `KithwirePush` parsers to one behavior.
+
 **Delivery and authorization suites** run on the delivery fixture: `fanout-performance`, `presence-performance`, `live-sessions-performance`, `webhook-statements`, `state-delivery-recovery`, `terminal-stream-delivery`, and `session-revocation`. Their changes are real `UPDATE`s, and their failures are real too: a renamed table answers 42P01. They assert read bounds as the repository methods that ran.
 
 ## CI and manual verification

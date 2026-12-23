@@ -21,6 +21,7 @@ import {
 } from "../../src/webhooks/secrets";
 import { EXPAND_BATCH } from "../../src/webhooks/delivery";
 import { WebhookTransport } from "../../src/webhooks/transport";
+import { PushWake } from "../../src/push/wake";
 import { WebhookWake } from "../../src/webhooks/wake";
 import { deliveryFixture } from "./delivery-fixture";
 import type { TestConfigOverrides } from "./gateway";
@@ -111,6 +112,7 @@ export const webhookFixture = (
     WebhookDeliveryRepository.layer,
     WebhookDestinations.layerNoDeps.pipe(Layer.provide(resolver)),
     WebhookTransport.layer,
+    PushWake.layer,
     WebhookWake.layer,
     notifyClientLayer,
   ).pipe(Layer.provideMerge(fixture.layer));

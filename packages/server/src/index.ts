@@ -46,6 +46,7 @@ export type {
   AuditEventsResource,
   MessagesResource,
 } from "./resources/content";
+export type { PushResource } from "./resources/push";
 export type {
   SessionsResource,
   UserSessionsResource,
@@ -95,6 +96,11 @@ export type {
   Policy,
   PolicyPreset,
   PolicyRules,
+  PushChanges,
+  PushConfig,
+  PushPlatform,
+  PushStatus,
+  PushTestResult,
   Session,
   TimestampInput,
   User,
