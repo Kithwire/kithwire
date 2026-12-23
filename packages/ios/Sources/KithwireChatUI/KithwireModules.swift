@@ -112,6 +112,8 @@
         attachButton = UIButton(type: .custom), modeLabel = UILabel(),
         cancelButton = UIButton(type: .system)
       public let modeRow = UIStackView()
+      /// The rows of the composer, top to bottom. A subclass can add its own above or below them.
+      public let rows = UIStackView()
       var bottomPaddingConstraint: NSLayoutConstraint?
       func updatePressedIcons() {
         for button in [attachButton, sendButton] {
@@ -148,21 +150,22 @@
         let row = UIStackView(arrangedSubviews: [attachButton, textField, sendButton])
         row.spacing = 8
         row.alignment = .bottom
-        let stack = UIStackView(arrangedSubviews: [modeRow, row])
-        stack.axis = .vertical
-        stack.spacing = 4
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        rows.addArrangedSubview(modeRow)
+        rows.addArrangedSubview(row)
+        rows.axis = .vertical
+        rows.spacing = 4
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(rows)
         attachButton.setContentHuggingPriority(.required, for: .horizontal)
         sendButton.setContentHuggingPriority(.required, for: .horizontal)
         textField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textField.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let bottomPadding = stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+        let bottomPadding = rows.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
         bottomPaddingConstraint = bottomPadding
         NSLayoutConstraint.activate([
-          stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-          stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-          stack.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+          rows.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+          rows.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+          rows.topAnchor.constraint(equalTo: topAnchor, constant: 8),
           bottomPadding,
           attachButton.widthAnchor.constraint(equalToConstant: 44),
           attachButton.heightAnchor.constraint(equalToConstant: 44),

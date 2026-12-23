@@ -22,6 +22,8 @@
     /// While true the composer keeps its draft but sends nothing, for a product whose Agent answers
     /// one Message at a time.
     public var sendsHeld = false { didSet { if isViewLoaded { updateSendState() } } }
+    /// Whether a long press on a Message offers Reply, Edit and Delete.
+    public var messageMenuEnabled = true
     public let header = KithwireModuleSet.header.init(), list = KithwireModuleSet.list.init(),
       input = KithwireModuleSet.input.init()
     public let empty = KithwireModuleSet.statusEmpty.init(),
@@ -46,7 +48,7 @@
     private var lastTableWidth: CGFloat = 0
     private var observer: UUID?, updates: Task<Void, Never>?, typingTask: Task<Void, Never>?
     /// The channel's Agent participants: the only senders presented as Agents.
-    var agentIds: AgentSet = []
+    public internal(set) var agentIds: AgentSet = []
     /// Where `agentIds` come from: the channel snapshot and the participant events since.
     private lazy var agents = ChannelAgents(channelId: channelId)
     /// The identity whose channel the screen shows, and the one a file selection was started for.
@@ -966,7 +968,7 @@
       point: CGPoint
     ) -> UIContextMenuConfiguration? {
       let m = channelMessages[indexPath.row]
-      guard m.id > 0 else { return nil }
+      guard messageMenuEnabled, m.id > 0 else { return nil }
       return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
         guard let self else { return UIMenu() }
         var actions = [

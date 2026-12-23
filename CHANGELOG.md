@@ -15,6 +15,7 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
   - Agent messages render as Markdown in the timeline, and as plain text without the syntax in channel list previews. Only http(s) links open, and VoiceOver offers each link as an action. Override `KithwireTextMessageCell.renderContent` to change it.
   - Suggested replies: an Agent message with `metadata.suggested_replies` shows them as buttons while it is the newest message. `SuggestedReplies.of` gives the same list to a custom UI.
   - `KithwireChannelViewController.sendsHeld` lets a host hold sends, for example while an Agent answers.
+  - `KithwireChannelViewController.messageMenuEnabled` turns off the long-press menu, `agentIds` is public to read, and `KithwireChannelModule.Input.rows` takes the host's own composer rows.
 - **Android (`chat-core`, `chat-ui`):**
   - Agent messages render as Markdown (CommonMark) in the timeline, and as plain text without the syntax in channel list previews. Only unambiguous http(s) links open, and TalkBack offers each link as a row action. Override `MessageListAdapter.renderContent` to change it. `chat-ui` now depends on `org.commonmark:commonmark`.
   - Suggested replies: an Agent message with `metadata.suggested_replies` shows them as buttons while it is the newest message. `SuggestedReplies.of` gives the same list to a custom UI.

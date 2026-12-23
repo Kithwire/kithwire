@@ -46,6 +46,18 @@
       (cell.accessibilityElements ?? []).compactMap { $0 as? UIButton }
     }
 
+    @MainActor func testAHostCanTurnOffTheMessageMenu() {
+      let screen = show([message(1, "ada", "hello")])
+      func menu() -> UIContextMenuConfiguration? {
+        screen.tableView(
+          screen.list.table, contextMenuConfigurationForRowAt: IndexPath(row: 0, section: 0),
+          point: .zero)
+      }
+      XCTAssertNotNil(menu())
+      screen.messageMenuEnabled = false
+      XCTAssertNil(menu())
+    }
+
     func testEmphasisHeadingsAndCodeAreStyledWithoutTheirSyntax() {
       let text = render("# Fever\nTake **rest** and *water*, not `aspirin`.")
       XCTAssertEqual(text.string, "Fever\n\nTake rest and water, not aspirin.")
