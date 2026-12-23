@@ -24,7 +24,6 @@ import io.github.kithwire.chat.ChannelListStoreOptions
 import io.github.kithwire.chat.ChannelSummary
 import io.github.kithwire.chat.ConnectionState
 import io.github.kithwire.chat.KithwireException
-import io.github.kithwire.chat.formatUnreadTotalBadge
 import kotlinx.coroutines.launch
 
 open class KithwireChannelListFragment : Fragment() {
@@ -132,7 +131,6 @@ open class KithwireChannelListFragment : Fragment() {
         val root = inflater.inflate(R.layout.kithwire_fragment_channel_list, container, false)
         val header = root.findViewById<LinearLayout>(R.id.kithwire_channel_list_header)
         val divider = root.findViewById<View>(R.id.kithwire_channel_list_divider)
-        val unreadBadge = root.findViewById<TextView>(R.id.kithwire_channel_list_unread_badge)
         val swipeRefresh =
             root.findViewById<SwipeRefreshLayout>(R.id.kithwire_channel_list_swipe_refresh)
         val recycler = root.findViewById<RecyclerView>(R.id.kithwire_channel_list_recycler)
@@ -322,34 +320,11 @@ open class KithwireChannelListFragment : Fragment() {
             }
         }
 
-        fun renderUnread() {
-            val unread = model.unreadState.value
-            val badge = formatUnreadTotalBadge(unread.unreadMessages, unread.capped)
-            if (badge != null) {
-                unreadBadge.text = badge
-                unreadBadge.background =
-                    context.kithwireSurface(
-                        context.kithwireColor(R.attr.kithwire_bubbleOutgoing),
-                        context.dimenDp(R.dimen.kithwire_radius_pill),
-                    )
-                unreadBadge.contentDescription =
-                    channelUnreadTotalContentDescription(
-                        context,
-                        unread.unreadMessages,
-                        unread.capped,
-                    )
-                unreadBadge.visibility = View.VISIBLE
-            } else {
-                unreadBadge.visibility = View.GONE
-            }
-        }
-
         root.post {
             if (view != null) {
                 viewLifecycleOwner.lifecycleScope.launch {
                     viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                         launch { model.state.collect { render() } }
-                        launch { model.unreadState.collect { renderUnread() } }
                         launch { model.client.connectionState.collect { render() } }
                     }
                 }

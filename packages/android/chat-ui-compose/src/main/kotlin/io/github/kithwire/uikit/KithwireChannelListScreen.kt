@@ -55,7 +55,6 @@ import io.github.kithwire.chat.KithwireChannelListStore
 import io.github.kithwire.chat.KithwireChatClient
 import io.github.kithwire.chat.KithwireException
 import io.github.kithwire.chat.formatChannelUnreadBadge
-import io.github.kithwire.chat.formatUnreadTotalBadge
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
@@ -96,7 +95,6 @@ fun KithwireChannelListScreen(
 ) {
     val context = LocalContext.current
     val state by store.state.collectAsState()
-    val unreadState by store.unreadState.collectAsState()
     val connectionState by store.client.connectionState.collectAsState()
     val listState = rememberLazyListState()
     val latestState by rememberUpdatedState(state)
@@ -164,36 +162,6 @@ fun KithwireChannelListScreen(
                     style =
                         TextStyle(color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold),
                 )
-
-                val totalBadge =
-                    formatUnreadTotalBadge(unreadState.unreadMessages, unreadState.capped)
-                if (totalBadge != null) {
-                    val unreadA11y =
-                        channelUnreadTotalContentDescription(
-                            context = context,
-                            unreadMessages = unreadState.unreadMessages,
-                            capped = unreadState.capped,
-                        )
-                    Box(
-                        modifier =
-                            Modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
-                                .clip(RoundedCornerShape(pillRadius))
-                                .background(badgeBgColor)
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                                .semantics { contentDescription = unreadA11y },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        BasicText(
-                            text = totalBadge,
-                            style =
-                                TextStyle(
-                                    color = badgeFgColor,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                        )
-                    }
-                }
             }
 
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(borderColor))

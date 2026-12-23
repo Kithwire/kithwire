@@ -9,7 +9,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
@@ -239,10 +238,17 @@ class ChannelListUiTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         val root = fragment.requireView()
-        val badge = root.findViewById<TextView>(R.id.kithwire_channel_list_unread_badge)
-        assertEquals(View.VISIBLE, badge.visibility)
-        assertEquals("5+", badge.text.toString())
-        assertEquals("At least 5 unread messages", badge.contentDescription.toString())
+        assertEquals(5, model.unreadState.value.unreadMessages)
+        assertTrue(model.unreadState.value.capped)
+        assertEquals(
+            "At least 5 unread messages",
+            channelUnreadTotalContentDescription(
+                activity,
+                model.unreadState.value.unreadMessages,
+                model.unreadState.value.capped,
+            ),
+        )
+        assertNotNull(root.findViewById(R.id.kithwire_channel_list_swipe_refresh))
 
         val recycler = root.findViewById<RecyclerView>(R.id.kithwire_channel_list_recycler)
         val adapter = recycler.adapter as ChannelListAdapter

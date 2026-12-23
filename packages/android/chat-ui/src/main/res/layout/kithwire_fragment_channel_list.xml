@@ -30,22 +30,6 @@
             android:textColor="?attr/kithwire_text"
             android:textSize="18sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/kithwire_channel_list_unread_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:minWidth="22dp"
-            android:minHeight="22dp"
-            android:paddingStart="6dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="2dp"
-            android:textColor="?attr/kithwire_bubbleOutgoingText"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
     </LinearLayout>
 
     <View
