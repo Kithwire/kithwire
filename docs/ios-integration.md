@@ -7,11 +7,11 @@ The iOS SDK is native Swift for iOS 15+, and you install it with Swift Package M
 
 ## Installation
 
-1. In Xcode, add the Swift package `https://github.com/Kithwire/kithwire.git` (version `0.3.0` or newer), or declare it in `Package.swift`:
+1. In Xcode, add the Swift package `https://github.com/Kithwire/kithwire.git` (version `0.3.1` or newer), or declare it in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Kithwire/kithwire.git", from: "0.3.0")
+    .package(url: "https://github.com/Kithwire/kithwire.git", from: "0.3.1")
 ]
 ```
 

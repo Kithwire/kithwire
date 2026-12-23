@@ -7,7 +7,7 @@ plugins {
     id("com.android.application") version "8.7.3" apply false
     id("com.vanniktech.maven.publish") version "0.30.0" apply false
 }
-allprojects { group = "io.github.kithwire"; version = "0.3.0" }
+allprojects { group = "io.github.kithwire"; version = "0.3.1" }
 
 subprojects {
     plugins.withId("com.vanniktech.maven.publish") {

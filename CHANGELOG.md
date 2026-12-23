@@ -4,6 +4,8 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
 
 ## Unreleased
 
+## [0.3.1] - 2026-12-23
+
 ### Changed
 
 - **Channel list UI polish & Standard design-system parity:**
