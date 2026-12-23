@@ -150,8 +150,9 @@
       /// The block being written, innermost container first, and where it began.
       private var block: Block?
       private var blockStart = 0
-      private var opensItem = false
-      private var items: Set<Int> = []
+      private var openedItem: Int?
+      /// How far the text of each list item stands in from the item around it.
+      private var items: [Int: CGFloat] = [:]
 
       init(style: Style) { self.style = style }
 
@@ -210,18 +211,31 @@
         }
         blockStart = text.length
         block = next
-        opensItem = false
+        openedItem = nil
         // The innermost item that has not shown its marker yet; the ones around it open with it.
         for (index, component) in next.enumerated() {
           guard case .listItem(let ordinal) = component.kind,
-            items.insert(component.identity).inserted, !opensItem
+            items[component.identity] == nil
           else { continue }
-          opensItem = true
+          items[component.identity] = style.step
+          guard openedItem == nil else { continue }
+          openedItem = component.identity
           var ordered = false
           if next.indices.contains(index + 1), case .orderedList = next[index + 1].kind {
             ordered = true
           }
-          text.append(style.plain(ordered ? "\(ordinal). " : "• "))
+          let marker = NSMutableAttributedString(
+            attributedString: style.plain(ordered ? "\(ordinal). " : "• "))
+          // The marker is as wide as the indent, so wrapped lines start under the item's text.
+          let width = marker.size().width
+          if width < style.step {
+            marker.addAttribute(
+              .kern, value: style.step - width,
+              range: NSRange(location: marker.length - 1, length: 1))
+          } else {
+            items[component.identity] = width.rounded(.up)
+          }
+          text.append(marker)
         }
       }
 
@@ -243,21 +257,21 @@
       /// so only the first line has room for a marker.
       private func endBlock() {
         guard let block, text.length > blockStart else { return }
-        let depth = block.filter {
-          switch $0.kind {
-          case .listItem, .blockQuote: return true
-          default: return false
+        let indent = block.reduce(CGFloat(0)) {
+          switch $1.kind {
+          case .listItem: return $0 + (items[$1.identity] ?? style.step)
+          case .blockQuote: return $0 + style.step
+          default: return $0
           }
-        }.count
+        }
         let range = NSRange(location: blockStart, length: text.length - blockStart)
-        let indent = CGFloat(depth) * style.step
         text.addAttribute(
           .paragraphStyle, value: Self.paragraph(first: indent, rest: indent), range: range)
-        guard opensItem else { return }
+        guard let openedItem, let width = items[openedItem] else { return }
         let firstLine = (text.string as NSString).paragraphRange(
           for: NSRange(location: blockStart, length: 0))
         text.addAttribute(
-          .paragraphStyle, value: Self.paragraph(first: indent - style.step, rest: indent),
+          .paragraphStyle, value: Self.paragraph(first: indent - width, rest: indent),
           range: NSIntersectionRange(firstLine, range))
       }
 

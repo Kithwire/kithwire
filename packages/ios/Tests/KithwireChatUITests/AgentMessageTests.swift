@@ -84,8 +84,32 @@
       }
       XCTAssertEqual(indent("rest"), [0, 16])
       XCTAssertEqual(indent("and soup"), [16, 16])
-      XCTAssertEqual(indent("tea"), [16, 32])
+      XCTAssertEqual(indent("tea")[0], 16)
+      XCTAssertGreaterThanOrEqual(indent("tea")[1], 32)
       XCTAssertEqual(indent("Then"), [0, 0])
+    }
+
+    func testTheWrappedLinesOfAnItemStartUnderItsText() {
+      let long = String(repeating: "word ", count: 30)
+      for source in ["- \(long)", "1. \(long)", "12. \(long)", "- a\n  1. \(long)"] {
+        let text = render(source)
+        let storage = NSTextStorage(attributedString: text)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: 240, height: 10_000))
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        let first = layout.glyphIndexForCharacter(
+          at: (text.string as NSString).range(of: "word").location)
+        var line = NSRange()
+        layout.lineFragmentRect(forGlyphAt: first, effectiveRange: &line)
+        let wrapped = NSMaxRange(line)
+        XCTAssertLessThan(wrapped, layout.numberOfGlyphs)
+        XCTAssertEqual(
+          layout.location(forGlyphAt: first).x, layout.location(forGlyphAt: wrapped).x,
+          accuracy: 1, source)
+      }
     }
 
     func testAQuoteAndTheTextAfterItStandApart() {
