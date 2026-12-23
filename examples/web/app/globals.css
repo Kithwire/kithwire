@@ -185,7 +185,7 @@ button {
 
 .channel-item {
   display: block;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
   color: var(--text);
   margin-bottom: 2px;
@@ -202,39 +202,41 @@ button {
   color: var(--primary);
 }
 
-.channel-item.active .channel-avatar {
-  color: var(--primary-text);
-  background: var(--bubble-outgoing);
-  box-shadow: var(--shadow-kithwire-edge);
-}
-
 .channel-item .channel-name {
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .channel-item .channel-type {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--text-muted);
   margin-top: 2px;
 }
 
 .sidebar-footer {
   margin-top: auto;
-  padding: 10px 14px;
+  padding: 12px;
   border-top: 1px solid var(--border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
 .sidebar-footer .sign-out-button {
+  min-height: 44px;
   background: none;
   border: none;
+  border-radius: var(--radius-kithwire-sm);
   color: var(--text-muted);
-  padding: 4px 6px;
-  font-size: 12px;
+  padding: 8px;
+  font: 500 14px / 20px var(--font-kithwire-ui);
   white-space: nowrap;
 }
 
@@ -776,7 +778,7 @@ textarea:focus-visible {
 }
 .channel-item {
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: 36px minmax(0, 1fr);
   gap: 0 12px;
   min-height: 64px;
   align-items: center;
@@ -824,7 +826,9 @@ textarea:focus-visible {
   .sidebar-footer {
     position: static;
     margin-top: auto;
-    padding: 12px 20px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
   }
   .chat-back {
     display: grid;
@@ -845,23 +849,29 @@ textarea:focus-visible {
 
 .channel-summary {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   flex: 1;
   gap: 4px;
 }
 .channel-preview {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
   font-weight: 400;
   color: var(--muted);
 }
 .channel-meta {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  min-width: 0;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--font-size-kithwire-small);
+  line-height: var(--line-height-kithwire-small);
   font-weight: 400;
   color: var(--muted);
 }
@@ -878,6 +888,7 @@ textarea:focus-visible {
   border: 0;
 }
 .channel-unread {
+  flex-shrink: 0;
   border-radius: 12px;
   padding: 2px 6px;
   background: var(--color-kithwire-bubble-outgoing);
@@ -904,33 +915,53 @@ textarea:focus-visible {
 .appearance-toggle {
   display: inline-flex;
   align-items: center;
-  padding: 2px;
-  border-radius: 8px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-kithwire-md);
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  gap: 2px;
+  gap: 4px;
 }
 
 .appearance-option {
+  min-height: 44px;
   background: transparent;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-kithwire-sm);
   color: var(--text-muted);
-  padding: 4px 8px;
-  font: 500 12px / 16px var(--font-kithwire-ui);
+  padding: 8px;
+  font: 500 14px / 20px var(--font-kithwire-ui);
   white-space: nowrap;
 }
 
 .appearance-option.active {
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  border-color: var(--color-kithwire-control-border);
+  box-shadow: var(--shadow-kithwire-edge);
 }
 
 .appearance-option:focus-visible,
 .sign-out-button:focus-visible {
-  outline: 2px solid var(--color-kithwire-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-kithwire-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 240px) {
+  .sidebar-footer {
+    padding: 8px;
+    gap: 8px;
+  }
+  .appearance-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .appearance-option {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 /* Sample-only layout; control appearance is shared with the SDK composer. */

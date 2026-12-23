@@ -52,18 +52,17 @@ function nonEmptyString(value: unknown): string | undefined {
     : undefined;
 }
 
-function peerOf(
+function otherParticipantsOf(
   channel: ChannelSummary,
   currentUserId: string,
-): Participant | undefined {
-  return (
-    channel.participants.find(
-      (participant) =>
-        participant.userId !== currentUserId && !participant.leftAt,
-    ) ??
-    channel.participants.find(
-      (participant) => participant.userId !== currentUserId,
-    )
+): Participant[] {
+  const active = channel.participants.filter(
+    (participant) =>
+      participant.userId !== currentUserId && !participant.leftAt,
+  );
+  if (active.length > 0) return active;
+  return channel.participants.filter(
+    (participant) => participant.userId !== currentUserId,
   );
 }
 
@@ -247,7 +246,12 @@ function ChannelListRow({
     );
   }
 
-  const peer = peerOf(channel, currentUserId);
+  const others = otherParticipantsOf(channel, currentUserId);
+  const peer = others[0];
+  const isAgent =
+    others.length === 1 &&
+    channel.participantCount <= 2 &&
+    Boolean(others[0]?.isAgent);
   const title = resolveChannelTitle(
     channel,
     currentUserId,
@@ -292,7 +296,7 @@ function ChannelListRow({
       <Avatar
         name={title}
         url={peer?.profileUrl}
-        isAgent={peer?.isAgent}
+        isAgent={isAgent}
         showAgentBadge={false}
         className="kithwire-channel-list-avatar"
       />

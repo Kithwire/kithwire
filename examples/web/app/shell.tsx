@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,6 +19,15 @@ import {
 } from "@kithwire/chat-react";
 import { findChannel, findUser, seedUserName } from "./seed";
 import { type AppearanceSetting, useAppearance, useSignOut } from "./providers";
+
+const APPEARANCE_OPTIONS: ReadonlyArray<{
+  value: AppearanceSetting;
+  label: string;
+}> = [
+  { value: "system", label: "Auto" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 function resolveSidebarTitle(
   channel: ChannelSummary,
@@ -48,6 +57,34 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Channel links keep the screen in use: hooks (/chat) or <KithwireChannel>.
   const base = pathname.startsWith("/connected/") ? "/connected" : "/chat";
   const conversationOpen = /^\/(chat|connected)\//.test(pathname);
+  const appearanceRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeAppearanceIndex = Math.max(
+    0,
+    APPEARANCE_OPTIONS.findIndex((option) => option.value === appearance),
+  );
+
+  function handleAppearanceKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const count = APPEARANCE_OPTIONS.length;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % count;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + count) % count;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = count - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextOption = APPEARANCE_OPTIONS[nextIndex];
+    if (!nextOption) return;
+    setAppearance(nextOption.value);
+    appearanceRefs.current[nextIndex]?.focus();
+  }
 
   return (
     <div className={`shell${conversationOpen ? " conversation-open" : ""}`}>
@@ -72,27 +109,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             role="radiogroup"
             aria-label="Appearance"
           >
-            {(["system", "light", "dark"] as const).map((option) => {
-              const label =
-                option === "system"
-                  ? "Auto"
-                  : option === "light"
-                    ? "Light"
-                    : "Dark";
+            {APPEARANCE_OPTIONS.map((option, index) => {
+              const isActive = appearance === option.value;
               return (
                 <button
-                  key={option}
+                  key={option.value}
+                  ref={(el) => {
+                    appearanceRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
-                  aria-checked={appearance === option}
+                  aria-checked={isActive}
+                  tabIndex={index === activeAppearanceIndex ? 0 : -1}
                   className={
-                    appearance === option
-                      ? "appearance-option active"
-                      : "appearance-option"
+                    isActive ? "appearance-option active" : "appearance-option"
                   }
-                  onClick={() => setAppearance(option as AppearanceSetting)}
+                  onClick={() => setAppearance(option.value)}
+                  onKeyDown={(event) => handleAppearanceKeyDown(event, index)}
                 >
-                  {label}
+                  {option.label}
                 </button>
               );
             })}
@@ -251,9 +286,18 @@ function SidebarChannelItem({
   const href = `${base}/${channel.id}`;
   const active = pathname === href;
   const title = resolveSidebarTitle(channel, currentUserId, nameOf);
-  const peer = channel.participants.find(
+  const activeOthers = channel.participants.filter(
     (p) => p.userId !== currentUserId && !p.leftAt,
   );
+  const others =
+    activeOthers.length > 0
+      ? activeOthers
+      : channel.participants.filter((p) => p.userId !== currentUserId);
+  const peer = others[0];
+  const isAgent =
+    others.length === 1 &&
+    channel.participantCount <= 2 &&
+    Boolean(others[0]?.isAgent);
   return (
     <li>
       <Link
@@ -265,6 +309,7 @@ function SidebarChannelItem({
           className="channel-avatar"
           name={title}
           url={peer?.profileUrl}
+          isAgent={isAgent}
           showAgentBadge={false}
         />
         <ChannelSummaryRow

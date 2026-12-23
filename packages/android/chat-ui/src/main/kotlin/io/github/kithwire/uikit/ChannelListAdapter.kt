@@ -67,14 +67,32 @@ open class ChannelListAdapter(var currentUserId: String = "") :
         val timestampText = formatChannelTimestamp(channel.lastActivityAt, context)
         val badgeText = formatChannelUnreadBadge(channel.unreadCount, channel.unreadCountCapped)
 
+        val isDirectAgent = isDirectAgentChannel(channel, currentUserId)
+        val hasUnread = channel.unreadCount > 0 || channel.unreadCountCapped
+
         holder.avatar.text = channelAvatarInitials(displayTitle)
         holder.avatar.background =
-            context.kithwireSurface(context.kithwireColor(R.attr.kithwire_bubbleOutgoing), 22)
+            context.kithwireSurface(
+                context.kithwireColor(
+                    if (isDirectAgent) R.attr.kithwire_text else R.attr.kithwire_bubbleIncoming
+                ),
+                22,
+            )
+        holder.avatar.setTextColor(
+            context.kithwireColor(
+                if (isDirectAgent) R.attr.kithwire_surface else R.attr.kithwire_primary
+            )
+        )
 
         holder.title.text = displayTitle
         holder.timestamp.text = timestampText
         holder.timestamp.visibility = if (timestampText.isEmpty()) View.GONE else View.VISIBLE
         holder.preview.text = previewText
+        holder.preview.setTextColor(
+            context.kithwireColor(
+                if (hasUnread) R.attr.kithwire_text else R.attr.kithwire_textMuted
+            )
+        )
 
         if (badgeText != null) {
             holder.unreadBadge.text = badgeText
@@ -92,6 +110,7 @@ open class ChannelListAdapter(var currentUserId: String = "") :
             context.kithwireColor(
                 if (isSelected) R.attr.kithwire_bubbleIncoming else R.attr.kithwire_background
             )
+        holder.root.setBackgroundColor(rowFill)
         holder.row.background = context.kithwireControl(rowFill, radius = 0, stroke = null)
         holder.root.isSelected = isSelected
         holder.root.contentDescription =

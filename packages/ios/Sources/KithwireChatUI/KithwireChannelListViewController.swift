@@ -96,6 +96,36 @@
       formatUnreadTotalBadge(summary.unreadMessages, capped: summary.capped)
     }
 
+    static func unreadBadgeFont(
+      from captionFont: UIFont, compatibleWith traitCollection: UITraitCollection? = nil
+    ) -> UIFont {
+      if let style = captionFont.fontDescriptor.object(forKey: .textStyle) as? UIFont.TextStyle {
+        let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
+        let defaultSize = UIFont.preferredFont(forTextStyle: style, compatibleWith: defaultTraits)
+          .pointSize
+        let currentSystemSize = UIFont.preferredFont(forTextStyle: style).pointSize
+        if let traitCollection, traitCollection.preferredContentSizeCategory != .unspecified {
+          let base = UIFont.systemFont(ofSize: defaultSize, weight: .semibold)
+          return UIFontMetrics(forTextStyle: style).scaledFont(
+            for: base, compatibleWith: traitCollection)
+        }
+        if abs(captionFont.pointSize - currentSystemSize) > 0.5 {
+          return UIFont.systemFont(ofSize: captionFont.pointSize, weight: .semibold)
+        }
+        let base = UIFont.systemFont(ofSize: defaultSize, weight: .semibold)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+      }
+      let descriptor = captionFont.fontDescriptor.addingAttributes([
+        .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]
+      ])
+      let base = UIFont(descriptor: descriptor, size: captionFont.pointSize)
+      let metrics = UIFontMetrics(forTextStyle: .caption1)
+      if let traitCollection, traitCollection.preferredContentSizeCategory != .unspecified {
+        return metrics.scaledFont(for: base, compatibleWith: traitCollection)
+      }
+      return metrics.scaledFont(for: base)
+    }
+
     static func accessibilityLabel(
       for channel: ChannelSummary, currentUserId: String, strings: KithwireStringSet
     ) -> String {
@@ -124,24 +154,61 @@
       label.adjustsFontForContentSizeCategory = true
       label.numberOfLines = 1
       label.translatesAutoresizingMaskIntoConstraints = false
-      label.setContentHuggingPriority(.required, for: .horizontal)
       label.setContentCompressionResistancePriority(.required, for: .horizontal)
-      label.setContentHuggingPriority(.required, for: .vertical)
       label.setContentCompressionResistancePriority(.required, for: .vertical)
       addSubview(label)
-      NSLayoutConstraint.activate([
-        label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-        label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
-        label.topAnchor.constraint(equalTo: topAnchor, constant: 2),
-        label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
-        heightAnchor.constraint(greaterThanOrEqualToConstant: 22),
-        widthAnchor.constraint(greaterThanOrEqualTo: heightAnchor),
-      ])
+
+      let leading = label.leadingAnchor.constraint(
+        greaterThanOrEqualTo: leadingAnchor, constant: 6)
+      let trailing = label.trailingAnchor.constraint(
+        lessThanOrEqualTo: trailingAnchor, constant: -6)
+      let top = label.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 2)
+      let bottom = label.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -2)
+      let minHeight = heightAnchor.constraint(greaterThanOrEqualToConstant: 22)
+      let minWidth = widthAnchor.constraint(greaterThanOrEqualTo: heightAnchor)
+      let collapsible = [leading, trailing, top, bottom, minHeight, minWidth]
+      collapsible.forEach { $0.priority = UILayoutPriority(999) }
+
+      NSLayoutConstraint.activate(
+        [
+          label.centerXAnchor.constraint(equalTo: centerXAnchor),
+          label.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ] + collapsible)
       setContentHuggingPriority(.required, for: .horizontal)
       setContentCompressionResistancePriority(.required, for: .horizontal)
+      setContentHuggingPriority(.required, for: .vertical)
+      setContentCompressionResistancePriority(.required, for: .vertical)
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
+
+    func configure(
+      text: String?, font: UIFont, textColor: UIColor, backgroundColor: UIColor
+    ) {
+      label.text = text
+      label.font = font
+      label.textColor = textColor
+      self.backgroundColor = backgroundColor
+      isHidden = text == nil
+      invalidateIntrinsicContentSize()
+    }
+
+    override var intrinsicContentSize: CGSize {
+      guard let text = label.text, !text.isEmpty else { return .zero }
+      let labelSize = label.intrinsicContentSize
+      let height = max(22, ceil(labelSize.height) + 4)
+      let width = max(height, ceil(labelSize.width) + 12)
+      return CGSize(width: width, height: height)
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+      super.traitCollectionDidChange(previousTraitCollection)
+      if previousTraitCollection?.preferredContentSizeCategory
+        != traitCollection.preferredContentSizeCategory
+      {
+        invalidateIntrinsicContentSize()
+      }
+    }
 
     override func layoutSubviews() {
       super.layoutSubviews()
@@ -207,7 +274,7 @@
       timestampLabel.setContentHuggingPriority(.required, for: .horizontal)
       timestampLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-      previewLabel.font = .preferredFont(forTextStyle: .subheadline)
+      previewLabel.font = .preferredFont(forTextStyle: .body)
       previewLabel.adjustsFontForContentSizeCategory = true
       previewLabel.numberOfLines = 1
       previewLabel.lineBreakMode = .byTruncatingTail
@@ -270,7 +337,7 @@
       strings: KithwireStringSet, session: URLSession = .shared
     ) {
       backgroundColor = theme.palette.background
-      contentView.backgroundColor = theme.palette.background
+      contentView.backgroundColor = .clear
 
       let selectedBg = UIView()
       selectedBg.backgroundColor = theme.palette.bubbleIncoming
@@ -306,16 +373,12 @@
 
       loadAvatar(avatar.imageURL, session: session)
 
-      if let badge {
-        unreadBadge.isHidden = false
-        unreadBadge.backgroundColor = theme.palette.bubbleOutgoing
-        unreadBadge.label.text = badge
-        unreadBadge.label.font = theme.captionFont
-        unreadBadge.label.textColor = theme.palette.bubbleOutgoingText
-      } else {
-        unreadBadge.isHidden = true
-        unreadBadge.label.text = nil
-      }
+      let badgeFont = KithwireChannelListFormatting.unreadBadgeFont(from: theme.captionFont)
+      unreadBadge.configure(
+        text: badge,
+        font: badgeFont,
+        textColor: theme.palette.bubbleOutgoingText,
+        backgroundColor: theme.palette.bubbleOutgoing)
 
       accessibilityIdentifier = "kithwire.channel.\(channel.id)"
       accessibilityLabel = KithwireChannelListFormatting.accessibilityLabel(

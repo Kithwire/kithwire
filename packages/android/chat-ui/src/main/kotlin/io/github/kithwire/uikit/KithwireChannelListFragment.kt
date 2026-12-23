@@ -42,6 +42,7 @@ open class KithwireChannelListFragment : Fragment() {
 
     private var recyclerView: RecyclerView? = null
     private var swipeRefreshView: SwipeRefreshLayout? = null
+    private var refreshActionId: Int? = null
     private var scrollListener: RecyclerView.OnScrollListener? = null
     private var retryButtonView: Button? = null
     private var inlineRetryButtonView: Button? = null
@@ -160,11 +161,51 @@ open class KithwireChannelListFragment : Fragment() {
             ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE,
         )
 
+        fun isUnauthorized(): Boolean {
+            val connState = model.client.connectionState.value
+            val listState = model.state.value
+            return connState == ConnectionState.unauthorized ||
+                (listState.error as? KithwireException)?.code == 4001
+        }
+
+        fun syncRefreshAccessibilityAction(enabled: Boolean) {
+            if (enabled) {
+                if (refreshActionId == null) {
+                    refreshActionId =
+                        ViewCompat.addAccessibilityAction(
+                            swipeRefresh,
+                            context.getString(R.string.kithwire_refresh),
+                        ) { _, _ ->
+                            if (!isUnauthorized()) {
+                                model.refresh()
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                }
+            } else {
+                refreshActionId?.let { id ->
+                    ViewCompat.removeAccessibilityAction(swipeRefresh, id)
+                    refreshActionId = null
+                }
+            }
+        }
+
         swipeRefresh.setColorSchemeColors(context.kithwireColor(R.attr.kithwire_primary))
         swipeRefresh.setProgressBackgroundColorSchemeColor(
             context.kithwireColor(R.attr.kithwire_surface)
         )
-        swipeRefresh.setOnRefreshListener { model.refresh() }
+        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            recycler.visibility == View.VISIBLE && recycler.canScrollVertically(-1)
+        }
+        swipeRefresh.setOnRefreshListener {
+            if (!isUnauthorized()) {
+                model.refresh()
+            } else {
+                swipeRefresh.isRefreshing = false
+            }
+        }
 
         retryButton.stateListAnimator = null
         retryButton.background =
@@ -242,19 +283,19 @@ open class KithwireChannelListFragment : Fragment() {
         fun render() {
             val listState = model.state.value
             val connState = model.client.connectionState.value
-            val unauthorized =
-                connState == ConnectionState.unauthorized ||
-                    (listState.error as? KithwireException)?.code == 4001
+            val unauthorized = isUnauthorized()
+            val initialLoading = !unauthorized && listState.loading && listState.channels.isEmpty()
 
             adapter.currentUserId = model.client.currentUserId
             adapter.submitList(if (unauthorized) emptyList() else listState.channels)
-            swipeRefresh.isEnabled = !unauthorized
+            swipeRefresh.visibility = View.VISIBLE
             swipeRefresh.isRefreshing =
                 !unauthorized && listState.loading && listState.channels.isNotEmpty()
+            swipeRefresh.isEnabled = !unauthorized && !initialLoading
+            syncRefreshAccessibilityAction(!unauthorized)
 
             when {
                 unauthorized -> {
-                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     errorContainer.visibility = View.GONE
@@ -263,8 +304,7 @@ open class KithwireChannelListFragment : Fragment() {
                     emptyView.setText(R.string.kithwire_session_ended)
                     footerLoading.visibility = View.GONE
                 }
-                listState.loading && listState.channels.isEmpty() -> {
-                    swipeRefresh.visibility = View.GONE
+                initialLoading -> {
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.VISIBLE
                     emptyView.visibility = View.GONE
@@ -273,7 +313,6 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 listState.error != null && listState.channels.isEmpty() -> {
-                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     emptyView.visibility = View.GONE
@@ -288,7 +327,6 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 listState.channels.isEmpty() -> {
-                    swipeRefresh.visibility = View.GONE
                     recycler.visibility = View.GONE
                     loadingView.visibility = View.GONE
                     errorContainer.visibility = View.GONE
@@ -298,7 +336,6 @@ open class KithwireChannelListFragment : Fragment() {
                     footerLoading.visibility = View.GONE
                 }
                 else -> {
-                    swipeRefresh.visibility = View.VISIBLE
                     recycler.visibility = View.VISIBLE
                     loadingView.visibility = View.GONE
                     emptyView.visibility = View.GONE
@@ -339,6 +376,11 @@ open class KithwireChannelListFragment : Fragment() {
         scrollListener = null
         recyclerView?.adapter = null
         recyclerView = null
+        refreshActionId?.let { id ->
+            swipeRefreshView?.let { ViewCompat.removeAccessibilityAction(it, id) }
+        }
+        refreshActionId = null
+        swipeRefreshView?.setOnChildScrollUpCallback(null)
         swipeRefreshView?.setOnRefreshListener(null)
         swipeRefreshView = null
         retryButtonView?.setOnClickListener(null)

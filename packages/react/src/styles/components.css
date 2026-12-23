@@ -1292,6 +1292,7 @@
 }
 
 :where(.kithwire-channel-list-unread) {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1313,8 +1314,12 @@
   .kithwire-channel-list-empty,
   .kithwire-channel-list-error
 ) {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   align-items: center;
   justify-content: center;
   gap: var(--space-kithwire-md);
