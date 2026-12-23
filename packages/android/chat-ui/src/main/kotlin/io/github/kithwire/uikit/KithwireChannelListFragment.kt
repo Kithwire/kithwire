@@ -24,6 +24,7 @@ import io.github.kithwire.chat.ChannelListStoreOptions
 import io.github.kithwire.chat.ChannelSummary
 import io.github.kithwire.chat.ConnectionState
 import io.github.kithwire.chat.KithwireException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 open class KithwireChannelListFragment : Fragment() {
@@ -42,6 +43,7 @@ open class KithwireChannelListFragment : Fragment() {
 
     private var recyclerView: RecyclerView? = null
     private var swipeRefreshView: SwipeRefreshLayout? = null
+    private var swipeRefreshJob: Job? = null
     private var refreshActionId: Int? = null
     private var scrollListener: RecyclerView.OnScrollListener? = null
     private var retryButtonView: Button? = null
@@ -200,11 +202,22 @@ open class KithwireChannelListFragment : Fragment() {
             recycler.visibility == View.VISIBLE && recycler.canScrollVertically(-1)
         }
         swipeRefresh.setOnRefreshListener {
-            if (!isUnauthorized()) {
-                model.refresh()
-            } else {
+            if (isUnauthorized()) {
                 swipeRefresh.isRefreshing = false
+                return@setOnRefreshListener
             }
+            swipeRefreshJob?.cancel()
+            swipeRefreshJob =
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        model.store.refresh()
+                    } finally {
+                        if (swipeRefreshJob === coroutineContext[Job]) {
+                            swipeRefreshJob = null
+                        }
+                        swipeRefresh.isRefreshing = false
+                    }
+                }
         }
 
         retryButton.stateListAnimator = null
@@ -289,8 +302,14 @@ open class KithwireChannelListFragment : Fragment() {
             adapter.currentUserId = model.client.currentUserId
             adapter.submitList(if (unauthorized) emptyList() else listState.channels)
             swipeRefresh.visibility = View.VISIBLE
+            if (unauthorized) {
+                swipeRefreshJob?.cancel()
+                swipeRefreshJob = null
+            }
             swipeRefresh.isRefreshing =
-                !unauthorized && listState.loading && listState.channels.isNotEmpty()
+                !unauthorized &&
+                    ((swipeRefreshJob?.isActive == true) ||
+                        (listState.loading && listState.channels.isNotEmpty()))
             swipeRefresh.isEnabled = !unauthorized && !initialLoading
             syncRefreshAccessibilityAction(!unauthorized)
 
@@ -376,6 +395,8 @@ open class KithwireChannelListFragment : Fragment() {
         scrollListener = null
         recyclerView?.adapter = null
         recyclerView = null
+        swipeRefreshJob?.cancel()
+        swipeRefreshJob = null
         refreshActionId?.let { id ->
             swipeRefreshView?.let { ViewCompat.removeAccessibilityAction(it, id) }
         }

@@ -6,6 +6,8 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -48,6 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -74,6 +81,7 @@ import io.github.kithwire.chat.KithwireChannelListStore
 import io.github.kithwire.chat.KithwireChatClient
 import io.github.kithwire.chat.KithwireException
 import io.github.kithwire.chat.formatChannelUnreadBadge
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -561,6 +569,7 @@ private fun PullToRefreshContainer(
     val triggerPx = remember(density) { with(density) { 64.dp.toPx() } }
     val maxPullPx = remember(density) { with(density) { 96.dp.toPx() } }
     var pullOffsetPx by remember { mutableFloatStateOf(0f) }
+    var touchActive by remember { mutableStateOf(false) }
 
     val latestEnabled by rememberUpdatedState(enabled)
     val latestRefreshing by rememberUpdatedState(refreshing)
@@ -576,7 +585,7 @@ private fun PullToRefreshContainer(
         remember(triggerPx, maxPullPx) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                    if (!latestEnabled || latestRefreshing) return Offset.Zero
+                    if (!latestEnabled || latestRefreshing || !touchActive) return Offset.Zero
                     if (
                         source == NestedScrollSource.UserInput &&
                             available.y < 0f &&
@@ -595,7 +604,7 @@ private fun PullToRefreshContainer(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
-                    if (!latestEnabled || latestRefreshing) return Offset.Zero
+                    if (!latestEnabled || latestRefreshing || !touchActive) return Offset.Zero
                     if (source == NestedScrollSource.UserInput && available.y > 0f) {
                         val next = (pullOffsetPx + available.y * 0.5f).coerceIn(0f, maxPullPx)
                         val consumedY = (next - pullOffsetPx) / 0.5f
@@ -606,10 +615,7 @@ private fun PullToRefreshContainer(
                 }
 
                 override suspend fun onPreFling(available: Velocity): Velocity {
-                    if (latestEnabled && !latestRefreshing && pullOffsetPx >= triggerPx) {
-                        pullOffsetPx = 0f
-                        latestOnRefresh()
-                    } else {
+                    if (!touchActive) {
                         pullOffsetPx = 0f
                     }
                     return Velocity.Zero
@@ -617,7 +623,50 @@ private fun PullToRefreshContainer(
             }
         }
 
-    Box(modifier = modifier.nestedScroll(nestedScrollConnection)) {
+    Box(
+        modifier =
+            modifier
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down =
+                            awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                        if (down.type != PointerType.Touch) return@awaitEachGesture
+                        touchActive = true
+                        try {
+                            var releasedCleanly = false
+                            while (true) {
+                                val event = awaitPointerEvent(pass = PointerEventPass.Final)
+                                val anyTouchPressed =
+                                    event.changes.any { it.type == PointerType.Touch && it.pressed }
+                                if (!anyTouchPressed) {
+                                    releasedCleanly = event.type == PointerEventType.Release
+                                    break
+                                }
+                            }
+                            val shouldRefresh =
+                                releasedCleanly &&
+                                    latestEnabled &&
+                                    !latestRefreshing &&
+                                    pullOffsetPx >= triggerPx
+                            pullOffsetPx = 0f
+                            touchActive = false
+                            if (shouldRefresh) {
+                                latestOnRefresh()
+                            }
+                        } catch (error: CancellationException) {
+                            pullOffsetPx = 0f
+                            touchActive = false
+                            throw error
+                        } finally {
+                            touchActive = false
+                        }
+                    }
+                }
+                .nestedScroll(nestedScrollConnection)
+    ) {
         content()
 
         if (enabled && (refreshing || pullOffsetPx > 0f)) {

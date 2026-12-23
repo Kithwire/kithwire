@@ -571,6 +571,9 @@ class ChannelListUiTest {
         assertFalse(isDirectAgentChannel(humanDirect, "alice"))
         assertTrue(isDirectAgentChannel(agentDirect, "alice"))
         assertFalse(isDirectAgentChannel(groupWithAgent, "alice"))
+        val truncatedGroupWithAgent =
+            agentDirect.copy(id = "cccccccc-0000-4000-8000-000000000004", participantCount = 5)
+        assertFalse(isDirectAgentChannel(truncatedGroupWithAgent, "alice"))
 
         for (theme in listOf(R.style.Theme_Kithwire_Light, R.style.Theme_Kithwire_Dark)) {
             val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
@@ -627,6 +630,143 @@ class ChannelListUiTest {
                 groupHolder.avatar.currentTextColor,
             )
         }
+    }
+
+    @Test
+    fun swipeRefreshSpinnerClearsWhenPullOverlapsSilentRefreshWithUnchangedData() {
+        val channelsRequests = AtomicInteger(0)
+        val silentGateStarted = java.util.concurrent.CountDownLatch(1)
+        val releaseSilentGate = java.util.concurrent.CountDownLatch(1)
+        val channelBody =
+            obj(
+                    "channels" to
+                        listOf(
+                            obj(
+                                "id" to channelA,
+                                "type" to "direct",
+                                "status" to "active",
+                                "metadata" to obj("name" to "Alpha"),
+                                "created_at" to "2026-09-19T00:00:00.000Z",
+                                "updated_at" to "2026-09-19T00:00:00.000Z",
+                                "participants" to emptyList<Any>(),
+                                "participant_count" to 2,
+                                "last_activity_at" to "2026-09-19T00:02:00.000Z",
+                                "unread_count" to 0,
+                                "unread_count_capped" to false,
+                            )
+                        ),
+                    "next_cursor" to null,
+                )
+                .toString()
+
+        val wsListener =
+            object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    sockets.add(webSocket)
+                    webSocket.send(
+                        obj(
+                                "type" to "connection.established",
+                                "user_id" to "alice",
+                                "connected_at" to "2026-12-17T10:00:00Z",
+                            )
+                            .toString()
+                    )
+                }
+            }
+        server =
+            MockWebServer().apply {
+                dispatcher =
+                    object : Dispatcher() {
+                        override fun dispatch(request: RecordedRequest): MockResponse {
+                            val path = request.requestUrl!!.encodedPath
+                            if (path == "/ws") {
+                                return MockResponse().withWebSocketUpgrade(wsListener)
+                            }
+                            if (path == "/channels/unread") {
+                                return MockResponse()
+                                    .setBody(
+                                        obj(
+                                                "unread_channels" to 0,
+                                                "unread_messages" to 0,
+                                                "capped" to false,
+                                            )
+                                            .toString()
+                                    )
+                            }
+                            if (path == "/channels") {
+                                val count = channelsRequests.incrementAndGet()
+                                if (count == 2) {
+                                    silentGateStarted.countDown()
+                                    releaseSilentGate.await(
+                                        5,
+                                        java.util.concurrent.TimeUnit.SECONDS,
+                                    )
+                                }
+                                return MockResponse().setBody(channelBody)
+                            }
+                            return MockResponse().setResponseCode(404)
+                        }
+                    }
+                start()
+            }
+
+        KithwireChat.init(
+            RuntimeEnvironment.getApplication(),
+            object : KithwireChatAdapter {
+                override val baseUrl = server!!.url("/").toString()
+                override val userId = "alice"
+
+                override suspend fun tokenProvider() = "token"
+            },
+        )
+        runBlocking { KithwireChat.client.connect("alice") }
+
+        controller = Robolectric.buildActivity(Host::class.java).setup()
+        val activity = controller!!.get()
+        val fragment = KithwireChannelListFragment.Builder().build()
+        activity.supportFragmentManager.beginTransaction().replace(CONTAINER, fragment).commitNow()
+
+        val model = ViewModelProvider(fragment)[ChannelListViewModel::class.java]
+        until { !model.state.value.loading && model.state.value.channels.size == 1 }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val swipeRefresh =
+            fragment
+                .requireView()
+                .findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(
+                    R.id.kithwire_channel_list_swipe_refresh
+                )
+        assertFalse(swipeRefresh.isRefreshing)
+
+        // Trigger a silent refresh (via capability update) and hold it in flight.
+        sockets
+            .first()
+            .send(
+                obj(
+                        "type" to "channel.capabilities",
+                        "channel_id" to channelA,
+                        "capabilities" to listOf("channel.read", "message.send"),
+                    )
+                    .toString()
+            )
+        assertTrue(silentGateStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+
+        // Simulate SwipeRefreshLayout's real pull behavior: it sets isRefreshing=true before
+        // invoking onRefresh().
+        swipeRefresh.isRefreshing = true
+        val listenerField =
+            androidx.swiperefreshlayout.widget.SwipeRefreshLayout::class
+                .java
+                .getDeclaredField("mListener")
+        listenerField.isAccessible = true
+        val onRefreshListener =
+            listenerField.get(swipeRefresh)
+                as androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener
+        onRefreshListener.onRefresh()
+
+        releaseSilentGate.countDown()
+        until { !swipeRefresh.isRefreshing && !model.state.value.loading }
+        assertFalse(swipeRefresh.isRefreshing)
     }
 
     private companion object {

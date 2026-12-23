@@ -1321,7 +1321,7 @@
   min-height: 0;
   overflow-y: auto;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: var(--space-kithwire-md);
   padding: var(--space-kithwire-xl) var(--space-kithwire-lg);
   text-align: center;

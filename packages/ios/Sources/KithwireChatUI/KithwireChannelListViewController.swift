@@ -23,7 +23,7 @@
     ) -> (initials: String, imageURL: URL?, isAgent: Bool) {
       let initials = kithwireInitials(title)
       let others = channel.participants.filter { !KithwireKeys.same($0.userId, currentUserId) }
-      let isAgent = others.count == 1 && others[0].isAgent
+      let isAgent = others.count == 1 && channel.participantCount <= 2 && others[0].isAgent
       let rawURL =
         channel.metadata["avatar_url"]?.string
         ?? channel.metadata["cover_url"]?.string
@@ -119,11 +119,11 @@
         .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]
       ])
       let base = UIFont(descriptor: descriptor, size: captionFont.pointSize)
-      let metrics = UIFontMetrics(forTextStyle: .caption1)
       if let traitCollection, traitCollection.preferredContentSizeCategory != .unspecified {
-        return metrics.scaledFont(for: base, compatibleWith: traitCollection)
+        return UIFontMetrics(forTextStyle: .caption1).scaledFont(
+          for: base, compatibleWith: traitCollection)
       }
-      return metrics.scaledFont(for: base)
+      return base
     }
 
     static func accessibilityLabel(

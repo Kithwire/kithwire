@@ -4,6 +4,15 @@ All notable changes to Kithwire are documented here. Kithwire follows [Semantic 
 
 ## Unreleased
 
+### Changed
+
+- **Channel list UI polish & Standard design-system parity:**
+  - **iOS (`KithwireChatUI`):** Fixed `KithwireUnreadBadgeView` Auto Layout so single-digit pills stay compact (`22×22 pt` default) without stretching on short previews or compressing at AX5 Dynamic Type; replaced SwiftUI `.buttonStyle(.plain)` with an opaque pressed-row style preserving unread badge contrast (`5.21:1` Light / `6.93:1` Dark); fixed UIKit row selection highlight (`contentView.backgroundColor = .clear`); aligned UIKit and SwiftUI preview fonts, semibold badges, `72 pt` inset dividers, AX5 stacked timestamps, and outlined Retry buttons.
+  - **Android (`chat-ui`, `chat-ui-compose`):** Replaced the boxed header `Refresh` button and floating total unread pill with a clean `56 dp` `Channels` header, native `SwipeRefreshLayout` pull-to-refresh in Views (populated and empty lists) + pure-Foundation touch-gated pull-to-refresh in Compose, TalkBack custom refresh actions, visible `2 dp` `kithwire_focus` keyboard focus rings, Standard human (`bubbleIncoming`/`primary`) and direct-agent (`text`/`surface`) avatar tokens, primary-tinted progress spinners, `72 dp` inset dividers, and unread preview text contrast. Internal layout IDs `R.id.kithwire_channel_list_refresh` and `R.id.kithwire_channel_list_unread_badge` were removed from `kithwire_fragment_channel_list.xml` (replaced by `R.id.kithwire_channel_list_swipe_refresh`); host apps should read `store.unreadState` for navigation/tab unread badges.
+  - **React Web (`@kithwire/chat-react`, `examples/web`):** Centered standalone `<KithwireChannelList>` empty/loading/error overlays with `safe center`, added `box-sizing: border-box` on unread badges, matched the 1:1 `participantCount <= 2` direct-agent avatar rule across all SDKs, and replaced the oversized Web demo Appearance `<select>` with an accessible compact `Auto | Light | Dark` footer radiogroup.
+  - **React Native (`@kithwire/chat-react-native`):** Aligned unread channel title weight to `600`.
+  - **Verification skill (`.agents/skills/kithwire-verify/SKILL.md`):** Added mandatory Section 4 Visual Screenshot Verification across Light/Dark themes and screen states before merge or release.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

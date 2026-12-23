@@ -29,7 +29,7 @@ fun channelAvatarInitials(title: String): String = kithwireInitials(title).ifEmp
  */
 fun isDirectAgentChannel(channel: ChannelSummary, currentUserId: String): Boolean {
     val others = channel.participants.filter { it.userId != currentUserId }
-    return others.size == 1 && others[0].isAgent
+    return others.size == 1 && channel.participantCount <= 2 && others[0].isAgent
 }
 
 /**
