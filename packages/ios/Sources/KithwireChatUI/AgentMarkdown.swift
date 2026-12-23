@@ -369,13 +369,12 @@
       super.init(frame: .zero)
       axis = .vertical
       alignment = .trailing
-      spacing = theme.spacing.sm
+      // Each button already keeps a gap above and below its outline.
+      spacing = 0
       accessibilityIdentifier = "kithwire.suggestedReplies"
       for reply in replies {
-        let button = kithwireButton(reply, theme: theme) { onReply(reply) }
-        button.configuration?.cornerStyle = .fixed
-        button.configuration?.background.cornerRadius = theme.radius.pill
-        addArrangedSubview(button)
+        addArrangedSubview(
+          kithwireButton(reply, theme: theme, role: .suggestion) { onReply(reply) })
       }
     }
     public required init(coder: NSCoder) { fatalError("Use init(replies:theme:onReply:)") }

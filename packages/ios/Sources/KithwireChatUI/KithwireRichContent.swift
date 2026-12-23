@@ -72,11 +72,12 @@
     return label
   }
 
-  enum KithwireButtonRole { case standard, primaryAction, secondaryAction }
+  enum KithwireButtonRole { case standard, primaryAction, secondaryAction, suggestion }
 
   /// A filled button with explicit, opaque colours in every state: UIKit's own disabled
   /// dimming would draw its title and fill translucent. Inactive actions keep a
-  /// visible boundary and muted ink.
+  /// visible boundary and muted ink. A suggestion is an outline in the primary colour, lighter than
+  /// the messages around it, and drawn smaller than the 44 points it answers to.
   @MainActor func kithwireButton(
     _ title: String, symbol: String? = nil, theme: KithwireTheme,
     role: KithwireButtonRole = .standard,
@@ -93,7 +94,15 @@
     } else {
       config.cornerStyle = .medium
     }
-    config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
+    let side: CGFloat = role == .suggestion ? 16 : 12
+    config.contentInsets = NSDirectionalEdgeInsets(
+      top: 12, leading: side, bottom: 12, trailing: side)
+    if role == .suggestion {
+      // Half its height on one line of text; a longer reply keeps the same corners.
+      config.background.cornerRadius = min(theme.radius.pill, 18)
+      config.background.backgroundInsets = NSDirectionalEdgeInsets(
+        top: 4, leading: 0, bottom: 4, trailing: 0)
+    }
     config.titleLineBreakMode = .byWordWrapping
     button.configuration = config
     let palette = theme.palette
@@ -102,9 +111,15 @@
       guard var config = button.configuration else { return }
       let font = kithwireScaledFont(
         bodyFont, textStyle: .body, compatibleWith: button.traitCollection)
-      let activeCard = role != .standard && button.isEnabled
+      let suggestion = role == .suggestion
+      let activeCard = role != .standard && !suggestion && button.isEnabled
       let filled = role == .primaryAction && button.isEnabled
-      let fill = filled ? palette.action : palette.bubbleIncoming
+      let fill: UIColor
+      if suggestion {
+        fill = button.isHighlighted ? palette.primary.withAlphaComponent(0.12) : palette.background
+      } else {
+        fill = filled ? palette.action : palette.bubbleIncoming
+      }
       let ink: UIColor
       if !button.isEnabled {
         ink = palette.textMuted
@@ -117,7 +132,9 @@
       config.baseForegroundColor = ink
       config.background.backgroundColor = fill
       config.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in fill }
-      config.background.strokeColor = activeCard ? fill : palette.controlBorder
+      config.background.strokeColor =
+        suggestion
+        ? palette.primary.withAlphaComponent(0.4) : activeCard ? fill : palette.controlBorder
       config.background.strokeWidth = 1
       config.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
       config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {

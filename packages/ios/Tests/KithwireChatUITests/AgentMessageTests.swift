@@ -134,6 +134,20 @@
       XCTAssertEqual(title?.uiKit.font?.familyName, own.familyName)
     }
 
+    @MainActor func testASuggestedReplyIsAnOutlineInThePrimaryColour() {
+      let theme = KithwireTheme.standard(appearance: .light)
+      let replies = SuggestedRepliesView(replies: ["Yes", "No"], theme: theme) { _ in }
+      let button = replies.arrangedSubviews[0] as! UIButton
+      let background = button.configuration!.background
+      XCTAssertEqual(background.backgroundColor, theme.palette.background)
+      XCTAssertEqual(background.strokeColor, theme.palette.primary.withAlphaComponent(0.4))
+      // Drawn smaller than it answers to.
+      replies.frame.size = replies.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+      replies.layoutIfNeeded()
+      XCTAssertGreaterThanOrEqual(button.bounds.height, 44)
+      XCTAssertEqual(background.backgroundInsets.top + background.backgroundInsets.bottom, 8)
+    }
+
     func testAFontWithoutAnItalicKeepsItsBoldAndIsSlanted() {
       var theme = KithwireTheme.standard()
       theme.bodyFont = UIFont(name: "MarkerFelt-Thin", size: 16)!

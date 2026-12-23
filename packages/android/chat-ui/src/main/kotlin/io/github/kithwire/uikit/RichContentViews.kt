@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import io.github.kithwire.chat.*
 import io.github.kithwire.chat.await
@@ -524,6 +525,9 @@ class ReasoningView(context: Context, text: String) : LinearLayout(context) {
     }
 }
 
+/** 40 percent, for the outline of a suggested reply. */
+private const val SUGGESTION_STROKE_ALPHA = 102
+
 /** The replies an Agent suggests, one button per line on the side of the User's own messages. */
 class SuggestedRepliesView(context: Context, replies: List<String>, onReply: (String) -> Unit) :
     LinearLayout(context) {
@@ -536,6 +540,11 @@ class SuggestedRepliesView(context: Context, replies: List<String>, onReply: (St
                 context.kithwireControl(
                     context.kithwireColor(R.attr.kithwire_surface),
                     context.dimenDp(R.dimen.kithwire_radius_pill),
+                    // Lighter than the messages around it, as on iOS.
+                    ColorUtils.setAlphaComponent(
+                        context.kithwireColor(R.attr.kithwire_primary),
+                        SUGGESTION_STROKE_ALPHA,
+                    ),
                 )
             addView(
                 button,
