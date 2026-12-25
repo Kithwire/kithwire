@@ -2,6 +2,7 @@ package io.github.kithwire.uikit
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.drawable.InsetDrawable
 import android.text.Spanned
 import android.text.style.ClickableSpan
 import android.text.style.LeadingMarginSpan
@@ -172,6 +173,22 @@ class AgentMessageTest {
         assertEquals(listOf("Yes", "No"), buttons.map { it.text.toString() })
         buttons[1].performClick()
         assertEquals(listOf("No"), chosen)
+    }
+
+    @Test
+    fun aSuggestedReplyIsDrawnSmallerThanItsTouchTarget() {
+        val row = adapter(message(1, "agent", "Book?", "Yes", "No")).row(0)
+        val unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        replies(row).forEach { button ->
+            button.measure(unbounded, unbounded)
+            assertTrue(button.measuredHeight >= context.minTouchTargetPx())
+            val outline = button.background as InsetDrawable
+            outline.setBounds(0, 0, button.measuredWidth, button.measuredHeight)
+            val drawn = outline.drawable!!.bounds
+            assertEquals(context.dp(4), drawn.top)
+            assertEquals(button.measuredHeight - context.dp(4), drawn.bottom)
+            assertEquals(button.measuredWidth, drawn.width())
+        }
     }
 
     @Test

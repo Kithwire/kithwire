@@ -49,7 +49,13 @@
         return strings.empty
       }
       if last.isDeleted { return strings.deleted }
-      let trimmed = last.content.trimmingCharacters(in: .whitespacesAndNewlines)
+      let fromAgent = channel.participants.contains {
+        $0.isAgent && KithwireKeys.same($0.userId, last.senderId)
+      }
+      let written =
+        fromAgent && last.type != "system"
+        ? AgentMarkdown.plainText(last.content) : last.content
+      let trimmed = written.trimmingCharacters(in: .whitespacesAndNewlines)
       let body: String
       if !trimmed.isEmpty {
         body = trimmed
@@ -371,16 +377,16 @@
       let badge = KithwireChannelListFormatting.unreadBadgeText(for: channel)
 
       titleLabel.text = title
-      titleLabel.font = theme.titleFont
+      titleLabel.font = theme.titleReaderFont
       titleLabel.textColor = theme.palette.text
       updateTopRowLayout()
 
       timestampLabel.text = time
-      timestampLabel.font = theme.captionFont
+      timestampLabel.font = theme.captionReaderFont
       timestampLabel.textColor = theme.palette.textMuted
 
       previewLabel.text = preview
-      previewLabel.font = theme.bodyFont
+      previewLabel.font = theme.bodyReaderFont
       previewLabel.textColor =
         (channel.unreadCount > 0 || channel.unreadCountCapped)
         ? theme.palette.text : theme.palette.textMuted
@@ -645,12 +651,12 @@
       loadingView.backgroundColor = theme.palette.background
       loadingIndicator.color = theme.palette.primary
       footerSpinner.color = theme.palette.primary
-      emptyLabel.font = theme.bodyFont
+      emptyLabel.font = theme.bodyReaderFont
       emptyLabel.textColor = theme.palette.textMuted
-      errorLabel.font = theme.bodyFont
+      errorLabel.font = theme.bodyReaderFont
       errorLabel.textColor = theme.palette.error
       bannerStack.backgroundColor = theme.palette.surface
-      bannerLabel.font = theme.captionFont
+      bannerLabel.font = theme.captionReaderFont
       bannerLabel.textColor = theme.palette.error
       rebuildActionButtons()
       tableView.reloadData()

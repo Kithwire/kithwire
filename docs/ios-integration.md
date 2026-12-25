@@ -75,6 +75,12 @@ for await messages in client.messages(channelId: channelId).updates() {
 - **Built-in cards:** The SDK renders `link_preview` and `action_card`, and accepts the legacy aliases `link` and `action`. These cards open only safe HTTP(S) links and show pending, error, and answered states. A card of an unknown type shows a fallback.
 - **Visibility:** `visible_to` is only a display hint. It is not access control.
 - **Agent extras:** The Agent UI follows `Participant.isAgent` and never reads message metadata. Subclasses of `KithwireTextMessageCell` override `configure(_:own:grouped:theme:strings:senderIsAgent:)`. To replace the built-in views, register the reserved keys `agent.reasoning` and `agent.activity` in `CardRegistry`.
+- **Markdown:** `KithwireChatUI` shows the text of an Agent participant as Markdown (CommonMark), and the text of a person as typed. Only http(s) links open, in `SFSafariViewController`. To change this, override `renderContent(_:senderIsAgent:theme:)` in a subclass of `KithwireTextMessageCell`, and register the subclass on `screen.list.table` for the identifier `kithwire.text`.
+- **Suggested replies:** An Agent can offer up to 10 short answers in `metadata.suggested_replies`, a list of strings. `KithwireChatUI` shows them as buttons below the newest message. A tap sends the text as an ordinary message of the user. For your own UI, call `SuggestedReplies.of(_:agentIds:)`.
+- **One question at a time:** To stop new messages while your Agent works, set `sendsHeld` on the controller to `true`. The composer keeps the draft, and Send is disabled until you set it to `false`.
+- **Message menu:** A long press on a message offers Reply, Edit, and Delete. To turn this off, set `messageMenuEnabled` on the controller to `false`.
+- **Composer rows:** To show your own view above or below the composer, for example a status or a notice, override `setupViews` in a subclass of `KithwireChannelModule.Input`. Call `super`, then add the view to `rows`.
+- **Agent senders:** `agentIds` on the controller lists the Agent participants. In your own card renderer, check it before you show a link: a person can also send a message of a custom type.
 - **Streaming:** Each snapshot replaces the previous snapshot of the same kind. The client never caches a Stream. It clears the Stream on disconnect, or after 60 s without an update. To replace the Stream with a durable message, send that message with the same ID:
 
 ```swift

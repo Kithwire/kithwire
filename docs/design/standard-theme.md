@@ -75,6 +75,8 @@ The [contrast results](contrast-results.md) cover 59 pairs in each appearance, f
 
 The fill of a send button or a primary card button shows its boundary. Enabled secondary actions have a neutral fill and a high-contrast label. Pending and inactive actions keep a visible outline.
 
+A suggested reply is a `primary` label and outline on the background, with no fill, so that it does not look like a message.
+
 **No translucent text or control edges.** `pnpm design:check` scans the component code of every SDK (`packages/react/src`, `packages/react-native/src`, `packages/ios/Sources`, `packages/android/chat-ui/src/main`). It looks for `opacity` below 1, alpha colors, `withAlphaComponent`, `alpha`, and `setAlpha`. The check fails unless each match is a measured composited pair or a declared decorative exception. The exceptions are shadows, the modal scrim, the caret blink, and the invisible focus guard.
 
 A pending ("Sending…") or inactive card action has opaque `muted` text on `incoming`, with `controlBorder`. A disabled send control has a `muted` icon on `incoming`.

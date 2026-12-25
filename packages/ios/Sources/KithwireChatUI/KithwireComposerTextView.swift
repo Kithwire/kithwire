@@ -10,6 +10,7 @@
     public var attributedPlaceholder: NSAttributedString? {
       didSet { placeholderLabel.attributedText = attributedPlaceholder }
     }
+    public override var font: UIFont? { didSet { placeholderLabel.font = font } }
     public override var text: String! { didSet { updateSize() } }
     public init() {
       super.init(frame: .zero, textContainer: nil)
@@ -19,7 +20,6 @@
       textContainerInset = UIEdgeInsets(top: 11, left: 12, bottom: 11, right: 12)
       textContainer.lineFragmentPadding = 0
       isScrollEnabled = false
-      placeholderLabel.font = font
       placeholderLabel.adjustsFontForContentSizeCategory = true
       placeholderLabel.numberOfLines = 0
       placeholderLabel.isAccessibilityElement = false

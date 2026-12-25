@@ -112,6 +112,8 @@
         attachButton = UIButton(type: .custom), modeLabel = UILabel(),
         cancelButton = UIButton(type: .system)
       public let modeRow = UIStackView()
+      /// The rows of the composer, top to bottom. A subclass can add its own above or below them.
+      public let rows = UIStackView()
       var bottomPaddingConstraint: NSLayoutConstraint?
       func updatePressedIcons() {
         for button in [attachButton, sendButton] {
@@ -148,21 +150,22 @@
         let row = UIStackView(arrangedSubviews: [attachButton, textField, sendButton])
         row.spacing = 8
         row.alignment = .bottom
-        let stack = UIStackView(arrangedSubviews: [modeRow, row])
-        stack.axis = .vertical
-        stack.spacing = 4
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        rows.addArrangedSubview(modeRow)
+        rows.addArrangedSubview(row)
+        rows.axis = .vertical
+        rows.spacing = 4
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(rows)
         attachButton.setContentHuggingPriority(.required, for: .horizontal)
         sendButton.setContentHuggingPriority(.required, for: .horizontal)
         textField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textField.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let bottomPadding = stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+        let bottomPadding = rows.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
         bottomPaddingConstraint = bottomPadding
         NSLayoutConstraint.activate([
-          stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-          stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-          stack.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+          rows.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+          rows.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+          rows.topAnchor.constraint(equalTo: topAnchor, constant: 8),
           bottomPadding,
           attachButton.widthAnchor.constraint(equalToConstant: 44),
           attachButton.heightAnchor.constraint(equalToConstant: 44),
@@ -226,6 +229,12 @@
     private let outer = UIStackView()
     private var customAccessibilityElements: [Any]?
     private var customAccessibilityLabel: String?
+    private lazy var linkTaps = KithwireLinkTaps(label: bodyLabel)
+    /// Writes the body again, for fonts that do not follow Dynamic Type by themselves.
+    private var renderBody: (() -> Void)?
+    private var suggestedReplies: SuggestedRepliesView?
+    /// A link in an Agent's text was tapped.
+    public var onOpenLink: (URL) -> Void = { _ in }
     /// Avatar width plus spacing: incoming bubbles and their labels start after it.
     static let avatarGutter: CGFloat = 40
     public required override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -316,8 +325,12 @@
         stack.removeArrangedSubview(view)
         view.removeFromSuperview()
       }
+      renderBody = nil
+      suggestedReplies?.removeFromSuperview()
+      suggestedReplies = nil
       bodyLabel.isHidden = false
       bodyLabel.attributedText = nil
+      linkTaps.update(openLink: "")
       dateLabel.isHidden = true
       dateLabel.text = nil
       senderLabel.isHidden = true
@@ -326,6 +339,37 @@
       detailLabel.text = nil
       avatarLabel.isHidden = true
       avatarLabel.text = nil
+    }
+    /// The text shown for `message.content`: an Agent's as Markdown, a person's as they typed it.
+    open func renderContent(_ message: Message, senderIsAgent: Bool, theme: KithwireTheme)
+      -> NSAttributedString
+    {
+      if senderIsAgent && message.type != "system" {
+        return AgentMarkdown.render(
+          message.content, theme: theme, compatibleWith: traitCollection)
+      }
+      return kithwireUnhyphenatedText(
+        message.content, alignment: message.type == "system" ? .center : .natural)
+    }
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+      super.traitCollectionDidChange(previousTraitCollection)
+      if previousTraitCollection?.preferredContentSizeCategory
+        != traitCollection.preferredContentSizeCategory
+      {
+        renderBody?()
+      }
+    }
+    /// Shows the answers an Agent offers below its message, on the side of the User's own ones.
+    func showSuggestedReplies(
+      _ replies: [String], theme: KithwireTheme, onReply: @escaping (String) -> Void
+    ) {
+      guard !replies.isEmpty else { return }
+      let view = SuggestedRepliesView(replies: replies, theme: theme, onReply: onReply)
+      outer.addArrangedSubview(view)
+      view.leadingAnchor.constraint(
+        greaterThanOrEqualTo: outer.leadingAnchor, constant: Self.avatarGutter
+      ).isActive = true
+      suggestedReplies = view
     }
     /// `senderIsAgent` is the sender's `Participant.isAgent`: only an Agent participant gets the
     /// Agent badge and the streaming text, whatever its message's metadata says.
@@ -343,10 +387,10 @@
       bubble.layer.cornerRadius = theme.radius.bubble
       bubble.layoutMargins = UIEdgeInsets(
         top: 10, left: theme.spacing.md, bottom: 10, right: theme.spacing.md)
-      bodyLabel.font = theme.bodyFont
-      detailLabel.font = theme.captionFont
-      senderLabel.font = theme.captionFont
-      dateLabel.font = theme.captionFont
+      bodyLabel.font = theme.bodyReaderFont
+      detailLabel.font = theme.captionReaderFont
+      senderLabel.font = theme.captionReaderFont
+      dateLabel.font = theme.captionReaderFont
       dateLabel.textColor = theme.palette.textMuted
       senderLabel.textColor = theme.palette.textMuted
       bodyLabel.textColor = own ? theme.palette.bubbleOutgoingText : theme.palette.text
@@ -360,7 +404,7 @@
       if system {
         bubble.backgroundColor = .clear
         bodyLabel.textColor = theme.palette.textMuted
-        bodyLabel.font = theme.captionFont
+        bodyLabel.font = theme.captionReaderFont
       }
       bodyLabel.textAlignment = system ? .center : .natural
       let replyPrefix: String
@@ -379,16 +423,35 @@
       } else {
         replyPrefix = ""
       }
-      let bodyText: String
       if message.isDeleted {
-        bodyText = strings.deleted
+        bodyLabel.attributedText = kithwireUnhyphenatedText(strings.deleted, alignment: .center)
       } else if senderIsAgent && message.isStream && message.content.isEmpty {
-        bodyText = strings.working
+        bodyLabel.attributedText = kithwireUnhyphenatedText(strings.working)
       } else {
-        bodyText = "\(replyPrefix)\(message.content)"
+        let render = { [weak self] in
+          guard let self else { return }
+          let content = renderContent(message, senderIsAgent: senderIsAgent, theme: theme)
+          if replyPrefix.isEmpty {
+            bodyLabel.attributedText = content
+          } else {
+            let quoted = NSMutableAttributedString(
+              attributedString: kithwireUnhyphenatedText(
+                replyPrefix, alignment: system ? .center : .natural))
+            // Beside Markdown, which names its fonts, the label's own no longer applies.
+            if senderIsAgent {
+              quoted.addAttributes(
+                [.font: theme.bodyReaderFont, .foregroundColor: theme.palette.text],
+                range: NSRange(location: 0, length: quoted.length))
+            }
+            quoted.append(content)
+            bodyLabel.attributedText = quoted
+          }
+          linkTaps.onOpen = { [weak self] in self?.onOpenLink($0) }
+          linkTaps.update(openLink: strings.openLink)
+        }
+        render()
+        if senderIsAgent { renderBody = render }
       }
-      bodyLabel.attributedText = kithwireUnhyphenatedText(
-        bodyText, alignment: system ? .center : .natural)
       let sender = message.senderDisplayName ?? message.senderId
       avatarLabel.text = kithwireInitials(sender)
       avatarLabel.textColor = senderIsAgent ? theme.palette.surface : theme.palette.primary
@@ -454,6 +517,7 @@
         if !detailLabel.isHidden, !(detailLabel.text ?? "").isEmpty {
           elements.append(detailLabel)
         }
+        elements.append(contentsOf: suggestedReplies?.arrangedSubviews ?? [])
         return elements
       }
       set { customAccessibilityElements = newValue }
