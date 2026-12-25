@@ -140,7 +140,7 @@
       let button = replies.arrangedSubviews[0] as! UIButton
       let background = button.configuration!.background
       XCTAssertEqual(background.backgroundColor, theme.palette.background)
-      XCTAssertEqual(background.strokeColor, theme.palette.primary.withAlphaComponent(0.4))
+      XCTAssertEqual(background.strokeColor, theme.palette.primary)
       // Drawn smaller than it answers to.
       replies.frame.size = replies.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
       replies.layoutIfNeeded()

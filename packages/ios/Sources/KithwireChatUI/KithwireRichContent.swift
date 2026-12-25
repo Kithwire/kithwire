@@ -116,7 +116,7 @@
       let filled = role == .primaryAction && button.isEnabled
       let fill: UIColor
       if suggestion {
-        fill = button.isHighlighted ? palette.primary.withAlphaComponent(0.12) : palette.background
+        fill = button.isHighlighted ? palette.bubbleIncoming : palette.background
       } else {
         fill = filled ? palette.action : palette.bubbleIncoming
       }
@@ -134,7 +134,7 @@
       config.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in fill }
       config.background.strokeColor =
         suggestion
-        ? palette.primary.withAlphaComponent(0.4) : activeCard ? fill : palette.controlBorder
+        ? palette.primary : activeCard ? fill : palette.controlBorder
       config.background.strokeWidth = 1
       config.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
       config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
