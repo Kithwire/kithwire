@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RotateDrawable
 import android.util.LruCache
 import android.view.Gravity
@@ -532,18 +533,18 @@ class SuggestedRepliesView(context: Context, replies: List<String>, onReply: (St
         gravity = Gravity.END
         replies.forEach { reply ->
             val button = context.richButton(reply) { onReply(reply) }
-            button.background =
+            val pill =
                 context.kithwireControl(
                     context.kithwireColor(R.attr.kithwire_surface),
                     context.dimenDp(R.dimen.kithwire_radius_pill),
                     context.kithwireColor(R.attr.kithwire_primary),
                 )
-            addView(
-                button,
-                LayoutParams(-2, -2).apply {
-                    if (childCount > 0) topMargin = context.dimenPx(R.dimen.kithwire_space_sm)
-                },
-            )
+            // Drawn smaller than the touch target, which leaves the gap between two replies.
+            val gap = context.dp(4)
+            button.background = InsetDrawable(pill, 0, gap, 0, gap)
+            // The inset drawable brings its own padding.
+            button.setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12))
+            addView(button, LayoutParams(-2, -2))
         }
     }
 }
